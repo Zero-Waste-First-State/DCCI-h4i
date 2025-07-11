@@ -1,5 +1,5 @@
 
-# 🌱 DCCI x Hack4Impact
+# DCCI x Hack4Impact
 Empowering community data collection & volunteer management  
 A nonprofit partnership building digital tools to serve our community  
 
@@ -7,7 +7,7 @@ A nonprofit partnership building digital tools to serve our community
 
 ---
 
-## 📋 About
+## About
 
 This project modernizes and streamlines volunteer logging, resource tracking, and data reporting for the **Delaware Community Composting Initiative (DCCI)**.  
 Built in collaboration with **Hack4Impact**, this tool will help DCCI track volunteer efforts, improve organizational transparency, and make data-driven decisions.
@@ -17,16 +17,16 @@ If you have questions, feel free to open an issue or reach out via GitHub Discus
 
 ---
 
-## 📖 Contents
+## Contents
 
-- ⚙️ [Environment Setup](#️-environment-setup)
-- 🗺️ [System Overview](#️-system-overview)
+- [Environment Setup](#️-environment-setup)
+- [System Overview](#️-system-overview)
 
 ---
 
-## ⚙️ Environment Setup
+## Environment Setup
 
-### 📂 Initial Steps
+### Initial Steps
 
 GitHub SSH Configuration:  
 [Follow this GitHub Guide.](https://docs.github.com/en/authentication/connecting-to-github-with-ssh)
@@ -38,7 +38,7 @@ git clone <your-repo-url>
 cd dcci
 ```
 
-### 🌐 Running the App Locally (Frontend + Supabase)
+### Running the App Locally (Frontend + Supabase)
 
 Install dependencies and run the development server:
 
@@ -51,7 +51,7 @@ Open [http://localhost:3000](http://localhost:3000) to view the app.
 
 ---
 
-### 🛡️ Supabase Setup (Backend)
+### Supabase Setup (Backend)
 
 1. Create a free [Supabase](https://supabase.com) project.
 2. Configure your Supabase `.env.local` file with:
@@ -66,7 +66,7 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=<your-anon-key>
 
 ---
 
-## 🗺️ System Overview
+## System Overview
 
 ### Frontend
 - Next.js (React + TypeScript)
@@ -79,8 +79,3 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=<your-anon-key>
 - Supabase Auth (email/password, OAuth)
 - Supabase Edge Functions (for future automation)
 - Realtime data updates
-
----
-
-## 🎉 Happy coding! 🎉
-Together, let's build tools that help communities thrive. 🌟
