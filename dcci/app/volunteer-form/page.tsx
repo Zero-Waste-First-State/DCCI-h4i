@@ -4,7 +4,7 @@ export default function VolunteerFormPage() {
   return (
     <main className="min-h-screen flex flex-col items-center justify-center p-8">
       <div className="w-full max-w-md bg-white rounded shadow p-6">
-        <h1 className="text-2xl font-bold mb-4">Volunteer Sign Up</h1>
+        <h1 className="text-2xl font-bold mb-4">Volunteer Form</h1>
         <form>
           <div className="mb-4">
             <label className="block mb-1 font-medium" htmlFor="name">
