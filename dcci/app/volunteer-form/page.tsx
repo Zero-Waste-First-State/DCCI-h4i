@@ -1,14 +1,51 @@
+"use client";
 import Link from "next/link";
+import { useState } from "react";
+import { createClient } from "@/lib/supabase/client";
 
-export default function VolunteerFormPage() {
+export default function Page() {
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [message, setMessage] = useState("");
+  const [site, setSite] = useState("");
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const supabase = createClient();
+
+    const { data: existing, error: fetchError } = await supabase
+      .from("User")
+      .select("*")
+      .eq("full_name", fullName)
+      .eq("email", email)
+      .maybeSingle();
+
+    if (existing) {
+      setMessage("User already exists");
+      return;
+    }
+
+    const { error } = await supabase.from("User").insert([
+      { full_name: fullName, email: email, site: site},
+    ]);
+
+    if (error) {
+      setMessage("Error creating user: " + error.message);
+    } else {
+      setMessage("Volunteer created successfully");
+      setFullName("");
+      setEmail("");
+      setSite("");
+    }
+  }; 
   return (
     <main className="min-h-screen flex flex-col items-center justify-center p-8">
-      <div className="w-full max-w-md bg-white rounded shadow p-6">
+      <div className="w-full max-w-md bg-grey rounded shadow p-6">
         <h1 className="text-2xl font-bold mb-4">Volunteer Form</h1>
-        <form>
+        <form onSubmit={handleSubmit}>
           <div className="mb-4">
             <label className="block mb-1 font-medium" htmlFor="name">
-              Name
+              Full Name
             </label>
             <input
               className="w-full border rounded px-3 py-2"
@@ -16,6 +53,9 @@ export default function VolunteerFormPage() {
               id="name"
               name="name"
               placeholder="Your name"
+              value={fullName}
+              onChange={e => setFullName(e.target.value)}
+              required
             />
           </div>
           <div className="mb-4">
@@ -28,9 +68,27 @@ export default function VolunteerFormPage() {
               id="email"
               name="email"
               placeholder="you@example.com"
+              value={email}
+              onChange={e => setEmail(e.target.value)}
+              required
             />
           </div>
           {/* Add more fields here as needed */}
+          <div className="mb-4">
+            <label className="block mb-1 font-medium" htmlFor="message">
+              Site
+            </label>
+            <input
+              className="w-full border rounded px-3 py-2"
+              type="text"
+              id="site"
+              name="site"
+              placeholder="Active site"
+              value={site}
+              onChange={e => setSite(e.target.value)}
+              required
+            />
+          </div>
           <button
             type="submit"
             className="w-full bg-blue-600 text-white py-2 rounded font-semibold hover:bg-blue-700"
@@ -38,6 +96,7 @@ export default function VolunteerFormPage() {
             Submit
           </button>
         </form>
+        {message && <div className="mt-4 text-center">{message}</div>}
         <div className="mt-4 text-center">
           <Link href="/" className="text-blue-600 hover:underline">
             ← Back to Home
