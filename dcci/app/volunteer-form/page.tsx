@@ -2,17 +2,20 @@
 import Link from "next/link";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { useRouter } from "next/navigation";
 
 export default function Page() {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [site, setSite] = useState("");
+  const router = useRouter();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const supabase = createClient();
 
+    // Check if user exists
     const { data: existing, error: fetchError } = await supabase
       .from("User")
       .select("*")
@@ -20,24 +23,26 @@ export default function Page() {
       .eq("email", email)
       .maybeSingle();
 
-    if (existing) {
-      setMessage("User already exists");
+    if (fetchError) {
+      setMessage("Error checking user: " + fetchError.message);
       return;
     }
 
-    const { error } = await supabase.from("User").insert([
-      { full_name: fullName, email: email, site: site},
-    ]);
-
-    if (error) {
-      setMessage("Error creating user: " + error.message);
-    } else {
-      setMessage("Volunteer created successfully");
-      setFullName("");
-      setEmail("");
-      setSite("");
+    // Insert only if not found
+    if (!existing) {
+      const { error: insertError } = await supabase.from("User").insert([
+        { full_name: fullName, email: email, site: site },
+      ]);
+      if (insertError) {
+        setMessage("Error creating user: " + insertError.message);
+        return;
+      }
     }
-  }; 
+
+    // Always proceed to the next page
+    router.push("/task-selection");
+  };
+
   return (
     <main className="min-h-screen flex flex-col items-center justify-center p-8">
       <div className="w-full max-w-md bg-grey rounded shadow p-6">
@@ -54,7 +59,7 @@ export default function Page() {
               name="name"
               placeholder="Your name"
               value={fullName}
-              onChange={e => setFullName(e.target.value)}
+              onChange={(e) => setFullName(e.target.value)}
               required
             />
           </div>
@@ -69,13 +74,12 @@ export default function Page() {
               name="email"
               placeholder="you@example.com"
               value={email}
-              onChange={e => setEmail(e.target.value)}
+              onChange={(e) => setEmail(e.target.value)}
               required
             />
           </div>
-          {/* Add more fields here as needed */}
           <div className="mb-4">
-            <label className="block mb-1 font-medium" htmlFor="message">
+            <label className="block mb-1 font-medium" htmlFor="site">
               Site
             </label>
             <input
@@ -85,7 +89,7 @@ export default function Page() {
               name="site"
               placeholder="Active site"
               value={site}
-              onChange={e => setSite(e.target.value)}
+              onChange={(e) => setSite(e.target.value)}
               required
             />
           </div>
