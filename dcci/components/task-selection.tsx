@@ -1,6 +1,6 @@
 "use client";
-import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 
 interface TaskSelectionProps {
   siteId: number;
@@ -9,24 +9,45 @@ interface TaskSelectionProps {
 export default function TaskSelection({ siteId }: TaskSelectionProps) {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
-  const [selectedTasks, setSelectedTasks] = useState<string[]>([]);
+  const [selectedTask, setSelectedTask] = useState<string>("");
   const [message, setMessage] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const router = useRouter();
+
+  // Load saved data from localStorage on component mount
+  useEffect(() => {
+    const savedData = localStorage.getItem(`volunteer_form_${siteId}`);
+    if (savedData) {
+      try {
+        const data = JSON.parse(savedData);
+        setFirstName(data.firstName || "");
+        setLastName(data.lastName || "");
+        setSelectedTask(data.selectedTask || "");
+      } catch (error) {
+        console.error("Error loading saved data:", error);
+      }
+    }
+  }, [siteId]);
+
+  // Save data to localStorage whenever it changes
+  useEffect(() => {
+    if (firstName || lastName || selectedTask) {
+      const data = {
+        firstName,
+        lastName,
+        selectedTask,
+        siteId,
+        timestamp: new Date().toISOString()
+      };
+      localStorage.setItem(`volunteer_form_${siteId}`, JSON.stringify(data));
+    }
+  }, [firstName, lastName, selectedTask, siteId]);
 
   const taskOptions = [
-    { id: "add_material", label: "Add Material to Bin" },
-    { id: "measure_bin", label: "Measure Bin" },
-    { id: "move_bins", label: "Move Bins" },
-    { id: "finished_compost", label: "Finished Compost" },
+    { id: "add_material", label: "Add Material to Bin", path: "adding-material" },
+    { id: "measure_bin", label: "Measure Bin", path: "measuring-bin" },
+    { id: "move_bins", label: "Move Bins", path: "moving-bins" },
+    { id: "finished_compost", label: "Finished Compost", path: "finished-compost" },
   ];
-
-  const handleTaskToggle = (taskId: string) => {
-    setSelectedTasks(prev => 
-      prev.includes(taskId) 
-        ? prev.filter(id => id !== taskId)
-        : [...prev, taskId]
-    );
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -36,47 +57,33 @@ export default function TaskSelection({ siteId }: TaskSelectionProps) {
       return;
     }
 
-    if (selectedTasks.length === 0) {
-      setMessage("Please select at least one task");
+    if (!selectedTask) {
+      setMessage("Please select a task");
       return;
     }
 
-    setIsSubmitting(true);
-    setMessage("");
+    // Create URL parameters with all form data
+    const params = new URLSearchParams({
+      site: siteId.toString(),
+      firstName: firstName.trim(),
+      lastName: lastName.trim(),
+      tasks: selectedTask, // Single task instead of array
+      submissionId: `temp_${Date.now()}` // Temporary ID for this session
+    });
 
-    try {
-      const supabase = createClient();
-
-      // Create Form Submission record
-      const { data, error } = await supabase
-        .from("Form Submission")
-        .insert({
-          timestamp: new Date().toISOString(),
-          first_name: firstName,
-          last_name: lastName,
-          site_id: siteId
-        })
-        .select()
-        .single();
-
-      if (error) {
-        console.error("Error creating submission:", error);
-        setMessage("Error creating submission: " + error.message);
-        return;
-      }
-
-      console.log("Form submission created:", data);
-      setMessage("Form submitted successfully! Submission ID: " + data.submission_id);
-      
-      // For now, just show success message
-      // Later you can redirect to specific task forms based on selectedTasks
-      
-    } catch (error) {
-      console.error("Error:", error);
-      setMessage("An unexpected error occurred");
-    } finally {
-      setIsSubmitting(false);
+    // Navigate to the selected task
+    const selectedTaskOption = taskOptions.find(task => task.id === selectedTask);
+    if (selectedTaskOption) {
+      router.push(`/volunteer-form/task-selection/${selectedTaskOption.path}?${params.toString()}`);
     }
+  };
+
+  const clearSavedData = () => {
+    localStorage.removeItem(`volunteer_form_${siteId}`);
+    setFirstName("");
+    setLastName("");
+    setSelectedTask("");
+    setMessage("Form data cleared. You can start a new submission.");
   };
 
   return (
@@ -113,18 +120,20 @@ export default function TaskSelection({ siteId }: TaskSelectionProps) {
           />
         </div>
 
-        {/* Task Selection */}
+        {/* Task Selection - Radio Buttons */}
         <div className="mb-6">
           <label className="block mb-2 font-medium">
-            Select Tasks to Perform:
+            Select a Task to Perform:
           </label>
           <div className="space-y-2">
             {taskOptions.map((task) => (
               <label key={task.id} className="flex items-center">
                 <input
-                  type="checkbox"
-                  checked={selectedTasks.includes(task.id)}
-                  onChange={() => handleTaskToggle(task.id)}
+                  type="radio"
+                  name="task"
+                  value={task.id}
+                  checked={selectedTask === task.id}
+                  onChange={(e) => setSelectedTask(e.target.value)}
                   className="mr-2"
                 />
                 {task.label}
@@ -135,12 +144,20 @@ export default function TaskSelection({ siteId }: TaskSelectionProps) {
 
         <button
           type="submit"
-          disabled={isSubmitting}
-          className="w-full bg-blue-600 text-white py-2 rounded font-semibold hover:bg-blue-700 disabled:bg-gray-400"
+          className="w-full bg-blue-600 text-white py-2 rounded font-semibold hover:bg-blue-700 mb-2"
         >
-          {isSubmitting ? "Submitting..." : "Submit Form"}
+          Start Task
         </button>
       </form>
+
+      {/* Clear saved data button */}
+      <button
+        type="button"
+        onClick={clearSavedData}
+        className="w-full bg-gray-500 text-white py-2 rounded font-semibold hover:bg-gray-600"
+      >
+        Clear Saved Data
+      </button>
 
       {message && (
         <div className={`mt-4 text-center ${message.includes("Error") ? "text-red-600" : "text-green-600"}`}>

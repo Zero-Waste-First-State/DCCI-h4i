@@ -1,0 +1,227 @@
+"use client";
+import { useState, useEffect } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/client";
+import { parseFormDataFromURL, type FormData } from "@/lib/utils";
+
+export default function SubmitPage() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const [formData, setFormData] = useState<FormData | null>(null);
+  const [taskData, setTaskData] = useState<Record<string, unknown>>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [message, setMessage] = useState("");
+  const [submissionId, setSubmissionId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const data = parseFormDataFromURL(searchParams);
+    if (!data) {
+      setMessage("Error: Missing form data. Please start over.");
+      return;
+    }
+    setFormData(data);
+
+    // Load task data from localStorage
+    const savedData = localStorage.getItem(`task_${data.tasks}_${data.submissionId}`);
+    if (savedData) {
+      try {
+        const taskData = JSON.parse(savedData);
+        setTaskData({ [data.tasks]: taskData });
+      } catch (error) {
+        console.error(`Error loading task data for ${data.tasks}:`, error);
+      }
+    }
+  }, [searchParams]);
+
+  const handleSubmit = async () => {
+    if (!formData) return;
+
+    setIsSubmitting(true);
+    setMessage("");
+
+    try {
+      const supabase = createClient();
+
+      // Create the main form submission
+      const { data: submissionData, error: submissionError } = await supabase
+        .from("Form Submission")
+        .insert({
+          timestamp: new Date().toISOString(),
+          first_name: formData.firstName,
+          last_name: formData.lastName,
+          site_id: formData.site
+        })
+        .select()
+        .single();
+
+      if (submissionError) {
+        console.error("Error creating submission:", submissionError);
+        setMessage("Error creating submission: " + submissionError.message);
+        return;
+      }
+
+      const newSubmissionId = submissionData.submission_id;
+      setSubmissionId(newSubmissionId);
+
+      // Insert task-specific data into appropriate tables
+      const taskId = formData.tasks;
+      const data = taskData[taskId];
+      
+      if (data) {
+        let insertData: Record<string, unknown> = { submission_id: newSubmissionId };
+
+        switch (taskId) {
+          case 'measure_bin':
+            // Insert into Measurements table
+            insertData = {
+              submission_id: newSubmissionId,
+              bin_type: (data as any).binType || 'general',
+              temp_left: (data as any).tempLeft || null,
+              temp_middle: (data as any).tempMiddle || null,
+              temp_right: (data as any).tempRight || null,
+              left_squeeze: (data as any).leftSqueeze || null,
+              middle_squeeze: (data as any).middleSqueeze || null,
+              right_squeeze: (data as any).rightSqueeze || null,
+              left_corrective_actions: (data as any).leftCorrectiveActions || null,
+              middle_corrective_actions: (data as any).middleCorrectiveActions || null,
+              right_corrective_actions: (data as any).rightCorrectiveActions || null,
+              mix: (data as any).mix || null
+            };
+            await supabase.from("Measurements").insert(insertData);
+            break;
+
+          case 'add_material':
+            // Insert into Bin 1/Bin 2 table
+            insertData = {
+              submission_id: newSubmissionId,
+              greens_pounds: (data as any).greensPounds ? parseFloat((data as any).greensPounds) : 0,
+              greens_gallons: (data as any).greensGallons ? parseFloat((data as any).greensGallons) : 0,
+              browns_gallons: (data as any).brownsGallons ? parseFloat((data as any).brownsGallons) : 0,
+              red_line: (data as any).redLine || false,
+              bin_type: (data as any).binType || 1
+            };
+            await supabase.from("Bin 1 (Lasagna Layer) / Bin 2").insert(insertData);
+            break;
+
+          case 'move_bins':
+            // Insert into Moving Day table
+            insertData = {
+              submission_id: newSubmissionId,
+              move_bin1_bin2: (data as any).moveBin1ToBin2 || false,
+              move_bin2_bin3: (data as any).moveBin2ToBin3 || false,
+              move_bin3_bin4: (data as any).moveBin3ToBin4 || false,
+              move_bin4_steel_bins: (data as any).moveBin4ToSteelBins || false
+            };
+            await supabase.from("Moving Day").insert(insertData);
+            break;
+
+          case 'finished_compost':
+            // Insert into Finished Compost table
+            insertData = {
+              submission_id: newSubmissionId,
+              gallons_compost_taken: (data as any).gallonsTaken ? parseFloat((data as any).gallonsTaken) : 0
+            };
+            await supabase.from("Finished Compost").insert(insertData);
+            break;
+
+          default:
+            console.warn(`Unknown task type: ${taskId}`);
+        }
+      }
+
+      // Clear localStorage data for this submission
+      localStorage.removeItem(`task_${formData.tasks}_${formData.submissionId}`);
+      localStorage.removeItem(`volunteer_form_${formData.site}`);
+
+      setMessage("Submission successful! Your data has been saved.");
+      
+    } catch (error) {
+      console.error("Error:", error);
+      setMessage("An unexpected error occurred");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleStartNewSubmission = () => {
+    router.push("/volunteer-form");
+  };
+
+  if (!formData) {
+    return (
+      <main className="min-h-screen flex flex-col items-center justify-center p-8">
+        <div className="w-full max-w-md bg-grey rounded shadow p-6">
+          <h1 className="text-2xl font-bold mb-4">Error</h1>
+          <p className="text-red-600">{message}</p>
+          <Link href="/volunteer-form" className="text-blue-600 hover:underline">
+            ← Back to Site Selection
+          </Link>
+        </div>
+      </main>
+    );
+  }
+
+  return (
+    <main className="min-h-screen flex flex-col items-center justify-center p-8">
+      <div className="w-full max-w-md bg-grey rounded shadow p-6">
+        <h1 className="text-2xl font-bold mb-4">Review & Submit</h1>
+        
+        {/* Form summary */}
+        <div className="mb-6">
+          <h2 className="text-lg font-semibold mb-2">Submission Summary</h2>
+          <div className="bg-gray-50 p-4 rounded">
+            <p><strong>Name:</strong> {formData.firstName} {formData.lastName}</p>
+            <p><strong>Site:</strong> {formData.site}</p>
+            <p><strong>Task:</strong> {formData.tasks.replace('_', ' ')}</p>
+          </div>
+        </div>
+
+        {/* Task data preview */}
+        <div className="mb-6">
+          <h2 className="text-lg font-semibold mb-2">Task Data</h2>
+          <div className="space-y-2">
+            {Object.entries(taskData).map(([taskId, data]) => (
+              <div key={taskId} className="bg-gray-50 p-3 rounded">
+                <p className="font-medium">{taskId.replace('_', ' ').toUpperCase()}</p>
+                <pre className="text-sm text-gray-600 mt-1">
+                  {JSON.stringify(data, null, 2)}
+                </pre>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Submit button */}
+        {!submissionId ? (
+          <button
+            onClick={handleSubmit}
+            disabled={isSubmitting}
+            className="w-full bg-green-600 text-white py-2 rounded font-semibold hover:bg-green-700 disabled:bg-gray-400 mb-2"
+          >
+            {isSubmitting ? "Submitting..." : "Submit All Data"}
+          </button>
+        ) : (
+          <div className="text-center mb-4">
+            <p className="text-green-600 font-semibold">✓ Submission Complete!</p>
+            <p className="text-sm text-gray-600">Submission ID: {submissionId}</p>
+          </div>
+        )}
+
+        {/* Start new submission button */}
+        <button
+          onClick={handleStartNewSubmission}
+          className="w-full bg-blue-600 text-white py-2 rounded font-semibold hover:bg-blue-700"
+        >
+          Start New Submission
+        </button>
+
+        {message && (
+          <div className={`mt-4 text-center ${message.includes("Error") ? "text-red-600" : "text-green-600"}`}>
+            {message}
+          </div>
+        )}
+      </div>
+    </main>
+  );
+} 
