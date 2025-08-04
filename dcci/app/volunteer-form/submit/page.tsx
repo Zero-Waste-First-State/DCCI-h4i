@@ -5,11 +5,47 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { parseFormDataFromURL, type FormData } from "@/lib/utils";
 
+interface TaskData {
+  binType?: string;
+  tempLeft?: string;
+  tempMiddle?: string;
+  tempRight?: string;
+  leftSqueeze?: string;
+  middleSqueeze?: string;
+  rightSqueeze?: string;
+  leftCorrectiveActions?: string;
+  middleCorrectiveActions?: string;
+  rightCorrectiveActions?: string;
+  mix?: string;
+  greensPounds?: string;
+  greensGallons?: string;
+  brownsGallons?: string;
+  redLine?: boolean;
+  moveBin1ToBin2?: boolean;
+  moveBin2ToBin3?: boolean;
+  moveBin3ToBin4?: boolean;
+  moveBin4ToSteelBins?: boolean;
+  gallonsTaken?: string;
+}
+
+interface IssueData {
+  brokenTools?: boolean;
+  holesInBin?: boolean;
+  badOdors?: boolean;
+  unwantedVectors?: boolean;
+  other?: boolean;
+  otherComment?: string;
+  noneOfThese?: boolean;
+  litter?: boolean;
+  litterComment?: string;
+}
+
 export default function SubmitPage() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const [formData, setFormData] = useState<FormData | null>(null);
-  const [taskData, setTaskData] = useState<Record<string, unknown>>({});
+  const [taskData, setTaskData] = useState<Record<string, TaskData>>({});
+  const [issueData, setIssueData] = useState<IssueData>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [message, setMessage] = useState("");
   const [submissionId, setSubmissionId] = useState<string | null>(null);
@@ -30,6 +66,17 @@ export default function SubmitPage() {
         setTaskData({ [data.tasks]: taskData });
       } catch (error) {
         console.error(`Error loading task data for ${data.tasks}:`, error);
+      }
+    }
+
+    // Load issue data from localStorage
+    const savedIssueData = localStorage.getItem(`issue_corner_${data.submissionId}`);
+    if (savedIssueData) {
+      try {
+        const issueData = JSON.parse(savedIssueData);
+        setIssueData(issueData);
+      } catch (error) {
+        console.error("Error loading issue data:", error);
       }
     }
   }, [searchParams]);
@@ -76,17 +123,17 @@ export default function SubmitPage() {
             // Insert into Measurements table
             insertData = {
               submission_id: newSubmissionId,
-              bin_type: (data as any).binType || 'general',
-              temp_left: (data as any).tempLeft || null,
-              temp_middle: (data as any).tempMiddle || null,
-              temp_right: (data as any).tempRight || null,
-              left_squeeze: (data as any).leftSqueeze || null,
-              middle_squeeze: (data as any).middleSqueeze || null,
-              right_squeeze: (data as any).rightSqueeze || null,
-              left_corrective_actions: (data as any).leftCorrectiveActions || null,
-              middle_corrective_actions: (data as any).middleCorrectiveActions || null,
-              right_corrective_actions: (data as any).rightCorrectiveActions || null,
-              mix: (data as any).mix || null
+              bin_type: data.binType || 'general',
+              temp_left: data.tempLeft || null,
+              temp_middle: data.tempMiddle || null,
+              temp_right: data.tempRight || null,
+              left_squeeze: data.leftSqueeze || null,
+              middle_squeeze: data.middleSqueeze || null,
+              right_squeeze: data.rightSqueeze || null,
+              left_corrective_actions: data.leftCorrectiveActions || null,
+              middle_corrective_actions: data.middleCorrectiveActions || null,
+              right_corrective_actions: data.rightCorrectiveActions || null,
+              mix: data.mix || null
             };
             await supabase.from("Measurements").insert(insertData);
             break;
@@ -95,11 +142,11 @@ export default function SubmitPage() {
             // Insert into Bin 1/Bin 2 table
             insertData = {
               submission_id: newSubmissionId,
-              greens_pounds: (data as any).greensPounds ? parseFloat((data as any).greensPounds) : 0,
-              greens_gallons: (data as any).greensGallons ? parseFloat((data as any).greensGallons) : 0,
-              browns_gallons: (data as any).brownsGallons ? parseFloat((data as any).brownsGallons) : 0,
-              red_line: (data as any).redLine || false,
-              bin_type: (data as any).binType || 1
+              greens_pounds: data.greensPounds ? parseFloat(data.greensPounds) : 0,
+              greens_gallons: data.greensGallons ? parseFloat(data.greensGallons) : 0,
+              browns_gallons: data.brownsGallons ? parseFloat(data.brownsGallons) : 0,
+              red_line: data.redLine || false,
+              bin_type: data.binType || 1
             };
             await supabase.from("Bin 1 (Lasagna Layer) / Bin 2").insert(insertData);
             break;
@@ -108,10 +155,10 @@ export default function SubmitPage() {
             // Insert into Moving Day table
             insertData = {
               submission_id: newSubmissionId,
-              move_bin1_bin2: (data as any).moveBin1ToBin2 || false,
-              move_bin2_bin3: (data as any).moveBin2ToBin3 || false,
-              move_bin3_bin4: (data as any).moveBin3ToBin4 || false,
-              move_bin4_steel_bins: (data as any).moveBin4ToSteelBins || false
+              move_bin1_bin2: data.moveBin1ToBin2 || false,
+              move_bin2_bin3: data.moveBin2ToBin3 || false,
+              move_bin3_bin4: data.moveBin3ToBin4 || false,
+              move_bin4_steel_bins: data.moveBin4ToSteelBins || false
             };
             await supabase.from("Moving Day").insert(insertData);
             break;
@@ -120,7 +167,7 @@ export default function SubmitPage() {
             // Insert into Finished Compost table
             insertData = {
               submission_id: newSubmissionId,
-              gallons_compost_taken: (data as any).gallonsTaken ? parseFloat((data as any).gallonsTaken) : 0
+              gallons_compost_taken: data.gallonsTaken ? parseFloat(data.gallonsTaken) : 0
             };
             await supabase.from("Finished Compost").insert(insertData);
             break;
@@ -130,8 +177,24 @@ export default function SubmitPage() {
         }
       }
 
+      // Insert issue data if available
+      if (Object.keys(issueData).length > 0) {
+        const issueInsertData = {
+          submission_id: newSubmissionId,
+          broken_tools: issueData.brokenTools || false,
+          bin_holes: issueData.holesInBin || false,
+          bad_odors: issueData.badOdors || false,
+          fruit_flies_mice_other_vectors: issueData.unwantedVectors || false,
+          other: issueData.otherComment || null,
+          litter: issueData.litter || false,
+          litter_desc: issueData.litterComment || null
+        };
+        await supabase.from("Issues").insert(issueInsertData);
+      }
+
       // Clear localStorage data for this submission
       localStorage.removeItem(`task_${formData.tasks}_${formData.submissionId}`);
+      localStorage.removeItem(`issue_corner_${formData.submissionId}`);
       localStorage.removeItem(`volunteer_form_${formData.site}`);
 
       setMessage("Submission successful! Your data has been saved.");
@@ -191,6 +254,19 @@ export default function SubmitPage() {
             ))}
           </div>
         </div>
+
+        {/* Issue data preview */}
+        {Object.keys(issueData).length > 0 && (
+          <div className="mb-6">
+            <h2 className="text-lg font-semibold mb-2">Issue Data</h2>
+            <div className="bg-gray-50 p-3 rounded">
+              <p className="font-medium">ISSUES</p>
+              <pre className="text-sm text-gray-600 mt-1">
+                {JSON.stringify(issueData, null, 2)}
+              </pre>
+            </div>
+          </div>
+        )}
 
         {/* Submit button */}
         {!submissionId ? (

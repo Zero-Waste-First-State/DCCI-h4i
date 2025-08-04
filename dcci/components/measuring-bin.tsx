@@ -83,6 +83,9 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
   }, [taskData.binType]);
 
   const handleSubmit = () => {
+    console.log("handleSubmit called");
+    console.log("Current taskData:", taskData);
+    
     // Validate based on bin type
     let isValid = true;
     let errorMessage = "";
@@ -128,13 +131,25 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
         }
     }
 
+    console.log("Validation result:", { isValid, errorMessage });
+
     if (!isValid) {
       setMessage(errorMessage);
       return;
     }
+    
     setMessage("");
-    // Navigate to final submission
-    router.push(`/volunteer-form/submit?${searchParams.toString()}`);
+    console.log("Navigating to issue corner with params:", searchParams.toString());
+    // Navigate to issue corner
+    try {
+      const targetUrl = `/volunteer-form/issue-corner?${searchParams.toString()}`;
+      console.log("Target URL:", targetUrl);
+      router.push(targetUrl);
+    } catch (error) {
+      console.error("Navigation error:", error);
+      // Fallback: try window.location
+      window.location.href = `/volunteer-form/issue-corner?${searchParams.toString()}`;
+    }
   };
 
   const handleBack = () => {
@@ -540,7 +555,12 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
         </p>
       </div>
 
-      <form onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
+      <form onSubmit={(e) => { 
+        console.log("Form submitted");
+        e.preventDefault(); 
+        e.stopPropagation();
+        handleSubmit(); 
+      }}>
         <div className="mb-4">
           <label className="block mb-1 font-medium" htmlFor="binType">
             Bin Type *
@@ -594,8 +614,12 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
             Back
           </button>
           <button
-            type="submit"
+            type="button"
             className="flex-1 bg-blue-600 text-white py-2 rounded font-semibold hover:bg-blue-700"
+            onClick={() => {
+              console.log("Submit button clicked");
+              handleSubmit();
+            }}
           >
             Submit
           </button>

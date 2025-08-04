@@ -63,8 +63,8 @@ export default function AddingMaterial({ searchParams }: AddingMaterialProps) {
       return;
     }
     setMessage("");
-    // Navigate to final submission
-    router.push(`/volunteer-form/submit?${searchParams.toString()}`);
+    // Navigate to issue corner
+    router.push(`/volunteer-form/issue-corner?${searchParams.toString()}`);
   };
 
   const handleBack = () => {
