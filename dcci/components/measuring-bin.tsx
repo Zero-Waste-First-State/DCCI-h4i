@@ -9,15 +9,19 @@ interface MeasuringBinProps {
 
 interface TaskData {
   binType: string;
+  // Temperature fields
   tempLeft: string;
   tempMiddle: string;
   tempRight: string;
+  // Moisture/Squeeze test fields
   leftSqueeze: string;
   middleSqueeze: string;
   rightSqueeze: string;
+  // Corrective actions
   leftCorrectiveActions: string;
   middleCorrectiveActions: string;
   rightCorrectiveActions: string;
+  // Mix options
   mix: string;
   notes: string;
 }
@@ -43,11 +47,13 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
 
   // Parse form data from URL on component mount
   useEffect(() => {
+    console.log("Component mounted, searchParams:", searchParams.toString());
     const data = parseFormDataFromURL(searchParams);
     if (!data) {
       setMessage("Error: Missing form data. Please start over.");
       return;
     }
+    console.log("Parsed form data:", data);
     setFormData(data);
 
     // Load saved task data from localStorage
@@ -55,6 +61,7 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
     if (savedTaskData) {
       try {
         const loadedData = JSON.parse(savedTaskData);
+        console.log("Loaded saved task data:", loadedData);
         setTaskData(prev => ({ ...prev, ...loadedData }));
       } catch (error) {
         console.error("Error loading saved task data:", error);
@@ -65,13 +72,64 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
   // Save task data to localStorage whenever it changes
   useEffect(() => {
     if (formData) {
+      console.log("Saving task data to localStorage:", taskData);
       localStorage.setItem(`task_measure_bin_${formData.submissionId}`, JSON.stringify(taskData));
     }
   }, [taskData, formData]);
 
+  // Debug log when bin type changes
+  useEffect(() => {
+    console.log("Bin type changed to:", taskData.binType);
+  }, [taskData.binType]);
+
   const handleSubmit = () => {
-    if (!taskData.binType.trim() || !taskData.tempLeft.trim() || !taskData.leftSqueeze.trim()) {
-      setMessage("Please fill in all required fields");
+    // Validate based on bin type
+    let isValid = true;
+    let errorMessage = "";
+
+    switch (taskData.binType) {
+      case "bin_2":
+        if (!taskData.tempLeft.trim() || !taskData.tempMiddle.trim() || !taskData.tempRight.trim()) {
+          isValid = false;
+          errorMessage = "Please fill in all temperature readings (left, middle, right)";
+        } else if (!taskData.leftSqueeze.trim() || !taskData.middleSqueeze.trim()) {
+          isValid = false;
+          errorMessage = "Please complete left and middle squeeze tests";
+        }
+        break;
+      case "bin_3":
+        if (!taskData.tempMiddle.trim()) {
+          isValid = false;
+          errorMessage = "Please fill in middle temperature reading";
+        } else if (!taskData.middleSqueeze.trim() || !taskData.rightSqueeze.trim()) {
+          isValid = false;
+          errorMessage = "Please complete middle and right squeeze tests";
+        }
+        break;
+      case "bin_4":
+        if (!taskData.tempMiddle.trim()) {
+          isValid = false;
+          errorMessage = "Please fill in middle temperature reading";
+        } else if (!taskData.middleSqueeze.trim()) {
+          isValid = false;
+          errorMessage = "Please complete middle squeeze test";
+        }
+        break;
+      case "steel_bins":
+        if (!taskData.middleSqueeze.trim()) {
+          isValid = false;
+          errorMessage = "Please complete middle squeeze test";
+        }
+        break;
+      default:
+        if (!taskData.binType.trim()) {
+          isValid = false;
+          errorMessage = "Please select a bin type";
+        }
+    }
+
+    if (!isValid) {
+      setMessage(errorMessage);
       return;
     }
     setMessage("");
@@ -93,7 +151,365 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
   };
 
   const updateTaskData = (field: keyof TaskData, value: string) => {
+    console.log(`Updating ${field} to: ${value}`);
     setTaskData(prev => ({ ...prev, [field]: value }));
+  };
+
+  // Helper function to render temperature fields
+  const renderTemperatureFields = () => {
+    if (taskData.binType === "bin_4") {
+      return (
+        <div className="mb-4">
+          <label className="block mb-2 font-medium">Bin 4 Pile Temperature (°F)</label>
+          <div>
+            <label className="block text-sm text-gray-600">Middle</label>
+            <input
+              type="number"
+              value={taskData.tempMiddle}
+              onChange={(e) => updateTaskData('tempMiddle', e.target.value)}
+              className="w-full border rounded px-3 py-2"
+              placeholder="°F"
+              required
+            />
+          </div>
+        </div>
+      );
+    }
+
+    if (taskData.binType === "bin_2") {
+      return (
+        <div className="mb-4">
+          <label className="block mb-2 font-medium">Bin 2 Pile Temperature (°F)</label>
+          <div className="grid grid-cols-3 gap-2">
+            <div>
+              <label className="block text-sm text-gray-600">Left Side</label>
+              <input
+                type="number"
+                value={taskData.tempLeft}
+                onChange={(e) => updateTaskData('tempLeft', e.target.value)}
+                className="w-full border rounded px-2 py-1 text-sm"
+                placeholder="°F"
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-sm text-gray-600">Middle</label>
+              <input
+                type="number"
+                value={taskData.tempMiddle}
+                onChange={(e) => updateTaskData('tempMiddle', e.target.value)}
+                className="w-full border rounded px-2 py-1 text-sm"
+                placeholder="°F"
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-sm text-gray-600">Right Side</label>
+              <input
+                type="number"
+                value={taskData.tempRight}
+                onChange={(e) => updateTaskData('tempRight', e.target.value)}
+                className="w-full border rounded px-2 py-1 text-sm"
+                placeholder="°F"
+                required
+              />
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    if (taskData.binType === "bin_3") {
+      return (
+        <div className="mb-4">
+          <label className="block mb-2 font-medium">Bin 3 Pile Temperature (°F)</label>
+          <div>
+            <label className="block text-sm text-gray-600">Middle</label>
+            <input
+              type="number"
+              value={taskData.tempMiddle}
+              onChange={(e) => updateTaskData('tempMiddle', e.target.value)}
+              className="w-full border rounded px-3 py-2"
+              placeholder="°F"
+              required
+            />
+          </div>
+        </div>
+      );
+    }
+
+    return null;
+  };
+
+  // Helper function to render squeeze test fields
+  const renderSqueezeTestFields = () => {
+    if (taskData.binType === "bin_4") {
+      return (
+        <div className="mb-4">
+          <label className="block mb-2 font-medium">Hand Squeeze Test (Middle)</label>
+          <div className="mb-2">
+            <select
+              value={taskData.middleSqueeze}
+              onChange={(e) => updateTaskData('middleSqueeze', e.target.value)}
+              className="w-full border rounded px-3 py-2"
+              required
+              aria-label="Middle squeeze test"
+            >
+              <option value="">Select moisture level</option>
+              <option value="too_dry">Too dry</option>
+              <option value="too_wet">Too wet</option>
+              <option value="good_amount">Good amount</option>
+            </select>
+          </div>
+          <div className="mb-2">
+            <label className="block text-sm text-gray-600">What corrective actions did you take?</label>
+            <textarea
+              value={taskData.middleCorrectiveActions}
+              onChange={(e) => updateTaskData('middleCorrectiveActions', e.target.value)}
+              className="w-full border rounded px-3 py-2"
+              rows={2}
+              placeholder="e.g., adding X gallons of browns to the pile and turning the material"
+            />
+          </div>
+        </div>
+      );
+    }
+
+    if (taskData.binType === "bin_2") {
+      return (
+        <div className="mb-4">
+          <label className="block mb-2 font-medium">Hand Squeeze Test</label>
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <label className="block text-sm text-gray-600">Left Side</label>
+              <select
+                value={taskData.leftSqueeze}
+                onChange={(e) => updateTaskData('leftSqueeze', e.target.value)}
+                className="w-full border rounded px-2 py-1 text-sm"
+                required
+                aria-label="Left squeeze test"
+              >
+                <option value="">Select</option>
+                <option value="too_dry">Too dry</option>
+                <option value="too_wet">Too wet</option>
+                <option value="good_amount">Good amount</option>
+              </select>
+              <textarea
+                value={taskData.leftCorrectiveActions}
+                onChange={(e) => updateTaskData('leftCorrectiveActions', e.target.value)}
+                className="w-full border rounded px-2 py-1 text-sm mt-1"
+                rows={2}
+                placeholder="Corrective actions..."
+              />
+            </div>
+            <div>
+              <label className="block text-sm text-gray-600">Middle</label>
+              <select
+                value={taskData.middleSqueeze}
+                onChange={(e) => updateTaskData('middleSqueeze', e.target.value)}
+                className="w-full border rounded px-2 py-1 text-sm"
+                required
+                aria-label="Middle squeeze test"
+              >
+                <option value="">Select</option>
+                <option value="too_dry">Too dry</option>
+                <option value="too_wet">Too wet</option>
+                <option value="good_amount">Good amount</option>
+              </select>
+              <textarea
+                value={taskData.middleCorrectiveActions}
+                onChange={(e) => updateTaskData('middleCorrectiveActions', e.target.value)}
+                className="w-full border rounded px-2 py-1 text-sm mt-1"
+                rows={2}
+                placeholder="Corrective actions..."
+              />
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    if (taskData.binType === "bin_3") {
+      return (
+        <div className="mb-4">
+          <label className="block mb-2 font-medium">Hand Squeeze Test</label>
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <label className="block text-sm text-gray-600">Middle</label>
+              <select
+                value={taskData.middleSqueeze}
+                onChange={(e) => updateTaskData('middleSqueeze', e.target.value)}
+                className="w-full border rounded px-2 py-1 text-sm"
+                required
+                aria-label="Middle squeeze test"
+              >
+                <option value="">Select</option>
+                <option value="too_dry">Too dry</option>
+                <option value="too_wet">Too wet</option>
+                <option value="good_amount">Good amount</option>
+              </select>
+              <textarea
+                value={taskData.middleCorrectiveActions}
+                onChange={(e) => updateTaskData('middleCorrectiveActions', e.target.value)}
+                className="w-full border rounded px-2 py-1 text-sm mt-1"
+                rows={2}
+                placeholder="Corrective actions..."
+              />
+            </div>
+            <div>
+              <label className="block text-sm text-gray-600">Right Side</label>
+              <select
+                value={taskData.rightSqueeze}
+                onChange={(e) => updateTaskData('rightSqueeze', e.target.value)}
+                className="w-full border rounded px-2 py-1 text-sm"
+                required
+                aria-label="Right squeeze test"
+              >
+                <option value="">Select</option>
+                <option value="too_dry">Too dry</option>
+                <option value="too_wet">Too wet</option>
+                <option value="good_amount">Good amount</option>
+              </select>
+              <textarea
+                value={taskData.rightCorrectiveActions}
+                onChange={(e) => updateTaskData('rightCorrectiveActions', e.target.value)}
+                className="w-full border rounded px-2 py-1 text-sm mt-1"
+                rows={2}
+                placeholder="Corrective actions..."
+              />
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    if (taskData.binType === "steel_bins") {
+      return (
+        <div className="mb-4">
+          <label className="block mb-2 font-medium">Hand Squeeze Test (Middle)</label>
+          <div className="mb-2">
+            <select
+              value={taskData.middleSqueeze}
+              onChange={(e) => updateTaskData('middleSqueeze', e.target.value)}
+              className="w-full border rounded px-3 py-2"
+              required
+              aria-label="Middle squeeze test"
+            >
+              <option value="">Select moisture level</option>
+              <option value="too_dry">Too dry</option>
+              <option value="too_wet">Too wet</option>
+              <option value="good_amount">Good amount</option>
+            </select>
+          </div>
+          <div className="mb-2">
+            <label className="block text-sm text-gray-600">What corrective actions did you take?</label>
+            <textarea
+              value={taskData.middleCorrectiveActions}
+              onChange={(e) => updateTaskData('middleCorrectiveActions', e.target.value)}
+              className="w-full border rounded px-3 py-2"
+              rows={2}
+              placeholder="e.g., adding X gallons of browns to the pile and turning the material"
+            />
+          </div>
+        </div>
+      );
+    }
+
+    return null;
+  };
+
+  // Helper function to render mix options
+  const renderMixOptions = () => {
+    if (taskData.binType === "steel_bins") {
+      return (
+        <div className="mb-4">
+          <label className="block mb-1 font-medium">Did you mix the material in the bins?</label>
+          <div className="space-y-2">
+            <label className="flex items-center">
+              <input
+                type="radio"
+                name="mix"
+                value="mixed_while_adding"
+                checked={taskData.mix === "mixed_while_adding"}
+                onChange={(e) => updateTaskData('mix', e.target.value)}
+                className="mr-2"
+              />
+              Yes, the material was mixed while being added to the Steel Bins
+            </label>
+            <label className="flex items-center">
+              <input
+                type="radio"
+                name="mix"
+                value="mixed_within_bins"
+                checked={taskData.mix === "mixed_within_bins"}
+                onChange={(e) => updateTaskData('mix', e.target.value)}
+                className="mr-2"
+              />
+              Yes, the material was mixed within the Steel Bins
+            </label>
+            <label className="flex items-center">
+              <input
+                type="radio"
+                name="mix"
+                value="no"
+                checked={taskData.mix === "no"}
+                onChange={(e) => updateTaskData('mix', e.target.value)}
+                className="mr-2"
+              />
+              No
+            </label>
+          </div>
+        </div>
+      );
+    }
+
+    if (taskData.binType === "bin_2" || taskData.binType === "bin_3" || taskData.binType === "bin_4") {
+      const binNumber = taskData.binType === "bin_2" ? "2" : taskData.binType === "bin_3" ? "3" : "4";
+      const binLabel = taskData.binType === "bin_4" ? "pile" : `Bin ${binNumber}`;
+      
+      return (
+        <div className="mb-4">
+          <label className="block mb-1 font-medium">Did you mix the material?</label>
+          <div className="space-y-2">
+            <label className="flex items-center">
+              <input
+                type="radio"
+                name="mix"
+                value="mixed_while_adding"
+                checked={taskData.mix === "mixed_while_adding"}
+                onChange={(e) => updateTaskData('mix', e.target.value)}
+                className="mr-2"
+              />
+              Yes, the material was mixed while being added to {binLabel}
+            </label>
+            <label className="flex items-center">
+              <input
+                type="radio"
+                name="mix"
+                value="mixed_within_bins"
+                checked={taskData.mix === "mixed_within_bins"}
+                onChange={(e) => updateTaskData('mix', e.target.value)}
+                className="mr-2"
+              />
+              Yes, the material was mixed within {binLabel}
+            </label>
+            <label className="flex items-center">
+              <input
+                type="radio"
+                name="mix"
+                value="no"
+                checked={taskData.mix === "no"}
+                onChange={(e) => updateTaskData('mix', e.target.value)}
+                className="mr-2"
+              />
+              No
+            </label>
+          </div>
+        </div>
+      );
+    }
+
+    return null;
   };
 
   if (!formData) {
@@ -108,6 +524,11 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
   return (
     <div className="w-full max-w-md bg-grey rounded shadow p-6">
       <h1 className="text-2xl font-bold mb-4">Measuring Bin</h1>
+      
+      {/* Debug indicator */}
+      <div className="mb-4 p-2 bg-yellow-100 border border-yellow-300 rounded text-sm">
+        <strong>Debug:</strong> Current bin type: &quot;{taskData.binType}&quot; | Form data loaded: {formData ? "Yes" : "No"}
+      </div>
       
       {/* Progress indicator */}
       <div className="mb-4">
@@ -132,159 +553,21 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
             required
           >
             <option value="">Select bin type</option>
-            <option value="bin_1">Bin 1</option>
             <option value="bin_2">Bin 2</option>
             <option value="bin_3">Bin 3</option>
-            <option value="bin_4">Bin 4</option>
+            <option value="bin_4">Bin 4 (Curing Pile)</option>
             <option value="steel_bins">Steel Bins</option>
           </select>
         </div>
 
-        {/* Temperature Readings */}
-        <div className="mb-4">
-          <label className="block mb-2 font-medium">Temperature Readings (°F)</label>
-          <div className="grid grid-cols-3 gap-2">
-            <div>
-              <label className="block text-sm text-gray-600">Left</label>
-              <input
-                type="number"
-                value={taskData.tempLeft}
-                onChange={(e) => updateTaskData('tempLeft', e.target.value)}
-                className="w-full border rounded px-2 py-1 text-sm"
-                placeholder="°F"
-                required
-              />
-            </div>
-            <div>
-              <label className="block text-sm text-gray-600">Middle</label>
-              <input
-                type="number"
-                value={taskData.tempMiddle}
-                onChange={(e) => updateTaskData('tempMiddle', e.target.value)}
-                className="w-full border rounded px-2 py-1 text-sm"
-                placeholder="°F"
-              />
-            </div>
-            <div>
-              <label className="block text-sm text-gray-600">Right</label>
-              <input
-                type="number"
-                value={taskData.tempRight}
-                onChange={(e) => updateTaskData('tempRight', e.target.value)}
-                className="w-full border rounded px-2 py-1 text-sm"
-                placeholder="°F"
-              />
-            </div>
-          </div>
-        </div>
+        {/* Dynamic temperature fields */}
+        {renderTemperatureFields()}
 
-        {/* Moisture Levels */}
-        <div className="mb-4">
-          <label className="block mb-2 font-medium">Moisture Levels (Squeeze Test)</label>
-          <div className="grid grid-cols-3 gap-2">
-            <div>
-              <label className="block text-sm text-gray-600">Left</label>
-              <select
-                value={taskData.leftSqueeze}
-                onChange={(e) => updateTaskData('leftSqueeze', e.target.value)}
-                className="w-full border rounded px-2 py-1 text-sm"
-                required
-                aria-label="Left moisture level"
-              >
-                <option value="">Select</option>
-                <option value="dry">Dry</option>
-                <option value="slightly_dry">Slightly Dry</option>
-                <option value="moist">Moist</option>
-                <option value="wet">Wet</option>
-                <option value="very_wet">Very Wet</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm text-gray-600">Middle</label>
-              <select
-                value={taskData.middleSqueeze}
-                onChange={(e) => updateTaskData('middleSqueeze', e.target.value)}
-                className="w-full border rounded px-2 py-1 text-sm"
-                aria-label="Middle moisture level"
-              >
-                <option value="">Select</option>
-                <option value="dry">Dry</option>
-                <option value="slightly_dry">Slightly Dry</option>
-                <option value="moist">Moist</option>
-                <option value="wet">Wet</option>
-                <option value="very_wet">Very Wet</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm text-gray-600">Right</label>
-              <select
-                value={taskData.rightSqueeze}
-                onChange={(e) => updateTaskData('rightSqueeze', e.target.value)}
-                className="w-full border rounded px-2 py-1 text-sm"
-                aria-label="Right moisture level"
-              >
-                <option value="">Select</option>
-                <option value="dry">Dry</option>
-                <option value="slightly_dry">Slightly Dry</option>
-                <option value="moist">Moist</option>
-                <option value="wet">Wet</option>
-                <option value="very_wet">Very Wet</option>
-              </select>
-            </div>
-          </div>
-        </div>
+        {/* Dynamic squeeze test fields */}
+        {renderSqueezeTestFields()}
 
-        {/* Corrective Actions */}
-        <div className="mb-4">
-          <label className="block mb-2 font-medium">Corrective Actions</label>
-          <div className="grid grid-cols-3 gap-2">
-            <div>
-              <label className="block text-sm text-gray-600">Left</label>
-              <textarea
-                value={taskData.leftCorrectiveActions}
-                onChange={(e) => updateTaskData('leftCorrectiveActions', e.target.value)}
-                className="w-full border rounded px-2 py-1 text-sm"
-                rows={2}
-                placeholder="Actions taken..."
-              />
-            </div>
-            <div>
-              <label className="block text-sm text-gray-600">Middle</label>
-              <textarea
-                value={taskData.middleCorrectiveActions}
-                onChange={(e) => updateTaskData('middleCorrectiveActions', e.target.value)}
-                className="w-full border rounded px-2 py-1 text-sm"
-                rows={2}
-                placeholder="Actions taken..."
-              />
-            </div>
-            <div>
-              <label className="block text-sm text-gray-600">Right</label>
-              <textarea
-                value={taskData.rightCorrectiveActions}
-                onChange={(e) => updateTaskData('rightCorrectiveActions', e.target.value)}
-                className="w-full border rounded px-2 py-1 text-sm"
-                rows={2}
-                placeholder="Actions taken..."
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Mix Notes */}
-        <div className="mb-4">
-          <label className="block mb-1 font-medium" htmlFor="mix">
-            Mix Notes
-          </label>
-          <textarea
-            id="mix"
-            value={taskData.mix}
-            onChange={(e) => updateTaskData('mix', e.target.value)}
-            className="w-full border rounded px-3 py-2"
-            rows={2}
-            placeholder="Notes about mixing..."
-          />
-        </div>
+        {/* Dynamic mix options */}
+        {renderMixOptions()}
 
         {/* General Notes */}
         <div className="mb-6">
@@ -327,3 +610,4 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
     </div>
   );
 }
+
