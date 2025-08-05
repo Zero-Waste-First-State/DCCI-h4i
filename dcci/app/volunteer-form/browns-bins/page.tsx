@@ -37,7 +37,7 @@ export default function BrownsBinsPage() {
         fontFamily: 'PT Sans, sans-serif',
       }}
     >
-      {/* Back Button */}
+  
       <button
         onClick={handleBack}
         style={{
@@ -66,7 +66,7 @@ export default function BrownsBinsPage() {
         />
       </button>
 
-      {/* Header */}
+    
       <h1
         style={{
           position: 'absolute',
@@ -93,7 +93,7 @@ export default function BrownsBinsPage() {
         PFD Talley Day Park
       </h2>
 
-      {/* Top Green Banner */}
+    
       <div
         style={{
           position: 'absolute',
@@ -115,7 +115,7 @@ export default function BrownsBinsPage() {
         </span>
       </div>
 
-      {/* Question 1 */}
+      
       <p
         style={{
           position: 'absolute',
@@ -146,7 +146,7 @@ export default function BrownsBinsPage() {
         }}
       />
 
-      {/* Question 2 */}
+    
       <p
         style={{
           position: 'absolute',
@@ -177,7 +177,7 @@ export default function BrownsBinsPage() {
         }}
       />
 
-      {/* Question 3 */}
+    
       <p
         style={{
           position: 'absolute',
@@ -203,7 +203,7 @@ export default function BrownsBinsPage() {
         (Check all that apply)
       </p>
 
-      {/* Check Options */}
+  
       <button
         onClick={() => toggle(setBinAChecked, binAChecked)}
         style={{
@@ -270,7 +270,7 @@ export default function BrownsBinsPage() {
         </span>
       </button>
 
-      {/* NEXT Button */}
+     
       <button
         onClick={() => router.push('/volunteer-form/check-up')}
         style={{

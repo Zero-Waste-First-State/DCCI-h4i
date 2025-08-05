@@ -1,20 +1,27 @@
 'use client';
 
-import { motion, AnimatePresence } from 'framer-motion';
+import { Inter } from 'next/font/google';
+import { AnimatePresence, motion } from 'framer-motion';
 
-export default function VolunteerFormLayout({ children }: { children: React.ReactNode }) {
+const inter = Inter({ subsets: ['latin'] });
+
+export default function VolunteerFormLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
-    <AnimatePresence mode="wait">
-      <motion.div
-        key={typeof window !== 'undefined' ? location.pathname : 'initial'}
-        initial={{ x: 300, opacity: 0 }}
-        animate={{ x: 0, opacity: 1 }}
-        exit={{ x: -300, opacity: 0 }}
-        transition={{ duration: 0.4, ease: 'easeInOut' }}
-        style={{ position: 'absolute', width: '100%' }}
-      >
-        {children}
-      </motion.div>
-    </AnimatePresence>
+    <div className={inter.className} style={{ backgroundColor: '#FFFFFF' }}>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          initial={{ opacity: 0, x: 100 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: -100 }}
+          transition={{ duration: 0.4, ease: 'easeInOut' }}
+        >
+          {children}
+        </motion.div>
+      </AnimatePresence>
+    </div>
   );
 }

@@ -4,15 +4,15 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { Lalezar } from 'next/font/google';
-import { motion } from 'framer-motion';
-import { FaUserCircle, FaArrowRight } from 'react-icons/fa';
-import watermelon from '../volunteer-form/watermelon.jpg';
-
 const lalezar = Lalezar({
   subsets: ['latin'],
   weight: '400',
   display: 'swap',
-});
+})
+import { motion } from 'framer-motion';
+import { FaUserCircle, FaArrowRight } from 'react-icons/fa';
+import watermelon from '../volunteer-form/watermelon.jpg';
+
 
 export default function VolunteerFormPage() {
   const router = useRouter();
@@ -38,19 +38,19 @@ export default function VolunteerFormPage() {
           borderRadius: '21px',
         }}
       >
-        {/* Header */}
+   
         <div style={{ position: 'absolute', top: '20px', left: '10px', width: '302px', height: '89px' }}>
           <h1 className="text-[48px] text-black">Compost Log:</h1>
         </div>
 
-        {/* Subheading */}
+       
         <div style={{ position: 'absolute', top: '67px', left: '10px', width: '302px', height: '89px' }}>
           <h2 className="text-[36px]" style={{ color: '#8F8F8F' }}>
             PFD Talley Day Park
           </h2>
         </div>
 
-        {/* Watermelon Image */}
+      
         <Image
           src={watermelon}
           alt="Don't Worry Be Scrappy Logo"
@@ -60,7 +60,7 @@ export default function VolunteerFormPage() {
           style={{ left: '329px', top: '24px' }}
         />
 
-        {/* Grey Divider Line */}
+    
         <hr
           className="absolute"
           style={{
@@ -72,13 +72,13 @@ export default function VolunteerFormPage() {
           }}
         />
 
-        {/* White Rectangle (no shadow) */}
+        
         <div
           className="absolute bg-white rounded-[26px]"
           style={{ top: '174px', left: '49px', width: '330px', height: '395px' }}
         />
 
-        {/* Avatar */}
+       
         <div
           className="absolute bg-white overflow-hidden"
           style={{
@@ -96,7 +96,7 @@ export default function VolunteerFormPage() {
           <FaUserCircle className="text-gray-400" style={{ fontSize: '300px' }} />
         </div>
 
-        {/* Full Name Label */}
+       
         <label
           htmlFor="name"
           className="absolute font-bold"
@@ -114,7 +114,7 @@ export default function VolunteerFormPage() {
           Full name:
         </label>
 
-        {/* Input Field */}
+       
         <input
           id="name"
           name="name"
@@ -139,7 +139,7 @@ export default function VolunteerFormPage() {
           }}
         />
 
-        {/* NEXT Button */}
+      
         <button
           onClick={handleNext}
           disabled={name.trim() === ''}

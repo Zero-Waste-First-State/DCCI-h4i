@@ -60,7 +60,9 @@
     --chart-5: 340 75% 55%;
   }
 }
-
+html, body {
+  background-color: #FFFFFF
+}
 @layer base {
   * {
     @apply border-border;

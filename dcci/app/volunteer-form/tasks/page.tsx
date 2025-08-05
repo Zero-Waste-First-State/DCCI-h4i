@@ -6,14 +6,10 @@ import { FaArrowLeft } from 'react-icons/fa';
 import { useState } from 'react';
 
 const options = [
-  { label: 'Adding material to the Browns Bins', path: '/volunteer-form/browns-bins' },
-  { label: "It's moving day for the piles!", path: '/volunteer-form/moving-day' },
-  { label: 'Adding material to Bin 1 (lasagna layer)', path: '/volunteer-form/bin1-lasagna' },
-  { label: 'Bin 2 Measurements', path: '/volunteer-form/bin2-measurements' },
-  { label: 'Bin 3 Measurements', path: '/volunteer-form/bin3-measurements' },
-  { label: 'Bin 4 Measurements', path: '/volunteer-form/bin4-measurements' },
-  { label: 'Steel Bins Measurements', path: '/volunteer-form/steel-bins' },
-  { label: 'Picked up Finished Compost', path: '/volunteer-form/picked-up' },
+  { label: 'Add Material to Bin', path: '/volunteer-form/add-material' },
+  { label: 'Measure Bin', path: '/volunteer-form/measure-bin' },
+  { label: 'Move Bins', path: '/volunteer-form/moving-day' },
+  { label: 'Finished Compost', path: '/volunteer-form/finished-compost' },
 ];
 
 export default function TasksPage() {
@@ -21,18 +17,17 @@ export default function TasksPage() {
   const [selected, setSelected] = useState<string | null>(null);
 
   const handleBack = () => {
-    router.back(); // Navigate to previous page
+    router.back();
   };
 
   const handleSelect = (label: string, path: string) => {
     setSelected(label);
     setTimeout(() => {
       router.push(path);
-    }, 150); // slight delay for visual feedback
+    }, 150);
   };
 
   return (
-  <main className ="min-h-screen flex items-center justify-center" style={{ backgroundColor: '#FFFFFF' }}>
     <motion.main
       initial={{ x: 300, opacity: 0 }}
       animate={{ x: 0, opacity: 1 }}
@@ -105,7 +100,7 @@ export default function TasksPage() {
         PFD Talley Day Park
       </h2>
 
-      {/* Instruction */}
+      {/* Instructions */}
       <p
         style={{
           position: 'absolute',
@@ -130,9 +125,9 @@ export default function TasksPage() {
         (Please select one)
       </p>
 
-      {/* Buttons */}
+      {/* Option Buttons */}
       {options.map((opt, i) => {
-        const top = 258 + i * 93; // vertical spacing between buttons
+        const top = 258 + i * 93;
         const selectedFill = selected === opt.label ? '#37BA58' : '#FFFFFF';
 
         return (
@@ -152,14 +147,12 @@ export default function TasksPage() {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              padding: '0 20px',
-              textAlign: 'center',
               cursor: 'pointer',
             }}
           >
             <span
               style={{
-                fontSize: i === 6 || i === 7 ? '25px' : '20px',
+                fontSize: '20px',
                 fontWeight: 'bold',
                 color: '#000000',
               }}
@@ -170,6 +163,5 @@ export default function TasksPage() {
         );
       })}
     </motion.main>
-  </main>
   );
 }

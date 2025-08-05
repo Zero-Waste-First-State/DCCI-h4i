@@ -39,7 +39,7 @@ export default function MovingDayPage() {
         fontFamily: 'PT Sans, sans-serif',
       }}
     >
-      {/* Back Button */}
+  
       <button
         onClick={handleBack}
         style={{
@@ -68,7 +68,7 @@ export default function MovingDayPage() {
         />
       </button>
 
-      {/* Header */}
+     
       <h1
         style={{
           position: 'absolute',
@@ -95,7 +95,7 @@ export default function MovingDayPage() {
         PFD Talley Day Park
       </h2>
 
-      {/* Green Banner */}
+   
       <div
         style={{
           position: 'absolute',
@@ -113,11 +113,11 @@ export default function MovingDayPage() {
         }}
       >
         <span style={{ fontSize: '24px', fontWeight: 'bold', color: '#000000' }}>
-          It's moving day for the piles!
+          It&apos;s moving day for the piles!
         </span>
       </div>
 
-      {/* Question */}
+   
       <p style={{ position: 'absolute', top: '219px', left: '10px', fontSize: '24px', color: '#000000' }}>
         Which pile(s) did you move?
       </p>
@@ -125,7 +125,7 @@ export default function MovingDayPage() {
         (Check all the apply)
       </p>
 
-      {/* Clickable Options */}
+   
       {[
         'Pile in Bin 1 to Bin 2',
         'Pile in Bin 2 to Bin 3',
@@ -165,7 +165,7 @@ export default function MovingDayPage() {
         );
       })}
 
-      {/* Gallons Question */}
+    
       <p
         style={{
           position: 'absolute',
@@ -179,7 +179,7 @@ export default function MovingDayPage() {
         Approximately how many gallons of finished compost did you take from the site today?
       </p>
 
-      {/* Input Field */}
+      
       <input
         placeholder="Your answer"
         style={{
@@ -197,7 +197,7 @@ export default function MovingDayPage() {
         }}
       />
 
-      {/* NEXT Button */}
+     
       <button
         onClick={() => router.push('/volunteer-form/check-up')}
         style={{
