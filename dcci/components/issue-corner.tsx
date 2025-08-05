@@ -16,7 +16,6 @@ interface IssueData {
   otherComment: string;
   noneOfThese: boolean;
   litter: boolean;
-  litterComment: string;
 }
 
 export default function IssueCorner({ searchParams }: IssueCornerProps) {
@@ -29,8 +28,7 @@ export default function IssueCorner({ searchParams }: IssueCornerProps) {
     other: false,
     otherComment: "",
     noneOfThese: false,
-    litter: false,
-    litterComment: ""
+    litter: false
   });
   const [message, setMessage] = useState("");
   const router = useRouter();
@@ -81,12 +79,6 @@ export default function IssueCorner({ searchParams }: IssueCornerProps) {
     // If "Other" is selected but no comment provided
     if (issueData.other && !issueData.otherComment.trim()) {
       setMessage("Please provide details for the 'Other' issue");
-      return;
-    }
-
-    // If "Litter" is selected but no comment provided
-    if (issueData.litter && !issueData.litterComment.trim()) {
-      setMessage("Please provide details about the litter observed");
       return;
     }
 
@@ -246,18 +238,6 @@ export default function IssueCorner({ searchParams }: IssueCornerProps) {
             />
             Litter
           </label>
-
-          {issueData.litter && (
-            <div className="ml-6 mt-2">
-              <textarea
-                value={issueData.litterComment}
-                onChange={(e) => updateIssueData('litterComment', e.target.value)}
-                placeholder="Please describe what kind of litter and where it was observed..."
-                className="w-full border rounded px-3 py-2 text-sm"
-                rows={3}
-              />
-            </div>
-          )}
 
           <label className="flex items-center">
             <input

@@ -37,7 +37,6 @@ interface IssueData {
   otherComment?: string;
   noneOfThese?: boolean;
   litter?: boolean;
-  litterComment?: string;
 }
 
 export default function SubmitPage() {
@@ -187,7 +186,6 @@ export default function SubmitPage() {
           fruit_flies_mice_other_vectors: issueData.unwantedVectors || false,
           other: issueData.otherComment || null,
           litter: issueData.litter || false,
-          litter_desc: issueData.litterComment || null
         };
         await supabase.from("Issues").insert(issueInsertData);
       }
