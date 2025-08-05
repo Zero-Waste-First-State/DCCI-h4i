@@ -44,7 +44,7 @@ export default function TasksPage() {
         fontFamily: 'PT Sans, sans-serif',
       }}
     >
-      {/* Back Button */}
+ 
       <button
         onClick={handleBack}
         style={{
@@ -73,7 +73,6 @@ export default function TasksPage() {
         />
       </button>
 
-      {/* Header */}
       <h1
         style={{
           position: 'absolute',
@@ -99,8 +98,6 @@ export default function TasksPage() {
       >
         PFD Talley Day Park
       </h2>
-
-      {/* Instructions */}
       <p
         style={{
           position: 'absolute',
@@ -125,7 +122,6 @@ export default function TasksPage() {
         (Please select one)
       </p>
 
-      {/* Option Buttons */}
       {options.map((opt, i) => {
         const top = 258 + i * 93;
         const selectedFill = selected === opt.label ? '#37BA58' : '#FFFFFF';

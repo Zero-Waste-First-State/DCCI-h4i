@@ -61,7 +61,7 @@ export default function AddMaterialPage() {
               What is the <b><u>weight in pounds</u></b> of <b><u>greens</u></b> you added?
             </p>
             <p style={{ position: 'absolute', top: '330px', left: '5px', fontSize: '20px', color: '#8F8F8F' }}>
-              Don't worry about subtracting the weight of the bucket, we will subtract from the total later
+              Don&apos;t worry about subtracting the weight of the bucket, we will subtract from the total later
             </p>
             <input placeholder="Your answer" style={{ position: 'absolute', top: '400px', left: '1px', width: '396px', height: '57px', borderRadius: '16px', backgroundColor: '#EEEEEE', border: '1px solid #ACACAC', fontSize: '20px', paddingLeft: '13px', color: '#8F8F8F' }} />
 
@@ -120,11 +120,11 @@ export default function AddMaterialPage() {
               <span style={{ fontSize: '20px', fontWeight: 'bold', color: '#000000' }}>Browns Bin B pile is at/near the red line</span>
             </button>
 
-            <button onClick={() => toggle(setNeitherChecked, neitherChecked)} style={{ position: 'absolute', top: '865px', left: '5px', width: '396px', height: '65px', borderRadius: '26px', backgroundColor: neitherChecked ? '#37BA58' : '#FFFFFF', border: '1px solid #00723B', boxShadow: '0 2px 4px rgba(0,0,0,0.2)', display: 'flex', alignItems: 'center', paddingLeft: '12px' }}>
+            <button onClick={() => toggle(setNeitherChecked, neitherChecked)} style={{ position: 'absolute', top: '850px', left: '5px', width: '396px', height: '65px', borderRadius: '26px', backgroundColor: neitherChecked ? '#37BA58' : '#FFFFFF', border: '1px solid #00723B', boxShadow: '0 2px 4px rgba(0,0,0,0.2)', display: 'flex', alignItems: 'center', paddingLeft: '12px' }}>
               <span style={{ fontSize: '20px', fontWeight: 'bold', color: '#000000' }}>Neither pile is at/near the red line</span>
             </button>
 
-            <button onClick={() => router.push('/volunteer-form/check-up')} style={{ position: 'absolute', top: '975px', left: '47px', width: '334px', height: '57px', backgroundColor: '#FFFFFF', border: '2px solid #37BA58', borderRadius: '69px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '16px', cursor: 'pointer' }}>
+            <button onClick={() => router.push('/volunteer-form/check-up')} style={{ position: 'absolute', top: '955px', left: '47px', width: '334px', height: '57px', backgroundColor: '#FFFFFF', border: '2px solid #37BA58', borderRadius: '69px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '16px', cursor: 'pointer' }}>
               <span style={{ fontFamily: 'Lalezar, sans-serif', fontSize: '32px', color: '#37BA58' }}>NEXT</span>
               <FaArrowRight style={{ width: '30px', height: '30px', color: '#37BA58' }} />
             </button>
