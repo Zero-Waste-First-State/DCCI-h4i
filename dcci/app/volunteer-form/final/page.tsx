@@ -69,17 +69,17 @@ export default function FinalPage() {
         <h1 style={{ position: 'absolute', top: '25px', left: '117px', fontSize: '48px', fontFamily: 'Lalezar, sans-serif', color: '#000000' }}>Compost Log:</h1>
         <h2 style={{ position: 'absolute', top: '72px', left: '117px', fontSize: '36px', fontFamily: 'Lalezar, sans-serif', color: '#8F8F8F' }}>PFD Talley Day Park</h2>
 
-        <p style={{ position: 'absolute', top: '111px', left: '-6px', width: '418px', height: '90px', fontSize: '32px', fontWeight: 'bold', color: '#000000' }}>
+        <p style={{ position: 'absolute', top: '111px', left: '30px', width: '418px', height: '90px', fontSize: '32px', fontWeight: 'bold', color: '#000000' }}>
           Did you observe any of the following at/near the site?
         </p>
 
         <hr style={{ position: 'absolute', top: '204px', left: '0px', width: '424px', borderTop: '3px solid #ACACAC' }} />
 
-        <p style={{ position: 'absolute', top: '204px', left: '5px', width: '401px', height: '90px', fontSize: '24px', color: '#000000' }}>
+        <p style={{ position: 'absolute', top: '208px', left: '5px', width: '401px', height: '90px', fontSize: '24px', color: '#000000' }}>
           Please also immediately notify the site’s manager, Brigid Gregory, by text (302-275-5164) or email (bgregory@plasticfreedelaware.org) if you have noticed any of these
         </p>
 
-        <p style={{ position: 'absolute', top: '361px', left: '4px', width: '323px', height: '90px', fontSize: '24px', color: '#8F8F8F' }}>Select all that apply</p>
+        <p style={{ position: 'absolute', top: '390px', left: '4px', width: '323px', height: '90px', fontSize: '24px', color: '#8F8F8F' }}>Select all that apply</p>
 
         {options.map((opt, index) => (
           <button
@@ -87,7 +87,7 @@ export default function FinalPage() {
             onClick={() => toggleOption(opt)}
             style={{
               position: 'absolute',
-              top: `${409 + index * 90}px`,
+              top: `${440 + index * 90}px`,
               left: '5px',
               width: '396px',
               height: '65px',
@@ -108,14 +108,14 @@ export default function FinalPage() {
           </button>
         ))}
 
-        <p style={{ position: 'absolute', top: '836px', left: '19px', width: '418px', height: '90px', fontSize: '24px', color: '#000000' }}>Other:</p>
+        <p style={{ position: 'absolute', top: '880px', left: '10px', width: '418px', height: '90px', fontSize: '24px', color: '#000000' }}>Other:</p>
 
         <input
           placeholder="Your answer"
           style={{
             position: 'absolute',
-            top: '970px',
-            left: '19px',
+            top: '920px',
+            left: '10px',
             width: '396px',
             height: '57px',
             borderRadius: '12px',
@@ -131,7 +131,7 @@ export default function FinalPage() {
           onClick={() => router.push('/volunteer-form/submission')}
           style={{
             position: 'absolute',
-            top: '1040px',
+            top: '1000px',
             left: '47px',
             width: '334px',
             height: '118px',
@@ -144,7 +144,7 @@ export default function FinalPage() {
             cursor: 'pointer'
           }}
         >
-          <span style={{ fontFamily: 'Lalezar, sans-serif', fontSize: '64px', color: '#FFFFFF' }}>submit</span>
+          <span style={{ fontFamily: 'Lalezar, sans-serif', fontSize: '64px', color: '#FFFFFF' }}>SUBMIT</span>
         </button>
       </motion.main>
     </main>

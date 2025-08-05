@@ -11,7 +11,6 @@ const lalezar = Lalezar({
 })
 import { motion } from 'framer-motion';
 import { FaUserCircle, FaArrowRight } from 'react-icons/fa';
-import watermelon from '../volunteer-form/watermelon.jpg';
 
 
 export default function VolunteerFormPage() {
@@ -52,7 +51,7 @@ export default function VolunteerFormPage() {
 
       
         <Image
-          src={watermelon}
+          src="/watermelon.jpg"
           alt="Don't Worry Be Scrappy Logo"
           width={90}
           height={90}
