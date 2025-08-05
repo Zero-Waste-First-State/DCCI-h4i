@@ -4,8 +4,9 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { Lalezar } from 'next/font/google';
+import { motion } from 'framer-motion';
 import { FaUserCircle, FaArrowRight } from 'react-icons/fa';
-import watermelon from '../volunteer-form/watermelon.jpg'
+import watermelon from '../volunteer-form/watermelon.jpg';
 
 const lalezar = Lalezar({
   subsets: ['latin'],
@@ -23,12 +24,13 @@ export default function VolunteerFormPage() {
   };
 
   return (
-    <main
-      className={`min-h-screen flex items-center justify-center bg-gray-100 p-4 ${lalezar.className}`}
-      style={{ margin: '0 auto' }}
-    >
-      <div
-        className="relative shadow-xl"
+    <main className="min-h-screen flex items-center justify-center" style={{ backgroundColor: '#FFFFFF' }}>
+      <motion.div
+        initial={{ x: 300, opacity: 0 }}
+        animate={{ x: 0, opacity: 1 }}
+        exit={{ x: -300, opacity: 0 }}
+        transition={{ duration: 0.4, ease: 'easeInOut' }}
+        className={`relative ${lalezar.className}`}
         style={{
           width: '428px',
           height: '926px',
@@ -37,28 +39,12 @@ export default function VolunteerFormPage() {
         }}
       >
         {/* Header */}
-        <div
-          style={{
-            position: 'absolute',
-            top: '20px',
-            left: '10px',
-            width: '302px',
-            height: '89px',
-          }}
-        >
+        <div style={{ position: 'absolute', top: '20px', left: '10px', width: '302px', height: '89px' }}>
           <h1 className="text-[48px] text-black">Compost Log:</h1>
         </div>
 
         {/* Subheading */}
-        <div
-          style={{
-            position: 'absolute',
-            top: '67px',
-            left: '10px',
-            width: '302px',
-            height: '89px',
-          }}
-        >
+        <div style={{ position: 'absolute', top: '67px', left: '10px', width: '302px', height: '89px' }}>
           <h2 className="text-[36px]" style={{ color: '#8F8F8F' }}>
             PFD Talley Day Park
           </h2>
@@ -86,15 +72,10 @@ export default function VolunteerFormPage() {
           }}
         />
 
-        {/* White Rectangle with Drop Shadow */}
+        {/* White Rectangle (no shadow) */}
         <div
-          className="absolute bg-white rounded-[26px] shadow-md"
-          style={{
-            top: '174px',
-            left: '49px',
-            width: '330px',
-            height: '395px',
-          }}
+          className="absolute bg-white rounded-[26px]"
+          style={{ top: '174px', left: '49px', width: '330px', height: '395px' }}
         />
 
         {/* Avatar */}
@@ -158,7 +139,7 @@ export default function VolunteerFormPage() {
           }}
         />
 
-        {/* NEXT Button (Container) */}
+        {/* NEXT Button */}
         <button
           onClick={handleNext}
           disabled={name.trim() === ''}
@@ -172,7 +153,7 @@ export default function VolunteerFormPage() {
             border: '2px solid #37BA58',
             borderRadius: '69px',
             cursor: name.trim() === '' ? 'not-allowed' : 'pointer',
-            opacity: name.trim()  === '' ? 0.6 : 1,
+            opacity: name.trim() === '' ? 0.6 : 1,
           }}
         >
           <span
@@ -194,8 +175,7 @@ export default function VolunteerFormPage() {
             }}
           />
         </button>
-      </div>
+      </motion.div>
     </main>
   );
 }
-

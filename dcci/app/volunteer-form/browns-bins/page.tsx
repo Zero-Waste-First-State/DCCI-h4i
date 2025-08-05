@@ -21,6 +21,7 @@ export default function BrownsBinsPage() {
   };
 
   return (
+  <main className="min-h-screen flex items-center justify-center" style={{ backgroundColor: '#FFFFFF' }}>
     <motion.main
       initial={{ x: 300, opacity: 0 }}
       animate={{ x: 0, opacity: 1 }}
@@ -308,5 +309,6 @@ export default function BrownsBinsPage() {
         />
       </button>
     </motion.main>
+    </main>
   );
 }
