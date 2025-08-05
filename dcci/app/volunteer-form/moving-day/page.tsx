@@ -99,7 +99,7 @@ export default function MovingDayPage() {
       <div
         style={{
           position: 'absolute',
-          top: '126px',
+          top: '135px',
           left: '16px',
           width: '396px',
           height: '65px',
@@ -202,7 +202,7 @@ export default function MovingDayPage() {
         onClick={() => router.push('/volunteer-form/check-up')}
         style={{
           position: 'absolute',
-          top: '929px',
+          top: '850px',
           left: '41px',
           width: '334px',
           height: '118px',
