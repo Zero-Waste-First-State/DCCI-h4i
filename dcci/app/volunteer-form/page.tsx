@@ -3,7 +3,7 @@ import Link from "next/link";
 import useVolunteerForm from "@/components/volunteer-form";
 
 export default function Page() {
-  const { message, site, sites, handleSubmit, handleSiteChange } = useVolunteerForm();
+  const { message, site, sites, handleSubmit, handleSiteChange, showPasswordField, password, handlePasswordChange } = useVolunteerForm();
 
   return (
     <main className="min-h-screen flex flex-col items-center justify-center p-8">
@@ -30,6 +30,25 @@ export default function Page() {
               ))}
             </select>
           </div>
+
+          {showPasswordField && (
+            <div className="mb-4">
+              <label className="block mb-1 font-medium" htmlFor="password">
+                Site Password
+              </label>
+              <input
+                type="password"
+                className="w-full border rounded px-3 py-2"
+                id="password"
+                name="password"
+                value={password}
+                onChange={handlePasswordChange}
+                placeholder="Enter site password"
+                required
+              />
+            </div>
+          )}
+
           <button
             type="submit"
             className="w-full bg-blue-600 text-white py-2 rounded font-semibold hover:bg-blue-700"
