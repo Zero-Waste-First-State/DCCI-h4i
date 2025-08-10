@@ -36,7 +36,6 @@ interface IssueData {
   other?: boolean;
   otherComment?: string;
   noneOfThese?: boolean;
-  litter?: boolean;
 }
 
 export default function SubmitPage() {
@@ -138,7 +137,7 @@ export default function SubmitPage() {
             break;
 
           case 'add_material':
-            // Insert into Bin 1/Bin 2 table
+            // Insert into Adding Material table
             insertData = {
               submission_id: newSubmissionId,
               greens_pounds: data.greensPounds ? parseFloat(data.greensPounds) : 0,
@@ -147,7 +146,7 @@ export default function SubmitPage() {
               red_line: data.redLine || false,
               bin_type: data.binType || 1
             };
-            await supabase.from("Bin 1 (Lasagna Layer) / Bin 2").insert(insertData);
+            await supabase.from("Adding Material").insert(insertData);
             break;
 
           case 'move_bins':
@@ -184,8 +183,7 @@ export default function SubmitPage() {
           bin_holes: issueData.holesInBin || false,
           bad_odors: issueData.badOdors || false,
           fruit_flies_mice_other_vectors: issueData.unwantedVectors || false,
-          other: issueData.otherComment || null,
-          litter: issueData.litter || false,
+          other: issueData.otherComment || null
         };
         await supabase.from("Issues").insert(issueInsertData);
       }

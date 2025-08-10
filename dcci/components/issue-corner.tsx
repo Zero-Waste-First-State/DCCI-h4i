@@ -15,7 +15,6 @@ interface IssueData {
   other: boolean;
   otherComment: string;
   noneOfThese: boolean;
-  litter: boolean;
 }
 
 export default function IssueCorner({ searchParams }: IssueCornerProps) {
@@ -27,8 +26,7 @@ export default function IssueCorner({ searchParams }: IssueCornerProps) {
     unwantedVectors: false,
     other: false,
     otherComment: "",
-    noneOfThese: false,
-    litter: false
+    noneOfThese: false
   });
   const [message, setMessage] = useState("");
   const router = useRouter();
@@ -67,9 +65,7 @@ export default function IssueCorner({ searchParams }: IssueCornerProps) {
 
   const handleSubmit = () => {
     // Validate that at least one option is selected
-    const hasSelection = issueData.brokenTools || issueData.holesInBin || 
-                        issueData.badOdors || issueData.unwantedVectors || 
-                        issueData.other || issueData.litter || issueData.noneOfThese;
+    const hasSelection = issueData.brokenTools || issueData.holesInBin || issueData.badOdors || issueData.unwantedVectors || issueData.other || issueData.noneOfThese;
 
     if (!hasSelection) {
       setMessage("Please select at least one option or 'None of these'");
@@ -229,16 +225,7 @@ export default function IssueCorner({ searchParams }: IssueCornerProps) {
             </div>
           )}
 
-          <label className="flex items-center">
-            <input
-              type="checkbox"
-              checked={issueData.litter}
-              onChange={(e) => handleCheckboxChange('litter', e.target.checked)}
-              className="mr-3"
-            />
-            Litter
-          </label>
-
+          {/* None of these */}
           <label className="flex items-center">
             <input
               type="checkbox"

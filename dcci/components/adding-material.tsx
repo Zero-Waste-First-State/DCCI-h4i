@@ -29,6 +29,7 @@ export default function AddingMaterial({ searchParams }: AddingMaterialProps) {
 
   // Parse form data from URL on component mount
   useEffect(() => {
+    console.log("Component mounted, searchParams:", searchParams.toString());
     const data = parseFormDataFromURL(searchParams);
     if (!data) {
       setMessage("Error: Missing form data. Please start over.");
@@ -41,6 +42,7 @@ export default function AddingMaterial({ searchParams }: AddingMaterialProps) {
     if (savedTaskData) {
       try {
         const loadedData = JSON.parse(savedTaskData);
+        console.log("Loaded saved task data:", loadedData);
         setTaskData(prev => ({ ...prev, ...loadedData }));
       } catch (error) {
         console.error("Error loading saved task data:", error);
@@ -51,6 +53,7 @@ export default function AddingMaterial({ searchParams }: AddingMaterialProps) {
   // Save task data to localStorage whenever it changes
   useEffect(() => {
     if (formData) {
+      console.log("Saving task data to localStorage:", taskData);
       localStorage.setItem(`task_add_material_${formData.submissionId}`, JSON.stringify(taskData));
     }
   }, [taskData, formData]);
@@ -118,8 +121,9 @@ export default function AddingMaterial({ searchParams }: AddingMaterialProps) {
             required
           >
             <option value="">Select bin type</option>
-            <option value="1">Bin 1 (Lasagna Layer)</option>
+            <option value="1">Bin 1</option>
             <option value="2">Bin 2</option>
+            <option value="3">Bin 3</option>
           </select>
         </div>
 

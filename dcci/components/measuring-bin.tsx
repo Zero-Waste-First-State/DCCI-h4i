@@ -90,23 +90,7 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
 
     switch (taskData.binType) {
       case "bin_1":
-        if (!taskData.tempLeft.trim() || !taskData.tempMiddle.trim() || !taskData.tempRight.trim()) {
-          isValid = false;
-          errorMessage = "Please fill in all temperature readings (left, middle, right)";
-        } else if (!taskData.leftSqueeze.trim() || !taskData.middleSqueeze.trim() || !taskData.rightSqueeze.trim()) {
-          isValid = false;
-          errorMessage = "Please complete all squeeze tests (left, middle, right)";
-        }
-        break;
       case "bin_2":
-        if (!taskData.tempLeft.trim() || !taskData.tempMiddle.trim() || !taskData.tempRight.trim()) {
-          isValid = false;
-          errorMessage = "Please fill in all temperature readings (left, middle, right)";
-        } else if (!taskData.leftSqueeze.trim() || !taskData.middleSqueeze.trim() || !taskData.rightSqueeze.trim()) {
-          isValid = false;
-          errorMessage = "Please complete all squeeze tests (left, middle, right)";
-        }
-        break;
       case "bin_3":
         if (!taskData.tempLeft.trim() || !taskData.tempMiddle.trim() || !taskData.tempRight.trim()) {
           isValid = false;
