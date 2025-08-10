@@ -23,7 +23,6 @@ interface TaskData {
   rightCorrectiveActions: string;
   // Mix options
   mix: string;
-  notes: string;
 }
 
 export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
@@ -39,8 +38,7 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
     leftCorrectiveActions: "",
     middleCorrectiveActions: "",
     rightCorrectiveActions: "",
-    mix: "",
-    notes: ""
+    mix: ""
   });
   const [message, setMessage] = useState("");
   const router = useRouter();
@@ -548,21 +546,6 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
 
         {/* Dynamic mix options */}
         {renderMixOptions()}
-
-        {/* General Notes */}
-        <div className="mb-6">
-          <label className="block mb-1 font-medium" htmlFor="notes">
-            General Notes (Optional)
-          </label>
-          <textarea
-            id="notes"
-            value={taskData.notes}
-            onChange={(e) => updateTaskData('notes', e.target.value)}
-            className="w-full border rounded px-3 py-2"
-            rows={3}
-            placeholder="Any additional observations..."
-          />
-        </div>
 
         {/* Navigation buttons */}
         <div className="flex space-x-2">

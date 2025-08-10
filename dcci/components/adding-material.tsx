@@ -13,7 +13,6 @@ interface TaskData {
   greensGallons: string;
   brownsGallons: string;
   redLine: boolean;
-  notes: string;
 }
 
 export default function AddingMaterial({ searchParams }: AddingMaterialProps) {
@@ -23,8 +22,7 @@ export default function AddingMaterial({ searchParams }: AddingMaterialProps) {
     greensPounds: "",
     greensGallons: "",
     brownsGallons: "",
-    redLine: false,
-    notes: ""
+    redLine: false
   });
   const [message, setMessage] = useState("");
   const router = useRouter();
@@ -184,20 +182,6 @@ export default function AddingMaterial({ searchParams }: AddingMaterialProps) {
             />
             <span className="font-medium">Red Line Reached</span>
           </label>
-        </div>
-
-        <div className="mb-6">
-          <label className="block mb-1 font-medium" htmlFor="notes">
-            Notes (Optional)
-          </label>
-          <textarea
-            id="notes"
-            value={taskData.notes}
-            onChange={(e) => updateTaskData('notes', e.target.value)}
-            className="w-full border rounded px-3 py-2"
-            rows={3}
-            placeholder="Any additional observations..."
-          />
         </div>
 
         {/* Navigation buttons */}
