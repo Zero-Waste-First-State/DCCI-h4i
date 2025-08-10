@@ -91,22 +91,31 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
     let errorMessage = "";
 
     switch (taskData.binType) {
+      case "bin_1":
+        if (!taskData.tempLeft.trim() || !taskData.tempMiddle.trim() || !taskData.tempRight.trim()) {
+          isValid = false;
+          errorMessage = "Please fill in all temperature readings (left, middle, right)";
+        } else if (!taskData.leftSqueeze.trim() || !taskData.middleSqueeze.trim() || !taskData.rightSqueeze.trim()) {
+          isValid = false;
+          errorMessage = "Please complete all squeeze tests (left, middle, right)";
+        }
+        break;
       case "bin_2":
         if (!taskData.tempLeft.trim() || !taskData.tempMiddle.trim() || !taskData.tempRight.trim()) {
           isValid = false;
           errorMessage = "Please fill in all temperature readings (left, middle, right)";
-        } else if (!taskData.leftSqueeze.trim() || !taskData.middleSqueeze.trim()) {
+        } else if (!taskData.leftSqueeze.trim() || !taskData.middleSqueeze.trim() || !taskData.rightSqueeze.trim()) {
           isValid = false;
-          errorMessage = "Please complete left and middle squeeze tests";
+          errorMessage = "Please complete all squeeze tests (left, middle, right)";
         }
         break;
       case "bin_3":
-        if (!taskData.tempMiddle.trim()) {
+        if (!taskData.tempLeft.trim() || !taskData.tempMiddle.trim() || !taskData.tempRight.trim()) {
           isValid = false;
-          errorMessage = "Please fill in middle temperature reading";
-        } else if (!taskData.middleSqueeze.trim() || !taskData.rightSqueeze.trim()) {
+          errorMessage = "Please fill in all temperature readings (left, middle, right)";
+        } else if (!taskData.leftSqueeze.trim() || !taskData.middleSqueeze.trim() || !taskData.rightSqueeze.trim()) {
           isValid = false;
-          errorMessage = "Please complete middle and right squeeze tests";
+          errorMessage = "Please complete all squeeze tests (left, middle, right)";
         }
         break;
       case "bin_4":
@@ -191,10 +200,11 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
       );
     }
 
-    if (taskData.binType === "bin_2") {
+    if (taskData.binType === "bin_1" || taskData.binType === "bin_2" || taskData.binType === "bin_3") {
+      const binNumber = taskData.binType === "bin_1" ? "1" : taskData.binType === "bin_2" ? "2" : "3";
       return (
         <div className="mb-4">
-          <label className="block mb-2 font-medium">Bin 2 Pile Temperature (°F)</label>
+          <label className="block mb-2 font-medium">Bin {binNumber} Pile Temperature (°F)</label>
           <div className="grid grid-cols-3 gap-2">
             <div>
               <label className="block text-sm text-gray-600">Left Side</label>
@@ -229,25 +239,6 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
                 required
               />
             </div>
-          </div>
-        </div>
-      );
-    }
-
-    if (taskData.binType === "bin_3") {
-      return (
-        <div className="mb-4">
-          <label className="block mb-2 font-medium">Bin 3 Pile Temperature (°F)</label>
-          <div>
-            <label className="block text-sm text-gray-600">Middle</label>
-            <input
-              type="number"
-              value={taskData.tempMiddle}
-              onChange={(e) => updateTaskData('tempMiddle', e.target.value)}
-              className="w-full border rounded px-3 py-2"
-              placeholder="°F"
-              required
-            />
           </div>
         </div>
       );
@@ -290,11 +281,11 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
       );
     }
 
-    if (taskData.binType === "bin_2") {
+    if (taskData.binType === "bin_1" || taskData.binType === "bin_2" || taskData.binType === "bin_3") {
       return (
         <div className="mb-4">
           <label className="block mb-2 font-medium">Hand Squeeze Test</label>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-3 gap-2">
             <div>
               <label className="block text-sm text-gray-600">Left Side</label>
               <select
@@ -317,38 +308,6 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
                 placeholder="Corrective actions..."
               />
             </div>
-            <div>
-              <label className="block text-sm text-gray-600">Middle</label>
-              <select
-                value={taskData.middleSqueeze}
-                onChange={(e) => updateTaskData('middleSqueeze', e.target.value)}
-                className="w-full border rounded px-2 py-1 text-sm"
-                required
-                aria-label="Middle squeeze test"
-              >
-                <option value="">Select</option>
-                <option value="too_dry">Too dry</option>
-                <option value="too_wet">Too wet</option>
-                <option value="good_amount">Good amount</option>
-              </select>
-              <textarea
-                value={taskData.middleCorrectiveActions}
-                onChange={(e) => updateTaskData('middleCorrectiveActions', e.target.value)}
-                className="w-full border rounded px-2 py-1 text-sm mt-1"
-                rows={2}
-                placeholder="Corrective actions..."
-              />
-            </div>
-          </div>
-        </div>
-      );
-    }
-
-    if (taskData.binType === "bin_3") {
-      return (
-        <div className="mb-4">
-          <label className="block mb-2 font-medium">Hand Squeeze Test</label>
-          <div className="grid grid-cols-2 gap-2">
             <div>
               <label className="block text-sm text-gray-600">Middle</label>
               <select
@@ -478,8 +437,8 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
       );
     }
 
-    if (taskData.binType === "bin_2" || taskData.binType === "bin_3" || taskData.binType === "bin_4") {
-      const binNumber = taskData.binType === "bin_2" ? "2" : taskData.binType === "bin_3" ? "3" : "4";
+    if (taskData.binType === "bin_1" || taskData.binType === "bin_2" || taskData.binType === "bin_3" || taskData.binType === "bin_4") {
+      const binNumber = taskData.binType === "bin_1" ? "1" : taskData.binType === "bin_2" ? "2" : taskData.binType === "bin_3" ? "3" : "4";
       const binLabel = taskData.binType === "bin_4" ? "pile" : `Bin ${binNumber}`;
       
       return (
@@ -573,6 +532,7 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
             required
           >
             <option value="">Select bin type</option>
+            <option value="bin_1">Bin 1</option>
             <option value="bin_2">Bin 2</option>
             <option value="bin_3">Bin 3</option>
             <option value="bin_4">Bin 4 (Curing Pile)</option>
