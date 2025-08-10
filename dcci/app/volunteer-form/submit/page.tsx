@@ -21,6 +21,11 @@ interface TaskData {
   greensGallons?: string;
   brownsGallons?: string;
   redLine?: boolean;
+  // Browns Bin specific fields
+  brownsBinAGallons?: string;
+  brownsBinBGallons?: string;
+  binARedLine?: boolean;
+  binBRedLine?: boolean;
   moveBin1ToBin2?: boolean;
   moveBin2ToBin3?: boolean;
   moveBin3ToBin4?: boolean;
@@ -137,16 +142,28 @@ export default function SubmitPage() {
             break;
 
           case 'add_material':
-            // Insert into Adding Material table
-            insertData = {
-              submission_id: newSubmissionId,
-              greens_pounds: data.greensPounds ? parseFloat(data.greensPounds) : 0,
-              greens_gallons: data.greensGallons ? parseFloat(data.greensGallons) : 0,
-              browns_gallons: data.brownsGallons ? parseFloat(data.brownsGallons) : 0,
-              red_line: data.redLine || false,
-              bin_type: data.binType || 1
-            };
-            await supabase.from("Adding Material").insert(insertData);
+            if (data.binType === 'browns') {
+              // Insert into Browns Bin table
+              insertData = {
+                submission_id: newSubmissionId,
+                bin_a_browns_gallons: data.brownsBinAGallons ? parseFloat(data.brownsBinAGallons) : 0,
+                bin_b_browns_gallons: data.brownsBinBGallons ? parseFloat(data.brownsBinBGallons) : 0,
+                bin_a_red_line: data.binARedLine || false,
+                bin_b_red_line: data.binBRedLine || false
+              };
+              await supabase.from("Browns Bin").insert(insertData);
+            } else {
+              // Insert into Adding Material table for regular bins
+              insertData = {
+                submission_id: newSubmissionId,
+                greens_pounds: data.greensPounds ? parseFloat(data.greensPounds) : 0,
+                greens_gallons: data.greensGallons ? parseFloat(data.greensGallons) : 0,
+                browns_gallons: data.brownsGallons ? parseFloat(data.brownsGallons) : 0,
+                red_line: data.redLine || false,
+                bin_type: data.binType || 1
+              };
+              await supabase.from("Adding Material").insert(insertData);
+            }
             break;
 
           case 'move_bins':
