@@ -1,17 +1,200 @@
 "use client";
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { parseFormDataFromURL, type FormData } from "@/lib/utils";
 
 interface MovingBinsProps {
-  submissionId: number;
-  siteId: number;
+  searchParams: URLSearchParams;
 }
 
-export default function MovingBins({ submissionId, siteId }: MovingBinsProps) {
+interface TaskData {
+  moveBin1Bin2: boolean;
+  moveBin2Bin3: boolean;
+  moveBin3Bin4: boolean;
+  moveBin4SteelBins: boolean;
+}
+
+export default function MovingBins({ searchParams }: MovingBinsProps) {
+  const [formData, setFormData] = useState<FormData | null>(null);
+  const [taskData, setTaskData] = useState<TaskData>({
+    moveBin1Bin2: false,
+    moveBin2Bin3: false,
+    moveBin3Bin4: false,
+    moveBin4SteelBins: false
+  });
+  const [message, setMessage] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
+  const router = useRouter();
+
+  // Parse form data from URL on component mount
+  useEffect(() => {
+    console.log("Component mounted, searchParams:", searchParams.toString());
+    const data = parseFormDataFromURL(searchParams);
+    console.log("Parsed form data:", data);
+    
+    if (!data) {
+      console.log("No form data found, setting error message");
+      setMessage("Error: Missing form data. Please start over.");
+      setIsLoading(false);
+      return;
+    }
+    
+    console.log("Setting form data:", data);
+    setFormData(data);
+    setIsLoading(false);
+
+    const savedTaskData = localStorage.getItem(`task_move_bins_${data.submissionId}`);
+    if (savedTaskData) {
+      try {
+        const loadedData = JSON.parse(savedTaskData);
+        console.log("Loaded saved task data:", loadedData);
+        setTaskData(prev => ({ ...prev, ...loadedData }));
+      } catch (error) {
+        console.error("Error loading saved task data:", error);
+      }
+    }
+  }, [searchParams]);
+
+  useEffect(() => {
+    if (formData) {
+      console.log("Saving task data to localStorage:", taskData);
+      localStorage.setItem(`task_move_bins_${formData.submissionId}`, JSON.stringify(taskData));
+    }
+  }, [taskData, formData]);
+
+  const handleSubmit = () => {
+    // Validate based on bin type
+    let isValid = true;
+    let errorMessage = "";
+
+    if (!taskData.moveBin1Bin2 && !taskData.moveBin2Bin3 && !taskData.moveBin3Bin4 && !taskData.moveBin4SteelBins) {
+      isValid = false;
+      errorMessage = "Please select at least one bin to move";
+    }
+
+    if (!isValid) {
+      setMessage(errorMessage);
+      return;
+    }
+
+    setMessage("");
+    router.push(`/volunteer-form/issue-corner?${searchParams.toString()}`);
+  };
+
+  const handleBack = () => {
+    if (!formData) return;
+    router.push(`/volunteer-form/task-selection?${searchParams.toString()}`);
+  };
+
+  const updateTaskData = (field: keyof TaskData, value: boolean) => {
+    setTaskData(prev => ({ ...prev, [field]: value }));
+  };
+
+  if (isLoading) {
+    return (
+      <div className="w-full max-w-md bg-grey rounded shadow p-6">
+        <h1 className="text-2xl font-bold mb-4">Loading...</h1>
+        <p className="text-gray-600">Please wait while we load your form data.</p>
+      </div>
+    );
+  }
+
+  if (!formData) {
+    return (
+      <div className="w-full max-w-md bg-grey rounded shadow p-6">
+        <h1 className="text-2xl font-bold mb-4">Error</h1>
+        <p className="text-red-600">{message}</p>
+      </div>
+    );
+  }
+
   return (
     <div className="w-full max-w-md bg-grey rounded shadow p-6">
       <h1 className="text-2xl font-bold mb-4">Moving Bins</h1>
-      <p className="text-gray-600">Submission ID: {submissionId}</p>
-      <p className="text-gray-600">Site ID: {siteId}</p>
-      <p className="mt-4 text-gray-500">Form functionality coming soon...</p>
+      
+      {/* Progress indicator */}
+      <div className="mb-4">
+        <p className="text-sm text-gray-600">
+          {formData.firstName} {formData.lastName} - Site {formData.site}
+        </p>
+        <p className="text-sm text-gray-600">
+          Task: Moving Bins
+        </p>
+      </div>
+
+      <form onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
+        <div className="mb-6">
+          <h2 className="text-lg font-semibold mb-4">Which bins did you move today?</h2>
+          <p className="text-sm text-gray-600 mb-4">
+            Select all the bin movements that were completed:
+          </p>
+          
+          <div className="space-y-3">
+            <label className="flex items-center">
+              <input
+                type="checkbox"
+                checked={taskData.moveBin1Bin2}
+                onChange={(e) => updateTaskData('moveBin1Bin2', e.target.checked)}
+                className="mr-3"
+              />
+              <span className="font-medium">Move Bin 1 to Bin 2</span>
+            </label>
+
+            <label className="flex items-center">
+              <input
+                type="checkbox"
+                checked={taskData.moveBin2Bin3}
+                onChange={(e) => updateTaskData('moveBin2Bin3', e.target.checked)}
+                className="mr-3"
+              />
+              <span className="font-medium">Move Bin 2 to Bin 3</span>
+            </label>
+
+            <label className="flex items-center">
+              <input
+                type="checkbox"
+                checked={taskData.moveBin3Bin4}
+                onChange={(e) => updateTaskData('moveBin3Bin4', e.target.checked)}
+                className="mr-3"
+              />
+              <span className="font-medium">Move Bin 3 to Bin 4</span>
+            </label>
+
+            <label className="flex items-center">
+              <input
+                type="checkbox"
+                checked={taskData.moveBin4SteelBins}
+                onChange={(e) => updateTaskData('moveBin4SteelBins', e.target.checked)}
+                className="mr-3"
+              />
+              <span className="font-medium">Move Bin 4 to Steel Bins</span>
+            </label>
+          </div>
+        </div>
+
+        {/* Navigation buttons */}
+        <div className="flex space-x-2">
+          <button
+            type="button"
+            onClick={handleBack}
+            className="flex-1 bg-gray-500 text-white py-2 rounded font-semibold hover:bg-gray-600"
+          >
+            Back
+          </button>
+          <button
+            type="submit"
+            className="flex-1 bg-blue-600 text-white py-2 rounded font-semibold hover:bg-blue-700"
+          >
+            Submit
+          </button>
+        </div>
+      </form>
+
+      {message && (
+        <div className="mt-4 text-center text-red-600">
+          {message}
+        </div>
+      )}
     </div>
   );
 }

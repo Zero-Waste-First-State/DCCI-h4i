@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import { parseFormDataFromURL, type FormData } from "@/lib/utils";
 
 interface TaskData {
+  // Measure Bin specific fields
   binType?: string;
   tempLeft?: string;
   tempMiddle?: string;
@@ -17,6 +18,7 @@ interface TaskData {
   middleCorrectiveActions?: string;
   rightCorrectiveActions?: string;
   mix?: string;
+  // Adding Material specific fields
   greensPounds?: string;
   greensGallons?: string;
   brownsGallons?: string;
@@ -26,10 +28,12 @@ interface TaskData {
   brownsBinBGallons?: string;
   binARedLine?: boolean;
   binBRedLine?: boolean;
-  moveBin1ToBin2?: boolean;
-  moveBin2ToBin3?: boolean;
-  moveBin3ToBin4?: boolean;
-  moveBin4ToSteelBins?: boolean;
+  // Moving Bins specific fields
+  moveBin1Bin2?: boolean;
+  moveBin2Bin3?: boolean;
+  moveBin3Bin4?: boolean;
+  moveBin4SteelBins?: boolean;
+  // Finished Compost specific fields
   gallonsTaken?: string;
 }
 
@@ -170,10 +174,10 @@ export default function SubmitPage() {
             // Insert into Moving Day table
             insertData = {
               submission_id: newSubmissionId,
-              move_bin1_bin2: data.moveBin1ToBin2 || false,
-              move_bin2_bin3: data.moveBin2ToBin3 || false,
-              move_bin3_bin4: data.moveBin3ToBin4 || false,
-              move_bin4_steel_bins: data.moveBin4ToSteelBins || false
+              move_bin1_bin2: data.moveBin1Bin2 || false,
+              move_bin2_bin3: data.moveBin2Bin3 || false,
+              move_bin3_bin4: data.moveBin3Bin4 || false,
+              move_bin4_steel_bins: data.moveBin4SteelBins || false
             };
             await supabase.from("Moving Day").insert(insertData);
             break;
