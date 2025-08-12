@@ -180,6 +180,15 @@ export default function SubmitPage() {
               move_bin4_steel_bins: data.moveBin4SteelBins || false
             };
             await supabase.from("Moving Day").insert(insertData);
+            
+            // Also insert into Finished Compost table if gallons were taken
+            if (data.gallonsTaken && parseFloat(data.gallonsTaken) > 0) {
+              const finishedCompostData = {
+                submission_id: newSubmissionId,
+                gallons_compost_taken: parseFloat(data.gallonsTaken)
+              };
+              await supabase.from("Finished Compost").insert(finishedCompostData);
+            }
             break;
 
           case 'finished_compost':

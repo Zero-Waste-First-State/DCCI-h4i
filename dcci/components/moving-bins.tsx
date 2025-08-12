@@ -12,6 +12,8 @@ interface TaskData {
   moveBin2Bin3: boolean;
   moveBin3Bin4: boolean;
   moveBin4SteelBins: boolean;
+  // Finished compost field
+  gallonsTaken: string;
 }
 
 export default function MovingBins({ searchParams }: MovingBinsProps) {
@@ -20,7 +22,8 @@ export default function MovingBins({ searchParams }: MovingBinsProps) {
     moveBin1Bin2: false,
     moveBin2Bin3: false,
     moveBin3Bin4: false,
-    moveBin4SteelBins: false
+    moveBin4SteelBins: false,
+    gallonsTaken: ""
   });
   const [message, setMessage] = useState("");
   const [isLoading, setIsLoading] = useState(true);
@@ -63,13 +66,20 @@ export default function MovingBins({ searchParams }: MovingBinsProps) {
   }, [taskData, formData]);
 
   const handleSubmit = () => {
-    // Validate based on bin type
+    // Validate bin movements
     let isValid = true;
     let errorMessage = "";
 
     if (!taskData.moveBin1Bin2 && !taskData.moveBin2Bin3 && !taskData.moveBin3Bin4 && !taskData.moveBin4SteelBins) {
       isValid = false;
       errorMessage = "Please select at least one bin to move";
+    }
+
+    // Validate finished compost if any bin movement is selected
+    const hasBinMovement = taskData.moveBin1Bin2 || taskData.moveBin2Bin3 || taskData.moveBin3Bin4 || taskData.moveBin4SteelBins;
+    if (hasBinMovement && !taskData.gallonsTaken.trim()) {
+      isValid = false;
+      errorMessage = "Please enter the amount of finished compost taken, or enter 0 if none was taken";
     }
 
     if (!isValid) {
@@ -86,7 +96,7 @@ export default function MovingBins({ searchParams }: MovingBinsProps) {
     router.push(`/volunteer-form/task-selection?${searchParams.toString()}`);
   };
 
-  const updateTaskData = (field: keyof TaskData, value: boolean) => {
+  const updateTaskData = (field: keyof TaskData, value: boolean | string) => {
     setTaskData(prev => ({ ...prev, [field]: value }));
   };
 
@@ -171,6 +181,36 @@ export default function MovingBins({ searchParams }: MovingBinsProps) {
             </label>
           </div>
         </div>
+
+        {/* Finished Compost Section - only show if any bin movement is selected */}
+        {(taskData.moveBin1Bin2 || taskData.moveBin2Bin3 || taskData.moveBin3Bin4 || taskData.moveBin4SteelBins) && (
+          <div className="mb-6">
+            <h2 className="text-lg font-semibold mb-4">Finished Compost</h2>
+            <p className="text-sm text-gray-600 mb-4">
+              When moving bins, finished compost is often removed. How much was taken?
+            </p>
+            
+            <div className="mb-4">
+              <label className="block mb-1 font-medium" htmlFor="gallonsTaken">
+                Gallons of Finished Compost Taken *
+              </label>
+              <input
+                type="number"
+                id="gallonsTaken"
+                value={taskData.gallonsTaken}
+                onChange={(e) => updateTaskData('gallonsTaken', e.target.value)}
+                className="w-full border rounded px-3 py-2"
+                placeholder="Enter volume in gallons (0 if none taken)"
+                min="0"
+                step="0.1"
+                required
+              />
+              <p className="text-xs text-gray-500 mt-1">
+                Enter 0 if no finished compost was taken during this bin movement
+              </p>
+            </div>
+          </div>
+        )}
 
         {/* Navigation buttons */}
         <div className="flex space-x-2">
