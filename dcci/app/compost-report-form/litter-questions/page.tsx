@@ -49,7 +49,7 @@ export default function LitterPage() {
           fontFamily: 'PT Sans, sans-serif',
         }}
       >
-        {/* Back button */}
+ 
         <button
           onClick={handleBack}
           style={{
@@ -71,7 +71,7 @@ export default function LitterPage() {
           <FaArrowLeft style={{ fontSize: '49px', color: '#FFFFFF' }} />
         </button>
 
-        {/* Title */}
+ 
         <h1
           style={{
             position: 'absolute',
@@ -97,7 +97,7 @@ export default function LitterPage() {
           PFD Talley Day Park
         </h2>
 
-        {/* Question */}
+  
         <p
           style={{
             position: 'absolute',
@@ -112,7 +112,7 @@ export default function LitterPage() {
           Was there any litter in or around the bins?
         </p>
 
-        {/* No litter button */}
+  
         <button
           onClick={toggleNoLitter}
           style={{
@@ -134,7 +134,7 @@ export default function LitterPage() {
           {noLitter ? 'No litter (selected)' : 'No litter'}
         </button>
 
-        {/* Litter details */}
+   
         <p
           style={{
             position: 'absolute',
@@ -170,7 +170,7 @@ export default function LitterPage() {
           disabled={noLitter}
         />
 
-        {/* Next button */}
+   
         <button
           onClick={handleNext}
           disabled={!canContinue}

@@ -69,7 +69,7 @@ export default function FinalPage() {
           fontFamily: 'PT Sans, sans-serif',
         }}
       >
-        {/* Back button */}
+ 
         <button
           onClick={handleBack}
           style={{
@@ -90,7 +90,7 @@ export default function FinalPage() {
           <FaArrowLeft style={{ fontSize: '49px', color: '#FFFFFF' }} />
         </button>
 
-        {/* Title */}
+
         <h1 style={{ position: 'absolute', top: '25px', left: '117px', fontSize: '48px', fontFamily: 'Lalezar, sans-serif', color: '#000000' }}>
           Compost Log:
         </h1>
@@ -98,7 +98,7 @@ export default function FinalPage() {
           PFD Talley Day Park
         </h2>
 
-        {/* Contact Info */}
+
         <p
           style={{
             position: 'absolute',
