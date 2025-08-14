@@ -71,7 +71,7 @@ export default function AddMaterialPage() {
             <input placeholder="Your answer" style={{ position: 'absolute', top: '550px', left: '2px', width: '396px', height: '57px', borderRadius: '16px', backgroundColor: '#EEEEEE', border: '1px solid #ACACAC', fontSize: '20px', paddingLeft: '13px', color: '#8F8F8F' }} />
 
             <p style={{ position: 'absolute', top: '620px', left: '5px', width: '418px', fontSize: '24px', color: '#000000' }}>
-              How many <b><u>gallons</u></b> of brown material did you add to <b><u>Browns Bin A</u></b>?
+              How many <b><u>gallons</u></b> of brown material did you add?
             </p>
             <input placeholder="Your answer" style={{ position: 'absolute', top: '700px', left: '5px', width: '396px', height: '57px', borderRadius: '16px', backgroundColor: '#EEEEEE', border: '1px solid #ACACAC', fontSize: '20px', paddingLeft: '13px', color: '#8F8F8F' }} />
 
@@ -85,7 +85,7 @@ export default function AddMaterialPage() {
             <button onClick={() => setIsAtNoFillLine('yes')} style={{ position: 'absolute', top: '875px', left: '16px', width: '188px', height: '65px', borderRadius: '26px', backgroundColor: isAtNoFillLine === 'yes' ? '#37BA58' : '#FFFFFF', border: '1px solid #00723B', boxShadow: '0 2px 4px rgba(0,0,0,0.2)', fontSize: '20px', fontWeight: 'bold', color: '#000000' }}>Yes</button>
             <button onClick={() => setIsAtNoFillLine('no')} style={{ position: 'absolute', top: '875px', left: '224px', width: '188px', height: '65px', borderRadius: '26px', backgroundColor: isAtNoFillLine === 'no' ? '#37BA58' : '#FFFFFF', border: '1px solid #00723B', boxShadow: '0 2px 4px rgba(0,0,0,0.2)', fontSize: '20px', fontWeight: 'bold', color: '#000000' }}>No</button>
 
-            <button onClick={() => router.push('/volunteer-form/check-up')} style={{ position: 'absolute', top: '975px', left: '47px', width: '334px', height: '57px', backgroundColor: '#FFFFFF', border: '2px solid #37BA58', borderRadius: '69px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '16px', cursor: 'pointer' }}>
+            <button onClick={() => router.push('/compost-report-form/check-up')} style={{ position: 'absolute', top: '975px', left: '47px', width: '334px', height: '57px', backgroundColor: '#FFFFFF', border: '2px solid #37BA58', borderRadius: '69px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '16px', cursor: 'pointer' }}>
               <span style={{ fontFamily: 'Lalezar, sans-serif', fontSize: '32px', color: '#37BA58' }}>NEXT</span>
               <FaArrowRight style={{ width: '30px', height: '30px', color: '#37BA58' }} />
             </button>
@@ -124,7 +124,7 @@ export default function AddMaterialPage() {
               <span style={{ fontSize: '20px', fontWeight: 'bold', color: '#000000' }}>Neither pile is at/near the red line</span>
             </button>
 
-            <button onClick={() => router.push('/volunteer-form/check-up')} style={{ position: 'absolute', top: '955px', left: '47px', width: '334px', height: '57px', backgroundColor: '#FFFFFF', border: '2px solid #37BA58', borderRadius: '69px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '16px', cursor: 'pointer' }}>
+            <button onClick={() => router.push('/compost-report-form/check-up')} style={{ position: 'absolute', top: '955px', left: '47px', width: '334px', height: '57px', backgroundColor: '#FFFFFF', border: '2px solid #37BA58', borderRadius: '69px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '16px', cursor: 'pointer' }}>
               <span style={{ fontFamily: 'Lalezar, sans-serif', fontSize: '32px', color: '#37BA58' }}>NEXT</span>
               <FaArrowRight style={{ width: '30px', height: '30px', color: '#37BA58' }} />
             </button>

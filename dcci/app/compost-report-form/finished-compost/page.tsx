@@ -88,7 +88,7 @@ export default function FinishedCompostPage() {
         />
 
         <button
-          onClick={() => router.push('/volunteer-form/check-up')}
+          onClick={() => router.push('/compost-report-form/check-up')}
           style={{
             position: 'absolute',
             top: '400px',

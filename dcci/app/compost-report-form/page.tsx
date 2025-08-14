@@ -8,22 +8,25 @@ const lalezar = Lalezar({
   subsets: ['latin'],
   weight: '400',
   display: 'swap',
-})
+});
 import { motion } from 'framer-motion';
 import { FaUserCircle, FaArrowRight } from 'react-icons/fa';
 
-
-export default function VolunteerFormPage() {
+export default function CompostReportFormPage() {
   const router = useRouter();
   const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
 
   const handleNext = (e: React.FormEvent) => {
     e.preventDefault();
-    router.push('/volunteer-form/tasks');
+    router.push('/compost-report-form/tasks'); 
   };
 
   return (
-    <main className="min-h-screen flex items-center justify-center" style={{ backgroundColor: '#FFFFFF' }}>
+    <main
+      className="min-h-screen flex items-center justify-center"
+      style={{ backgroundColor: '#FFFFFF' }}
+    >
       <motion.div
         initial={{ x: 300, opacity: 0 }}
         animate={{ x: 0, opacity: 1 }}
@@ -37,19 +40,20 @@ export default function VolunteerFormPage() {
           borderRadius: '21px',
         }}
       >
-   
-        <div style={{ position: 'absolute', top: '20px', left: '10px', width: '302px', height: '89px' }}>
+        <div
+          style={{ position: 'absolute', top: '20px', left: '10px', width: '302px', height: '89px' }}
+        >
           <h1 className="text-[48px] text-black">Compost Log:</h1>
         </div>
 
-       
-        <div style={{ position: 'absolute', top: '67px', left: '10px', width: '302px', height: '89px' }}>
+        <div
+          style={{ position: 'absolute', top: '67px', left: '10px', width: '302px', height: '89px' }}
+        >
           <h2 className="text-[36px]" style={{ color: '#8F8F8F' }}>
             PFD Talley Day Park
           </h2>
         </div>
 
-      
         <Image
           src="/watermelon.jpg"
           alt="Don't Worry Be Scrappy Logo"
@@ -59,25 +63,22 @@ export default function VolunteerFormPage() {
           style={{ left: '329px', top: '24px' }}
         />
 
-    
         <hr
           className="absolute"
           style={{
             top: '117px',
-            left: '2px',
-            width: '424px',
+            left: '-475px',
+            width: '1454px',
             height: '0px',
             borderTop: '3px solid #ACACAC',
           }}
         />
 
-        
         <div
           className="absolute bg-white rounded-[26px]"
           style={{ top: '174px', left: '49px', width: '330px', height: '395px' }}
         />
 
-       
         <div
           className="absolute bg-white overflow-hidden"
           style={{
@@ -95,7 +96,7 @@ export default function VolunteerFormPage() {
           <FaUserCircle className="text-gray-400" style={{ fontSize: '300px' }} />
         </div>
 
-       
+
         <label
           htmlFor="name"
           className="absolute font-bold"
@@ -103,9 +104,8 @@ export default function VolunteerFormPage() {
             top: '627px',
             left: '51px',
             width: '302px',
-            height: '89px',
+            height: '30px',
             fontFamily: 'PT Sans, sans-serif',
-            fontWeight: 'bold',
             fontSize: '24px',
             color: '#00723B',
           }}
@@ -113,7 +113,6 @@ export default function VolunteerFormPage() {
           Full name:
         </label>
 
-       
         <input
           id="name"
           name="name"
@@ -132,27 +131,66 @@ export default function VolunteerFormPage() {
             border: '1px solid #ACACAC',
             borderRadius: '16px',
             fontFamily: 'PT Sans, sans-serif',
-            fontWeight: 'normal',
             fontSize: '20px',
             color: '#8F8F8F',
           }}
         />
 
-      
+
+        <label
+          htmlFor="email"
+          className="absolute font-bold"
+          style={{
+            top: '735px',
+            left: '51px',
+            width: '302px',
+            height: '30px',
+            fontFamily: 'PT Sans, sans-serif',
+            fontSize: '24px',
+            color: '#00723B',
+          }}
+        >
+          Email:
+        </label>
+
+        <input
+          id="email"
+          name="email"
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+          placeholder="Enter your email"
+          className="absolute px-4 py-2 text-gray-700"
+          style={{
+            top: '773px',
+            left: '47px',
+            width: '325px',
+            height: '57px',
+            backgroundColor: '#EEEEEE',
+            border: '1px solid #ACACAC',
+            borderRadius: '16px',
+            fontFamily: 'PT Sans, sans-serif',
+            fontSize: '20px',
+            color: '#8F8F8F',
+          }}
+        />
+
+    
         <button
           onClick={handleNext}
-          disabled={name.trim() === ''}
+          disabled={name.trim() === '' || email.trim() === ''}
           className="absolute flex items-center justify-center gap-4 shadow-md"
           style={{
-            top: '771px',
+            top: '850px',
             left: '47px',
             width: '334px',
             height: '118px',
-            backgroundColor: name.trim() === '' ? '#E0E0E0' : '#FFFFFF',
+            backgroundColor: name.trim() === '' || email.trim() === '' ? '#E0E0E0' : '#FFFFFF',
             border: '2px solid #37BA58',
             borderRadius: '69px',
-            cursor: name.trim() === '' ? 'not-allowed' : 'pointer',
-            opacity: name.trim() === '' ? 0.6 : 1,
+            cursor: name.trim() === '' || email.trim() === '' ? 'not-allowed' : 'pointer',
+            opacity: name.trim() === '' || email.trim() === '' ? 0.6 : 1,
           }}
         >
           <span

@@ -6,10 +6,10 @@ import { FaArrowLeft } from 'react-icons/fa';
 import { useState } from 'react';
 
 const options = [
-  { label: 'Add Material to Bin', path: '/volunteer-form/add-material' },
-  { label: 'Measure Bin', path: '/volunteer-form/measure-bin' },
-  { label: 'Move Bins', path: '/volunteer-form/moving-day' },
-  { label: 'Finished Compost', path: '/volunteer-form/finished-compost' },
+  { label: 'Add Material to Bin', path: '/compost-report-form/add-material' },
+  { label: 'Measure Bin', path: '/compost-report-form/measure-bin' },
+  { label: 'Move Bins', path: '/compost-report-form/moving-day' },
+  { label: 'Finished Compost', path: '/compost-report-form/finished-compost' },
 ];
 
 export default function CheckUpPage() {
@@ -102,7 +102,7 @@ export default function CheckUpPage() {
         style={{
           position: 'absolute',
           top: '151px',
-          left: '26px',
+          left: '1px',
           fontSize: '28px',
           fontWeight: 'bold',
           color: '#000000',
@@ -112,7 +112,7 @@ export default function CheckUpPage() {
       </p>
 
       <button
-        onClick={() => router.push('/volunteer-form/final')}
+        onClick={() => router.push('/compost-report-form/final')}
         style={{
           position: 'absolute',
           top: '200px',

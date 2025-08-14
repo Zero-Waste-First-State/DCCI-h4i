@@ -6,10 +6,10 @@ import { FaArrowLeft } from 'react-icons/fa';
 import { useState } from 'react';
 
 const options = [
-  { label: 'Add Material to Bin', path: '/volunteer-form/add-material' },
-  { label: 'Measure Bin', path: '/volunteer-form/measure-bin' },
-  { label: 'Move Bins', path: '/volunteer-form/moving-day' },
-  { label: 'Finished Compost', path: '/volunteer-form/finished-compost' },
+  { label: 'Add Material to Bin', path: '/compost-report-form/add-material' },
+  { label: 'Measure Bin', path: '/compost-report-form/measure-bin' },
+  { label: 'Move Bins', path: '/compost-report-form/moving-day' },
+  { label: 'Finished Compost', path: '/compost-report-form/finished-compost' },
 ];
 
 export default function TasksPage() {
@@ -44,7 +44,6 @@ export default function TasksPage() {
         fontFamily: 'PT Sans, sans-serif',
       }}
     >
- 
       <button
         onClick={handleBack}
         style={{
@@ -98,6 +97,7 @@ export default function TasksPage() {
       >
         PFD Talley Day Park
       </h2>
+
       <p
         style={{
           position: 'absolute',
@@ -110,6 +110,7 @@ export default function TasksPage() {
       >
         What are you doing today?
       </p>
+
       <p
         style={{
           position: 'absolute',

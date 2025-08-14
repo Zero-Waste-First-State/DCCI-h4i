@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 
 const inter = Inter({ subsets: ['latin'] });
 
-export default function VolunteerFormLayout({
+export default function CompostRepostFormLayout({
   children,
 }: {
   children: React.ReactNode;

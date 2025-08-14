@@ -118,7 +118,7 @@ export default function AddMeasurementPage() {
             <p style={{ position: 'absolute', top: '850px', left: '5px', fontSize: '24px', color: '#000000' }}>General Notes (Optional)</p>
             <input placeholder="any additional observations" style={{ position: 'absolute', top: '900px', left: '5px', width: '396px', height: '80px', borderRadius: '12px', backgroundColor: '#EEEEEE', border: '1px solid #ACACAC', paddingLeft: '13px', fontSize: '16px', color: '#000000' }} />
 
-            <button onClick={() => router.push('/volunteer-form/check-up')} style={{ position: 'absolute', top: '1010px', left: '47px', width: '334px', height: '57px', backgroundColor: '#FFFFFF', border: '2px solid #37BA58', borderRadius: '69px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '16px', cursor: 'pointer' }}>
+            <button onClick={() => router.push('/compost-report-form/check-up')} style={{ position: 'absolute', top: '1010px', left: '47px', width: '334px', height: '57px', backgroundColor: '#FFFFFF', border: '2px solid #37BA58', borderRadius: '69px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '16px', cursor: 'pointer' }}>
               <span style={{ fontFamily: 'Lalezar, sans-serif', fontSize: '32px', color: '#37BA58' }}>NEXT</span>
               <FaArrowRight style={{ width: '30px', height: '30px', color: '#37BA58' }} />
             </button>
@@ -184,7 +184,7 @@ export default function AddMeasurementPage() {
             <p style={{ position: 'absolute', top: '850px', left: '5px', fontSize: '24px', color: '#000000' }}>General Notes (Optional)</p>
             <input placeholder="any additional observations" style={{ position: 'absolute', top: '900px', left: '5px', width: '396px', height: '80px', borderRadius: '12px', backgroundColor: '#EEEEEE', border: '1px solid #ACACAC', paddingLeft: '13px', fontSize: '16px', color: '#000000' }} />
 
-            <button onClick={() => router.push('/volunteer-form/check-up')} style={{ position: 'absolute', top: '1000px', left: '47px', width: '334px', height: '57px', backgroundColor: '#FFFFFF', border: '2px solid #37BA58', borderRadius: '69px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '16px', cursor: 'pointer' }}>
+            <button onClick={() => router.push('/compost-report-form/check-up')} style={{ position: 'absolute', top: '1000px', left: '47px', width: '334px', height: '57px', backgroundColor: '#FFFFFF', border: '2px solid #37BA58', borderRadius: '69px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '16px', cursor: 'pointer' }}>
               <span style={{ fontFamily: 'Lalezar, sans-serif', fontSize: '32px', color: '#37BA58' }}>NEXT</span>
               <FaArrowRight style={{ width: '30px', height: '30px', color: '#37BA58' }} />
             </button>
@@ -240,7 +240,7 @@ export default function AddMeasurementPage() {
             <input placeholder="any additional observations" style={{ position: 'absolute', top: '900px', left: '5px', width: '396px', height: '80px', borderRadius: '12px', backgroundColor: '#EEEEEE', border: '1px solid #ACACAC', paddingLeft: '13px', fontSize: '16px', color: '#000000' }} />
 
 
-            <button onClick={() => router.push('/volunteer-form/check-up')} style={{ position: 'absolute', top: '1010px', left: '47px', width: '334px', height: '57px', backgroundColor: '#FFFFFF', border: '2px solid #37BA58', borderRadius: '69px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '16px', cursor: 'pointer' }}>
+            <button onClick={() => router.push('/compost-report-form/check-up')} style={{ position: 'absolute', top: '1010px', left: '47px', width: '334px', height: '57px', backgroundColor: '#FFFFFF', border: '2px solid #37BA58', borderRadius: '69px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '16px', cursor: 'pointer' }}>
               <span style={{ fontFamily: 'Lalezar, sans-serif', fontSize: '32px', color: '#37BA58' }}>NEXT</span>
               <FaArrowRight style={{ width: '30px', height: '30px', color: '#37BA58' }} />
             </button>
@@ -295,7 +295,7 @@ export default function AddMeasurementPage() {
             <p style={{ position: 'absolute', top: '850px', left: '5px', fontSize: '24px', color: '#000000' }}>General Notes (Optional)</p>
             <input placeholder="any additional observations" style={{ position: 'absolute', top: '900px', left: '5px', width: '396px', height: '80px', borderRadius: '12px', backgroundColor: '#EEEEEE', border: '1px solid #ACACAC', paddingLeft: '13px', fontSize: '16px', color: '#000000' }} />
 
-            <button onClick={() => router.push('/volunteer-form/check-up')} style={{ position: 'absolute', top: '1010px', left: '47px', width: '334px', height: '57px', backgroundColor: '#FFFFFF', border: '2px solid #37BA58', borderRadius: '69px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '16px', cursor: 'pointer' }}>
+            <button onClick={() => router.push('/compost-report-form/check-up')} style={{ position: 'absolute', top: '1010px', left: '47px', width: '334px', height: '57px', backgroundColor: '#FFFFFF', border: '2px solid #37BA58', borderRadius: '69px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '16px', cursor: 'pointer' }}>
               <span style={{ fontFamily: 'Lalezar, sans-serif', fontSize: '32px', color: '#37BA58' }}>NEXT</span>
               <FaArrowRight style={{ width: '30px', height: '30px', color: '#37BA58' }} />
             </button>
