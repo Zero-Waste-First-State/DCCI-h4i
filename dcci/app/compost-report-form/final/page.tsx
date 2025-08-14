@@ -109,11 +109,11 @@ export default function FinalPage() {
             color: '#000000',
           }}
         >
-          Please immediately notify the site’s manager, <b>Brigid Gregory</b>, by email at{' '}
+          Please also immediately notify the sites manager, <b>Brigid Gregory</b>, by email at{' '}
           <a href="mailto:bgregory@plasticfreedelaware.org" style={{ color: '#00723B', textDecoration: 'underline' }}>
             bgregory@plasticfreedelaware.org
           </a>{' '}
-          if you noticed any issues or litter.
+          if you noticed any issues.
         </p>
 
 
