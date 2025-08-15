@@ -130,16 +130,16 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
     }
     
     setMessage("");
-    console.log("Navigating to issue corner with params:", searchParams.toString());
-    // Navigate to issue corner
+    console.log("Navigating to litter page with params:", searchParams.toString());
+    // Navigate to litter page
     try {
-      const targetUrl = `/volunteer-form/issue-corner?${searchParams.toString()}`;
+      const targetUrl = `/volunteer-form/litter-page?${searchParams.toString()}`;
       console.log("Target URL:", targetUrl);
       router.push(targetUrl);
     } catch (error) {
       console.error("Navigation error:", error);
       // Fallback: try window.location
-      window.location.href = `/volunteer-form/issue-corner?${searchParams.toString()}`;
+      window.location.href = `/volunteer-form/litter-page?${searchParams.toString()}`;
     }
   };
 

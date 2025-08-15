@@ -95,8 +95,8 @@ export default function AddingMaterial({ searchParams }: AddingMaterialProps) {
     }
     
     setMessage("");
-    // Navigate to issue corner
-    router.push(`/volunteer-form/issue-corner?${searchParams.toString()}`);
+    // Navigate to litter page
+    router.push(`/volunteer-form/litter-page?${searchParams.toString()}`);
   };
 
   const handleBack = () => {

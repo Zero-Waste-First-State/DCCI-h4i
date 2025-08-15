@@ -47,12 +47,20 @@ interface IssueData {
   noneOfThese?: boolean;
 }
 
+interface LitterData {
+  hasLitter?: boolean;
+  presentInSite?: boolean;
+  presentInCompost?: boolean;
+  explanation?: string;
+}
+
 export default function SubmitPage() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const [formData, setFormData] = useState<FormData | null>(null);
   const [taskData, setTaskData] = useState<Record<string, TaskData>>({});
   const [issueData, setIssueData] = useState<IssueData>({});
+  const [litterData, setLitterData] = useState<LitterData>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [message, setMessage] = useState("");
   const [submissionId, setSubmissionId] = useState<string | null>(null);
@@ -84,6 +92,17 @@ export default function SubmitPage() {
         setIssueData(issueData);
       } catch (error) {
         console.error("Error loading issue data:", error);
+      }
+    }
+
+    // Load litter data from localStorage
+    const savedLitterData = localStorage.getItem(`litter_${data.submissionId}`);
+    if (savedLitterData) {
+      try {
+        const litterData = JSON.parse(savedLitterData);
+        setLitterData(litterData);
+      } catch (error) {
+        console.error("Error loading litter data:", error);
       }
     }
   }, [searchParams]);
@@ -205,6 +224,17 @@ export default function SubmitPage() {
         }
       }
 
+      // Insert litter data if available
+      if (Object.keys(litterData).length > 0 && litterData.hasLitter) {
+        const litterInsertData = {
+          submission_id: newSubmissionId,
+          present_in_site: litterData.presentInSite || false,
+          present_in_compost: litterData.presentInCompost || false,
+          explanation: litterData.explanation || null
+        };
+        await supabase.from("Litter").insert(litterInsertData);
+      }
+
       // Insert issue data if available
       if (Object.keys(issueData).length > 0) {
         const issueInsertData = {
@@ -221,6 +251,7 @@ export default function SubmitPage() {
       // Clear localStorage data for this submission
       localStorage.removeItem(`task_${formData.tasks}_${formData.submissionId}`);
       localStorage.removeItem(`issue_corner_${formData.submissionId}`);
+      localStorage.removeItem(`litter_${formData.submissionId}`);
       localStorage.removeItem(`volunteer_form_${formData.site}`);
 
       setMessage("Submission successful! Your data has been saved.");
@@ -280,6 +311,19 @@ export default function SubmitPage() {
             ))}
           </div>
         </div>
+
+        {/* Litter data preview */}
+        {Object.keys(litterData).length > 0 && (
+          <div className="mb-6">
+            <h2 className="text-lg font-semibold mb-2">Litter Assessment</h2>
+            <div className="bg-gray-50 p-3 rounded">
+              <p className="font-medium">LITTER DATA</p>
+              <pre className="text-sm text-gray-600 mt-1">
+                {JSON.stringify(litterData, null, 2)}
+              </pre>
+            </div>
+          </div>
+        )}
 
         {/* Issue data preview */}
         {Object.keys(issueData).length > 0 && (

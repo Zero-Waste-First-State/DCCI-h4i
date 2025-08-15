@@ -85,7 +85,23 @@ export default function IssueCorner({ searchParams }: IssueCornerProps) {
 
   const handleBack = () => {
     if (!formData) return;
-    // Go back to the previous task
+    
+    // Check if there's litter data to determine if we should go back to litter page
+    const savedLitterData = localStorage.getItem(`litter_${formData.submissionId}`);
+    if (savedLitterData) {
+      try {
+        const litterData = JSON.parse(savedLitterData);
+        if (litterData.hasLitter) {
+          // If there's litter data and litter was found, go back to litter page
+          router.push(`/volunteer-form/litter-page?${searchParams.toString()}`);
+          return;
+        }
+      } catch (error) {
+        console.error("Error parsing litter data:", error);
+      }
+    }
+    
+    // Otherwise, go back to the previous task
     const params = new URLSearchParams({
       site: formData.site.toString(),
       firstName: formData.firstName,
