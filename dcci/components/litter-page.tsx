@@ -2,11 +2,6 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { parseFormDataFromURL, type FormData } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 
 interface LitterPageProps {
   searchParams: URLSearchParams;
@@ -129,162 +124,158 @@ export default function LitterPage({ searchParams }: LitterPageProps) {
         updateLitterData("explanation", value);
     };
 
+    if (!formData) {
+        return (
+            <div className="w-full max-w-md bg-grey rounded shadow p-6">
+                <h1 className="text-2xl font-bold mb-4">Error</h1>
+                <p className="text-red-600">{message}</p>
+            </div>
+        );
+    }
+
     // Step 1: Initial question about litter presence
     if (litterData.hasLitter === null) {
         return (
-            <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 p-4">
-                <div className="max-w-2xl mx-auto">
-                    <Card className="shadow-lg">
-                        <CardHeader>
-                            <CardTitle className="text-2xl font-bold text-center text-green-800">
-                                Litter Assessment
-                            </CardTitle>
-                            <CardDescription className="text-center text-gray-600">
-                                Let&apos;s start by checking for any litter or contamination
-                            </CardDescription>
-                        </CardHeader>
-                        
-                        <CardContent className="space-y-6">
-                            <div className="text-center space-y-4">
-                                <h3 className="text-lg font-semibold text-gray-800">
-                                    Did you observe any litter or contamination in the composting area?
-                                </h3>
-                                
-                                <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                                    <Button
-                                        onClick={() => handleInitialResponse(true)}
-                                        className="px-8 py-3 bg-green-600 hover:bg-green-700 text-lg"
-                                    >
-                                        Yes, I found litter
-                                    </Button>
-                                    
-                                    <Button
-                                        onClick={() => handleInitialResponse(false)}
-                                        variant="outline"
-                                        className="px-8 py-3 text-lg"
-                                    >
-                                        No, no litter found
-                                    </Button>
-                                </div>
-                            </div>
-
-                            <div className="flex justify-center pt-6">
-                                <Button
-                                    variant="outline"
-                                    onClick={handleBack}
-                                    className="px-6"
-                                >
-                                    ← Back
-                                </Button>
-                            </div>
-                        </CardContent>
-                    </Card>
+            <div className="w-full max-w-md bg-grey rounded shadow p-6">
+                <h1 className="text-2xl font-bold mb-4">Litter Assessment</h1>
+                
+                {/* Progress indicator */}
+                <div className="mb-4">
+                    <p className="text-sm text-gray-600">
+                        {formData.firstName} {formData.lastName} - Site {formData.site}
+                    </p>
+                    <p className="text-sm text-gray-600">
+                        Task: Litter Assessment
+                    </p>
                 </div>
+
+                <div className="mb-6">
+                    <p className="mb-4 font-medium">
+                        Did you observe any litter or contamination in the composting area?
+                    </p>
+                    
+                    <div className="space-y-3">
+                        <button
+                            type="button"
+                            onClick={() => handleInitialResponse(true)}
+                            className="w-full bg-green-600 text-white py-2 rounded font-semibold hover:bg-green-700"
+                        >
+                            Yes, I found litter
+                        </button>
+                        
+                        <button
+                            type="button"
+                            onClick={() => handleInitialResponse(false)}
+                            className="w-full bg-gray-500 text-white py-2 rounded font-semibold hover:bg-gray-600"
+                        >
+                            No, no litter found
+                        </button>
+                    </div>
+                </div>
+
+                <div className="flex space-x-2">
+                    <button
+                        type="button"
+                        onClick={handleBack}
+                        className="flex-1 bg-gray-500 text-white py-2 rounded font-semibold hover:bg-gray-600"
+                    >
+                        Back
+                    </button>
+                </div>
+
+                {message && (
+                    <div className="mt-4 text-center text-red-600">
+                        {message}
+                    </div>
+                )}
             </div>
         );
     }
 
     // Step 2: Detailed litter form (only shown if hasLitter is true)
     return (
-        <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 p-4">
-            <div className="max-w-2xl mx-auto">
-                <Card className="shadow-lg">
-                    <CardHeader>
-                        <CardTitle className="text-2xl font-bold text-center text-green-800">
-                            Litter Details
-                        </CardTitle>
-                        <CardDescription className="text-center text-gray-600">
-                            Please provide details about the litter found
-                        </CardDescription>
-                    </CardHeader>
-                    
-                    <CardContent className="space-y-6">
-                        {message && (
-                            <div className="p-3 bg-red-100 border border-red-300 rounded-md">
-                                <p className="text-red-700 text-sm">{message}</p>
-                            </div>
-                        )}
-
-                        <div className="space-y-4">
-                            <div className="space-y-3">
-                                <h3 className="text-lg font-semibold text-gray-800">
-                                    Where was the litter found?
-                                </h3>
-                                
-                                <div className="space-y-3">
-                                    <div className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-50 transition-colors">
-                                        <Checkbox
-                                            id="presentInSite"
-                                            checked={litterData.presentInSite}
-                                            onCheckedChange={(checked) => 
-                                                handleCheckboxChange("presentInSite", checked as boolean)
-                                            }
-                                        />
-                                        <Label 
-                                            htmlFor="presentInSite" 
-                                            className="text-base font-medium cursor-pointer flex-1"
-                                        >
-                                            Litter present in the composting site
-                                        </Label>
-                                    </div>
-
-                                    <div className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-50 transition-colors">
-                                        <Checkbox
-                                            id="presentInCompost"
-                                            checked={litterData.presentInCompost}
-                                            onCheckedChange={(checked) => 
-                                                handleCheckboxChange("presentInCompost", checked as boolean)
-                                            }
-                                        />
-                                        <Label 
-                                            htmlFor="presentInCompost" 
-                                            className="text-base font-medium cursor-pointer flex-1"
-                                        >
-                                            Litter present in the compost material
-                                        </Label>
-                                    </div>
-                                </div>
-                            </div>
-
-                            {(litterData.presentInSite || litterData.presentInCompost) && (
-                                <div className="space-y-3">
-                                    <Label htmlFor="explanation" className="text-base font-semibold text-gray-800">
-                                        Details about the litter found
-                                    </Label>
-                                    <Input
-                                        id="explanation"
-                                        type="text"
-                                        placeholder="Please describe the type and amount of litter found..."
-                                        value={litterData.explanation}
-                                        onChange={(e) => handleExplanationChange(e.target.value)}
-                                        className="min-h-[80px] resize-none"
-                                    />
-                                    <p className="text-sm text-gray-600">
-                                        Include details such as type of litter, approximate amount, and location
-                                    </p>
-                                </div>
-                            )}
-                        </div>
-
-                        <div className="flex justify-between pt-6">
-                            <Button
-                                variant="outline"
-                                onClick={() => setLitterData(prev => ({ ...prev, hasLitter: null }))}
-                                className="px-6"
-                            >
-                                ← Back
-                            </Button>
-                            
-                            <Button
-                                onClick={handleSubmit}
-                                className="px-6 bg-green-600 hover:bg-green-700"
-                            >
-                                Continue to Issue Corner →
-                            </Button>
-                        </div>
-                    </CardContent>
-                </Card>
+        <div className="w-full max-w-md bg-grey rounded shadow p-6">
+            <h1 className="text-2xl font-bold mb-4">Litter Details</h1>
+            
+            {/* Progress indicator */}
+            <div className="mb-4">
+                <p className="text-sm text-gray-600">
+                    {formData.firstName} {formData.lastName} - Site {formData.site}
+                </p>
+                <p className="text-sm text-gray-600">
+                    Task: Litter Assessment
+                </p>
             </div>
+
+            <form onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
+                <div className="mb-6">
+                    <h2 className="text-lg font-semibold mb-4">Where was the litter found?</h2>
+                    
+                    <div className="space-y-3">
+                        <label className="flex items-center">
+                            <input
+                                type="checkbox"
+                                checked={litterData.presentInSite}
+                                onChange={(e) => handleCheckboxChange('presentInSite', e.target.checked)}
+                                className="mr-3"
+                            />
+                            Litter present in the composting site
+                        </label>
+
+                        <label className="flex items-center">
+                            <input
+                                type="checkbox"
+                                checked={litterData.presentInCompost}
+                                onChange={(e) => handleCheckboxChange('presentInCompost', e.target.checked)}
+                                className="mr-3"
+                            />
+                            Litter present in the compost material
+                        </label>
+                    </div>
+                </div>
+
+                {(litterData.presentInSite || litterData.presentInCompost) && (
+                    <div className="mb-6">
+                        <label className="block mb-1 font-medium" htmlFor="explanation">
+                            Details about the litter found
+                        </label>
+                        <textarea
+                            id="explanation"
+                            value={litterData.explanation}
+                            onChange={(e) => handleExplanationChange(e.target.value)}
+                            className="w-full border rounded px-3 py-2"
+                            rows={3}
+                            placeholder="Please describe the type and amount of litter found..."
+                        />
+                        <p className="text-xs text-gray-500 mt-1">
+                            Include details such as type of litter, approximate amount, and location
+                        </p>
+                    </div>
+                )}
+
+                {/* Navigation buttons */}
+                <div className="flex space-x-2">
+                    <button
+                        type="button"
+                        onClick={() => setLitterData(prev => ({ ...prev, hasLitter: null }))}
+                        className="flex-1 bg-gray-500 text-white py-2 rounded font-semibold hover:bg-gray-600"
+                    >
+                        Back
+                    </button>
+                    <button
+                        type="submit"
+                        className="flex-1 bg-blue-600 text-white py-2 rounded font-semibold hover:bg-blue-700"
+                    >
+                        Continue to Issue Corner
+                    </button>
+                </div>
+            </form>
+
+            {message && (
+                <div className="mt-4 text-center text-red-600">
+                    {message}
+                </div>
+            )}
         </div>
     );
 }
