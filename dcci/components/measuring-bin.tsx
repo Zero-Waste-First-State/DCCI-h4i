@@ -130,16 +130,16 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
     }
     
     setMessage("");
-    console.log("Navigating to litter page with params:", searchParams.toString());
-    // Navigate to litter page
+    console.log("Navigating to additional tasks page with params:", searchParams.toString());
+    // Navigate to additional tasks page
     try {
-      const targetUrl = `/volunteer-form/litter-page?${searchParams.toString()}`;
+      const targetUrl = `/volunteer-form/additional-tasks?${searchParams.toString()}`;
       console.log("Target URL:", targetUrl);
       router.push(targetUrl);
     } catch (error) {
       console.error("Navigation error:", error);
       // Fallback: try window.location
-      window.location.href = `/volunteer-form/litter-page?${searchParams.toString()}`;
+      window.location.href = `/volunteer-form/additional-tasks?${searchParams.toString()}`;
     }
   };
 

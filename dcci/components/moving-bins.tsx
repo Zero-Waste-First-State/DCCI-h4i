@@ -88,8 +88,8 @@ export default function MovingBins({ searchParams }: MovingBinsProps) {
     }
 
     setMessage("");
-    // Navigate to litter page
-    router.push(`/volunteer-form/litter-page?${searchParams.toString()}`);
+    // Navigate to additional tasks page
+    router.push(`/volunteer-form/additional-tasks?${searchParams.toString()}`);
   };
 
   const handleBack = () => {
