@@ -75,15 +75,26 @@ export default function AdditionalTasks({ searchParams }: AdditionalTasksProps) 
       return;
     }
 
-    // Navigate to the selected task
+    // Clear the selection after navigating
+    setTaskData({
+      addMaterial: false,
+      measureBin: false,
+      moveBins: false,
+      finishedCompost: false
+    });
+
+    // Navigate to the selected task with newInstance flag
+    const params = new URLSearchParams(searchParams.toString());
+    params.set('newInstance', 'true');
+    
     if (taskData.addMaterial) {
-      router.push(`/volunteer-form/task-selection/adding-material?${searchParams.toString()}`);
+      router.push(`/volunteer-form/task-selection/adding-material?${params.toString()}`);
     } else if (taskData.measureBin) {
-      router.push(`/volunteer-form/task-selection/measuring-bin?${searchParams.toString()}`);
+      router.push(`/volunteer-form/task-selection/measuring-bin?${params.toString()}`);
     } else if (taskData.moveBins) {
-      router.push(`/volunteer-form/task-selection/moving-bins?${searchParams.toString()}`);
+      router.push(`/volunteer-form/task-selection/moving-bins?${params.toString()}`);
     } else if (taskData.finishedCompost) {
-      router.push(`/volunteer-form/task-selection/finished-compost?${searchParams.toString()}`);
+      router.push(`/volunteer-form/task-selection/finished-compost?${params.toString()}`);
     }
   };
 

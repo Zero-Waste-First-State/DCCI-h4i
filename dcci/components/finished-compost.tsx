@@ -42,19 +42,50 @@ export default function FinishedCompost({ searchParams }: FinishedCompostProps) 
     }
   }, [searchParams]);
 
-  // Save task data to localStorage whenever it changes
-  useEffect(() => {
-    if (formData) {
-      console.log("Saving task data to localStorage:", taskData);
+  // Save task data to localStorage only when form is submitted
+  const saveTaskData = () => {
+    if (!formData) return;
+    
+    console.log("Saving final task data to localStorage:", taskData);
+    
+    // Check if this is a new instance
+    const isNewInstance = searchParams.get('newInstance') === 'true';
+    
+    if (isNewInstance) {
+      // For new instances, append to existing data or create new array
+      const existingData = localStorage.getItem(`task_finished_compost_${formData.submissionId}`);
+      let taskArray = [];
+      
+      if (existingData) {
+        try {
+          taskArray = JSON.parse(existingData);
+          if (!Array.isArray(taskArray)) {
+            // Convert single task to array
+            taskArray = [taskArray];
+          }
+        } catch (error) {
+          console.error("Error parsing existing task data:", error);
+          taskArray = [];
+        }
+      }
+      
+      // Add new task data
+      taskArray.push(taskData);
+      localStorage.setItem(`task_finished_compost_${formData.submissionId}`, JSON.stringify(taskArray));
+    } else {
+      // For first instance, save as single object (backward compatibility)
       localStorage.setItem(`task_finished_compost_${formData.submissionId}`, JSON.stringify(taskData));
     }
-  }, [taskData, formData]);
+  };
 
   const handleSubmit = () => {
     if (!taskData.gallonsTaken.trim()) {
       setMessage("Please enter the amount of finished compost taken");
       return;
     }
+
+    // Save the final task data before navigating
+    saveTaskData();
 
     setMessage("");
     // Navigate to additional tasks page

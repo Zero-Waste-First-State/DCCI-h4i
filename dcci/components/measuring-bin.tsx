@@ -67,13 +67,41 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
     }
   }, [searchParams]);
 
-  // Save task data to localStorage whenever it changes
-  useEffect(() => {
-    if (formData) {
-      console.log("Saving task data to localStorage:", taskData);
+  // Save task data to localStorage only when form is submitted
+  const saveTaskData = () => {
+    if (!formData) return;
+    
+    console.log("Saving final task data to localStorage:", taskData);
+    
+    // Check if this is a new instance
+    const isNewInstance = searchParams.get('newInstance') === 'true';
+    
+    if (isNewInstance) {
+      // For new instances, append to existing data or create new array
+      const existingData = localStorage.getItem(`task_measure_bin_${formData.submissionId}`);
+      let taskArray = [];
+      
+      if (existingData) {
+        try {
+          taskArray = JSON.parse(existingData);
+          if (!Array.isArray(taskArray)) {
+            // Convert single task to array
+            taskArray = [taskArray];
+          }
+        } catch (error) {
+          console.error("Error parsing existing task data:", error);
+          taskArray = [];
+        }
+      }
+      
+      // Add new task data
+      taskArray.push(taskData);
+      localStorage.setItem(`task_measure_bin_${formData.submissionId}`, JSON.stringify(taskArray));
+    } else {
+      // For first instance, save as single object (backward compatibility)
       localStorage.setItem(`task_measure_bin_${formData.submissionId}`, JSON.stringify(taskData));
     }
-  }, [taskData, formData]);
+  };
 
   // Debug log when bin type changes
   useEffect(() => {
@@ -128,6 +156,9 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
       setMessage(errorMessage);
       return;
     }
+    
+    // Save the final task data before navigating
+    saveTaskData();
     
     setMessage("");
     console.log("Navigating to additional tasks page with params:", searchParams.toString());

@@ -46,26 +46,62 @@ export default function AddingMaterial({ searchParams }: AddingMaterialProps) {
     }
     setFormData(data);
 
-    // Load saved task data from localStorage
-    const savedTaskData = localStorage.getItem(`task_add_material_${data.submissionId}`);
-    if (savedTaskData) {
-      try {
-        const loadedData = JSON.parse(savedTaskData);
-        console.log("Loaded saved task data:", loadedData);
-        setTaskData(prev => ({ ...prev, ...loadedData }));
-      } catch (error) {
-        console.error("Error loading saved task data:", error);
+    // Check if this is a new instance of the task (coming from additional tasks)
+    const isNewInstance = searchParams.get('newInstance') === 'true';
+    
+    if (isNewInstance) {
+      // For new instances, don't load existing data - start fresh
+      console.log("Starting new instance of Add Material task");
+    } else {
+      // Load saved task data from localStorage
+      const savedTaskData = localStorage.getItem(`task_add_material_${data.submissionId}`);
+      if (savedTaskData) {
+        try {
+          const loadedData = JSON.parse(savedTaskData);
+          console.log("Loaded saved task data:", loadedData);
+          setTaskData(prev => ({ ...prev, ...loadedData }));
+        } catch (error) {
+          console.error("Error loading saved task data:", error);
+        }
       }
     }
   }, [searchParams]);
 
-  // Save task data to localStorage whenever it changes
-  useEffect(() => {
-    if (formData) {
-      console.log("Saving task data to localStorage:", taskData);
+  // Save task data to localStorage only when form is submitted
+  const saveTaskData = () => {
+    if (!formData) return;
+    
+    console.log("Saving final task data to localStorage:", taskData);
+    
+    // Check if this is a new instance
+    const isNewInstance = searchParams.get('newInstance') === 'true';
+    
+    if (isNewInstance) {
+      // For new instances, append to existing data or create new array
+      const existingData = localStorage.getItem(`task_add_material_${formData.submissionId}`);
+      let taskArray = [];
+      
+      if (existingData) {
+        try {
+          taskArray = JSON.parse(existingData);
+          if (!Array.isArray(taskArray)) {
+            // Convert single task to array
+            taskArray = [taskArray];
+          }
+        } catch (error) {
+          console.error("Error parsing existing task data:", error);
+          taskArray = [];
+        }
+      }
+      
+      // Add new task data
+      taskArray.push(taskData);
+      localStorage.setItem(`task_add_material_${formData.submissionId}`, JSON.stringify(taskArray));
+    } else {
+      // For first instance, save as single object (backward compatibility)
       localStorage.setItem(`task_add_material_${formData.submissionId}`, JSON.stringify(taskData));
     }
-  }, [taskData, formData]);
+  };
 
   const handleSubmit = () => {
     // Validate based on bin type
@@ -93,6 +129,9 @@ export default function AddingMaterial({ searchParams }: AddingMaterialProps) {
       setMessage(errorMessage);
       return;
     }
+    
+    // Save the final task data before navigating
+    saveTaskData();
     
     setMessage("");
     // Navigate to additional tasks page

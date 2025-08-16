@@ -65,7 +65,7 @@ export default function SubmitPage() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const [formData, setFormData] = useState<FormData | null>(null);
-  const [taskData, setTaskData] = useState<Record<string, TaskData>>({});
+  const [taskData, setTaskData] = useState<Record<string, TaskData | TaskData[]>>({});
   const [issueData, setIssueData] = useState<IssueData>({});
   const [litterData, setLitterData] = useState<LitterData>({});
   const [additionalTasksData, setAdditionalTasksData] = useState<AdditionalTasksData>({});
@@ -83,7 +83,7 @@ export default function SubmitPage() {
 
     // Load all task data from localStorage for this submission
     const taskTypes = ['add_material', 'measure_bin', 'move_bins', 'finished_compost'];
-    const allTaskData: Record<string, TaskData> = {};
+    const allTaskData: Record<string, TaskData | TaskData[]> = {};
     
     taskTypes.forEach(taskType => {
       const savedData = localStorage.getItem(`task_${taskType}_${data.submissionId}`);
@@ -166,85 +166,90 @@ export default function SubmitPage() {
       // Insert all task-specific data into appropriate tables
       for (const [taskId, data] of Object.entries(taskData)) {
         if (data) {
-          let insertData: Record<string, unknown> = { submission_id: newSubmissionId };
+          // Handle both single tasks and arrays of tasks
+          const tasksToProcess = Array.isArray(data) ? data : [data];
+          
+          for (const taskData of tasksToProcess) {
+            let insertData: Record<string, unknown> = { submission_id: newSubmissionId };
 
-          switch (taskId) {
-            case 'measure_bin':
-              // Insert into Measurements table
-              insertData = {
-                submission_id: newSubmissionId,
-                bin_type: data.binType || 'general',
-                temp_left: data.tempLeft || null,
-                temp_middle: data.tempMiddle || null,
-                temp_right: data.tempRight || null,
-                left_squeeze: data.leftSqueeze || null,
-                middle_squeeze: data.middleSqueeze || null,
-                right_squeeze: data.rightSqueeze || null,
-                left_corrective_actions: data.leftCorrectiveActions || null,
-                middle_corrective_actions: data.middleCorrectiveActions || null,
-                right_corrective_actions: data.rightCorrectiveActions || null,
-                mix: data.mix || null
-              };
-              await supabase.from("Measurements").insert(insertData);
-              break;
-
-            case 'add_material':
-              if (data.binType === 'browns') {
-                // Insert into Browns Bin table
+            switch (taskId) {
+              case 'measure_bin':
+                // Insert into Measurements table
                 insertData = {
                   submission_id: newSubmissionId,
-                  bin_a_browns_gallons: data.brownsBinAGallons ? parseFloat(data.brownsBinAGallons) : 0,
-                  bin_b_browns_gallons: data.brownsBinBGallons ? parseFloat(data.brownsBinBGallons) : 0,
-                  bin_a_red_line: data.binARedLine || false,
-                  bin_b_red_line: data.binBRedLine || false
+                  bin_type: taskData.binType || 'general',
+                  temp_left: taskData.tempLeft || null,
+                  temp_middle: taskData.tempMiddle || null,
+                  temp_right: taskData.tempRight || null,
+                  left_squeeze: taskData.leftSqueeze || null,
+                  middle_squeeze: taskData.middleSqueeze || null,
+                  right_squeeze: taskData.rightSqueeze || null,
+                  left_corrective_actions: taskData.leftCorrectiveActions || null,
+                  middle_corrective_actions: taskData.middleCorrectiveActions || null,
+                  right_corrective_actions: taskData.rightCorrectiveActions || null,
+                  mix: taskData.mix || null
                 };
-                await supabase.from("Browns Bin").insert(insertData);
-              } else {
-                // Insert into Adding Material table for regular bins
+                await supabase.from("Measurements").insert(insertData);
+                break;
+
+              case 'add_material':
+                if (taskData.binType === 'browns') {
+                  // Insert into Browns Bin table
+                  insertData = {
+                    submission_id: newSubmissionId,
+                    bin_a_browns_gallons: taskData.brownsBinAGallons ? parseFloat(taskData.brownsBinAGallons) : 0,
+                    bin_b_browns_gallons: taskData.brownsBinBGallons ? parseFloat(taskData.brownsBinBGallons) : 0,
+                    bin_a_red_line: taskData.binARedLine || false,
+                    bin_b_red_line: taskData.binBRedLine || false
+                  };
+                  await supabase.from("Browns Bin").insert(insertData);
+                } else {
+                  // Insert into Adding Material table for regular bins
+                  insertData = {
+                    submission_id: newSubmissionId,
+                    greens_pounds: taskData.greensPounds ? parseFloat(taskData.greensPounds) : 0,
+                    greens_gallons: taskData.greensGallons ? parseFloat(taskData.greensGallons) : 0,
+                    browns_gallons: taskData.brownsGallons ? parseFloat(taskData.brownsGallons) : 0,
+                    red_line: taskData.redLine || false,
+                    bin_type: taskData.binType || 1
+                  };
+                  await supabase.from("Adding Material").insert(insertData);
+                }
+                break;
+
+              case 'move_bins':
+                // Insert into Moving Day table
                 insertData = {
                   submission_id: newSubmissionId,
-                  greens_pounds: data.greensPounds ? parseFloat(data.greensPounds) : 0,
-                  greens_gallons: data.greensGallons ? parseFloat(data.greensGallons) : 0,
-                  browns_gallons: data.brownsGallons ? parseFloat(data.brownsGallons) : 0,
-                  red_line: data.redLine || false,
-                  bin_type: data.binType || 1
+                  move_bin1_bin2: taskData.moveBin1Bin2 || false,
+                  move_bin2_bin3: taskData.moveBin2Bin3 || false,
+                  move_bin3_bin4: taskData.moveBin3Bin4 || false,
+                  move_bin4_steel_bins: taskData.moveBin4SteelBins || false
                 };
-                await supabase.from("Adding Material").insert(insertData);
-              }
-              break;
+                await supabase.from("Moving Day").insert(insertData);
+                
+                // Also insert into Finished Compost table if gallons were taken
+                if (taskData.gallonsTaken && parseFloat(taskData.gallonsTaken) > 0) {
+                  const finishedCompostData = {
+                    submission_id: newSubmissionId,
+                    gallons_compost_taken: parseFloat(taskData.gallonsTaken)
+                  };
+                  await supabase.from("Finished Compost").insert(finishedCompostData);
+                }
+                break;
 
-            case 'move_bins':
-              // Insert into Moving Day table
-              insertData = {
-                submission_id: newSubmissionId,
-                move_bin1_bin2: data.moveBin1Bin2 || false,
-                move_bin2_bin3: data.moveBin2Bin3 || false,
-                move_bin3_bin4: data.moveBin3Bin4 || false,
-                move_bin4_steel_bins: data.moveBin4SteelBins || false
-              };
-              await supabase.from("Moving Day").insert(insertData);
-              
-              // Also insert into Finished Compost table if gallons were taken
-              if (data.gallonsTaken && parseFloat(data.gallonsTaken) > 0) {
-                const finishedCompostData = {
+              case 'finished_compost':
+                // Insert into Finished Compost table
+                insertData = {
                   submission_id: newSubmissionId,
-                  gallons_compost_taken: parseFloat(data.gallonsTaken)
+                  gallons_compost_taken: taskData.gallonsTaken ? parseFloat(taskData.gallonsTaken) : 0
                 };
-                await supabase.from("Finished Compost").insert(finishedCompostData);
-              }
-              break;
+                await supabase.from("Finished Compost").insert(insertData);
+                break;
 
-            case 'finished_compost':
-              // Insert into Finished Compost table
-              insertData = {
-                submission_id: newSubmissionId,
-                gallons_compost_taken: data.gallonsTaken ? parseFloat(data.gallonsTaken) : 0
-              };
-              await supabase.from("Finished Compost").insert(insertData);
-              break;
-
-            default:
-              console.warn(`Unknown task type: ${taskId}`);
+              default:
+                console.warn(`Unknown task type: ${taskId}`);
+            }
           }
         }
       }
