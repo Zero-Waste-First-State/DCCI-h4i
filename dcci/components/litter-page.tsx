@@ -16,8 +16,9 @@ interface LitterData {
     plasticTrash: boolean;
     foodStickers: boolean;
     prohibitedOr: boolean;
-    otherTrash: string;
-    contaminationRemoved: boolean;
+    otherTrash: boolean;
+    otherTrashText: string;
+    contaminationRemoved: boolean | null; // null = not answered yet
 }
 
 export default function LitterPage({ searchParams }: LitterPageProps) {
@@ -31,8 +32,9 @@ export default function LitterPage({ searchParams }: LitterPageProps) {
         plasticTrash: false,
         foodStickers: false,
         prohibitedOr: false,
-        otherTrash: "",
-        contaminationRemoved: false
+        otherTrash: false,
+        otherTrashText: "",
+        contaminationRemoved: null
     });
     const [message, setMessage] = useState("");
     const router = useRouter();
@@ -86,10 +88,22 @@ export default function LitterPage({ searchParams }: LitterPageProps) {
         }
 
         // Validate that at least one contamination type is selected
-        const hasContaminationType = litterData.plasticTrash || litterData.foodStickers || litterData.prohibitedOr || litterData.otherTrash.trim();
+        const hasContaminationType = litterData.plasticTrash || litterData.foodStickers || litterData.prohibitedOr || litterData.otherTrash;
 
         if (!hasContaminationType) {
             setMessage("Please select at least one type of contamination observed");
+            return;
+        }
+
+        // Validate that contamination removal question is answered
+        if (litterData.contaminationRemoved === null) {
+            setMessage("Please indicate whether you removed and disposed of the contamination");
+            return;
+        }
+
+        // Validate that if "Other trash" is selected, text is provided
+        if (litterData.otherTrash && !litterData.otherTrashText.trim()) {
+            setMessage("Please describe the other contamination type");
             return;
         }
 
@@ -135,9 +149,7 @@ export default function LitterPage({ searchParams }: LitterPageProps) {
         updateLitterData(field, checked);
     };
 
-    const handleOtherTrashChange = (value: string) => {
-        updateLitterData("otherTrash", value);
-    };
+
 
     if (!formData) {
         return (
@@ -312,22 +324,18 @@ export default function LitterPage({ searchParams }: LitterPageProps) {
                         <label className="flex items-center">
                             <input
                                 type="checkbox"
-                                checked={!!litterData.otherTrash.trim()}
-                                onChange={(e) => {
-                                    if (!e.target.checked) {
-                                        handleOtherTrashChange("");
-                                    }
-                                }}
+                                checked={litterData.otherTrash}
+                                onChange={(e) => handleCheckboxChange('otherTrash', e.target.checked)}
                                 className="mr-3"
                             />
                             Other trash
                         </label>
 
-                        {litterData.otherTrash.trim() && (
+                        {litterData.otherTrash && (
                             <div className="ml-6 mt-2">
                                 <textarea
-                                    value={litterData.otherTrash}
-                                    onChange={(e) => handleOtherTrashChange(e.target.value)}
+                                    value={litterData.otherTrashText}
+                                    onChange={(e) => updateLitterData('otherTrashText', e.target.value)}
                                     placeholder="Please describe the other contamination..."
                                     className="w-full border rounded px-3 py-2 text-sm"
                                     rows={2}

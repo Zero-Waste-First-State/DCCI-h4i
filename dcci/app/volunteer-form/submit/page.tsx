@@ -55,8 +55,9 @@ interface LitterData {
   plasticTrash?: boolean;
   foodStickers?: boolean;
   prohibitedOr?: boolean;
-  otherTrash?: string;
-  contaminationRemoved?: boolean;
+  otherTrash?: boolean;
+  otherTrashText?: string;
+  contaminationRemoved?: boolean | null;
 }
 
 interface AdditionalTasksData {
@@ -262,18 +263,18 @@ export default function SubmitPage() {
 
              // Insert litter data if available
        if (Object.keys(litterData).length > 0 && litterData.contamination) {
-         const litterInsertData = {
-           submission_id: newSubmissionId,
-           bin_1_contaminated: litterData.bin1Contam || false,
-           bin_2_contaminated: litterData.bin2Contam || false,
-           bin_3_contaminated: litterData.bin3Contam || false,
-           bin_4_contaminated: litterData.bin4Contam || false,
-           plastic_trash: litterData.plasticTrash || false,
-           food_stickers: litterData.foodStickers || false,
-           prohibited_organics: litterData.prohibitedOr || false,
-           other_trash: litterData.otherTrash || null,
-           contamination_removed: litterData.contaminationRemoved || false
-         };
+                   const litterInsertData = {
+            submission_id: newSubmissionId,
+            bin_1_contaminated: litterData.bin1Contam || false,
+            bin_2_contaminated: litterData.bin2Contam || false,
+            bin_3_contaminated: litterData.bin3Contam || false,
+            bin_4_contaminated: litterData.bin4Contam || false,
+            plastic_trash: litterData.plasticTrash || false,
+            food_stickers: litterData.foodStickers || false,
+            prohibited_organics: litterData.prohibitedOr || false,
+            other_trash: litterData.otherTrashText || null,
+            contamination_removed: litterData.contaminationRemoved || false
+          };
          await supabase.from("Litter").insert(litterInsertData);
        }
 
