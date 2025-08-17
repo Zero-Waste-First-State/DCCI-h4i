@@ -206,7 +206,36 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
 
   const updateTaskData = (field: keyof TaskData, value: string) => {
     console.log(`Updating ${field} to: ${value}`);
-    setTaskData(prev => ({ ...prev, [field]: value }));
+    setTaskData(prev => {
+      const newData = { ...prev, [field]: value };
+      
+      // If bin type is changing, clear irrelevant data
+      if (field === 'binType') {
+        const newBinType = value as string;
+        
+        if (newBinType === 'steel_bins') {
+          // Clear temperature data when switching to steel bins (no temp required)
+          newData.tempLeft = '';
+          newData.tempMiddle = '';
+          newData.tempRight = '';
+          newData.leftCorrectiveActions = '';
+          newData.rightCorrectiveActions = '';
+        } else if (newBinType === 'bin_4') {
+          // Clear left/right data when switching to bin 4 (only middle required)
+          newData.tempLeft = '';
+          newData.tempRight = '';
+          newData.leftSqueeze = '';
+          newData.rightSqueeze = '';
+          newData.leftCorrectiveActions = '';
+          newData.rightCorrectiveActions = '';
+        } else if (newBinType === 'bin_1' || newBinType === 'bin_2' || newBinType === 'bin_3') {
+          // Clear bin 4 specific data when switching to bins 1-3 (all positions required)
+          // No clearing needed as all fields are used
+        }
+      }
+      
+      return newData;
+    });
   };
 
   // Helper function to render temperature fields

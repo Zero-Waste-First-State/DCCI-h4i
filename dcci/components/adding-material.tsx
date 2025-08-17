@@ -161,7 +161,30 @@ export default function AddingMaterial({ searchParams }: AddingMaterialProps) {
   };
 
   const updateTaskData = (field: keyof TaskData, value: string | boolean) => {
-    setTaskData(prev => ({ ...prev, [field]: value }));
+    setTaskData(prev => {
+      const newData = { ...prev, [field]: value };
+      
+      // If bin type is changing, clear irrelevant data
+      if (field === 'binType') {
+        const newBinType = value as string;
+        
+        if (newBinType === 'browns') {
+          // Clear regular bin data when switching to browns
+          newData.greensPounds = '';
+          newData.greensGallons = '';
+          newData.brownsGallons = '';
+          newData.redLine = false;
+        } else if (newBinType === '1' || newBinType === '2' || newBinType === '3') {
+          // Clear browns bin data when switching to regular bins
+          newData.brownsBinAGallons = '';
+          newData.brownsBinBGallons = '';
+          newData.binARedLine = false;
+          newData.binBRedLine = false;
+        }
+      }
+      
+      return newData;
+    });
   };
 
   if (!formData) {
