@@ -168,9 +168,8 @@ export default function IssueCorner({ searchParams }: IssueCornerProps) {
       <div className="mb-4 text-sm text-gray-600 bg-yellow-50 p-3 rounded">
         <p className="font-medium mb-2">⚠️ Important:</p>
         <p>If you notice any of these issues, please immediately notify the site manager:</p>
-        <p className="font-medium mt-2">Brigid Gregory</p>
-        <p>Text: (302-275-5164)</p>
-        <p>Email: bgregory@plasticfreedelaware.org</p>
+        <p className="font-medium mt-2">Elisa King</p>
+        <p>Email: DCCI@PlasticFreeDelaware.org</p>
       </div>
 
       <div className="mb-6">
