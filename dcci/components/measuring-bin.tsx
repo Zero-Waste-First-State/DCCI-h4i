@@ -184,15 +184,24 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
 
   const handleBack = () => {
     if (!formData) return;
-    // Go back to task selection
-    const params = new URLSearchParams({
-      site: formData.site.toString(),
-      firstName: formData.firstName,
-      lastName: formData.lastName,
-      tasks: formData.tasks,
-      submissionId: formData.submissionId
-    });
-            router.push(`/compost-form/task-selection?${params.toString()}`);
+    
+    // Check if this task was accessed through additional tasks (newInstance=true)
+    const isNewInstance = searchParams.get('newInstance') === 'true';
+    
+    if (isNewInstance) {
+      // If this is a new instance, go back to additional tasks page
+      router.push(`/compost-form/additional-tasks?${searchParams.toString()}`);
+    } else {
+      // If this is the first instance, go back to task selection
+      const params = new URLSearchParams({
+        site: formData.site.toString(),
+        firstName: formData.firstName,
+        lastName: formData.lastName,
+        tasks: formData.tasks,
+        submissionId: formData.submissionId
+      });
+      router.push(`/compost-form/task-selection?${params.toString()}`);
+    }
   };
 
   const updateTaskData = (field: keyof TaskData, value: string) => {
@@ -519,11 +528,6 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
   return (
     <div className="w-full max-w-md bg-grey rounded shadow p-6">
       <h1 className="text-2xl font-bold mb-4">Measuring Bin</h1>
-      
-      {/* Debug indicator */}
-      <div className="mb-4 p-2 bg-yellow-100 border border-yellow-300 rounded text-sm">
-        <strong>Debug:</strong> Current bin type: &quot;{taskData.binType}&quot; | Form data loaded: {formData ? "Yes" : "No"}
-      </div>
       
       {/* Progress indicator */}
       <div className="mb-4">

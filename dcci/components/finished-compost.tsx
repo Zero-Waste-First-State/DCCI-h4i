@@ -102,7 +102,17 @@ export default function FinishedCompost({ searchParams }: FinishedCompostProps) 
 
   const handleBack = () => {
     if (!formData) return;
-            router.push(`/compost-form/task-selection?${searchParams.toString()}`);
+    
+    // Check if this task was accessed through additional tasks (newInstance=true)
+    const isNewInstance = searchParams.get('newInstance') === 'true';
+    
+    if (isNewInstance) {
+      // If this is a new instance, go back to additional tasks page
+      router.push(`/compost-form/additional-tasks?${searchParams.toString()}`);
+    } else {
+      // If this is the first instance, go back to task selection
+      router.push(`/compost-form/task-selection?${searchParams.toString()}`);
+    }
   };
 
   const updateTaskData = (field: keyof TaskData, value: string) => {

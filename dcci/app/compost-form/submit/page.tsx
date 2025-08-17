@@ -308,7 +308,7 @@ export default function SubmitPage() {
     switch (taskId) {
       case 'measure_bin':
         return (
-          <div className="text-sm text-gray-600 space-y-1">
+          <div className="text-sm text-gray-800 space-y-1">
             <p><strong>Bin Type:</strong> {taskData.binType || 'Not specified'}</p>
             {taskData.tempLeft && <p><strong>Left Temperature:</strong> {taskData.tempLeft}°F</p>}
             {taskData.tempMiddle && <p><strong>Middle Temperature:</strong> {taskData.tempMiddle}°F</p>}
@@ -326,7 +326,7 @@ export default function SubmitPage() {
       case 'add_material':
         if (taskData.binType === 'browns') {
           return (
-            <div className="text-sm text-gray-600 space-y-1">
+            <div className="text-sm text-gray-800 space-y-1">
               <p><strong>Bin Type:</strong> Browns Bins</p>
               {taskData.brownsBinAGallons && <p><strong>Bin A Browns:</strong> {taskData.brownsBinAGallons} gallons</p>}
               {taskData.brownsBinBGallons && <p><strong>Bin B Browns:</strong> {taskData.brownsBinBGallons} gallons</p>}
@@ -336,7 +336,7 @@ export default function SubmitPage() {
           );
         } else {
           return (
-            <div className="text-sm text-gray-600 space-y-1">
+            <div className="text-sm text-gray-800 space-y-1">
               <p><strong>Bin Type:</strong> {taskData.binType || 'Not specified'}</p>
               {taskData.greensPounds && <p><strong>Greens:</strong> {taskData.greensPounds} pounds</p>}
               {taskData.greensGallons && <p><strong>Greens:</strong> {taskData.greensGallons} gallons</p>}
@@ -348,7 +348,7 @@ export default function SubmitPage() {
 
       case 'move_bins':
         return (
-          <div className="text-sm text-gray-600 space-y-1">
+          <div className="text-sm text-gray-800 space-y-1">
             {taskData.moveBin1Bin2 && <p><strong>Moved:</strong> Bin 1 → Bin 2</p>}
             {taskData.moveBin2Bin3 && <p><strong>Moved:</strong> Bin 2 → Bin 3</p>}
             {taskData.moveBin3Bin4 && <p><strong>Moved:</strong> Bin 3 → Bin 4</p>}
@@ -359,14 +359,14 @@ export default function SubmitPage() {
 
       case 'finished_compost':
         return (
-          <div className="text-sm text-gray-600 space-y-1">
+          <div className="text-sm text-gray-800 space-y-1">
             {taskData.gallonsTaken && <p><strong>Compost Taken:</strong> {taskData.gallonsTaken} gallons</p>}
           </div>
         );
 
       default:
         return (
-          <div className="text-sm text-gray-600">
+          <div className="text-sm text-gray-800">
             <pre>{JSON.stringify(taskData, null, 2)}</pre>
           </div>
         );
@@ -395,7 +395,7 @@ export default function SubmitPage() {
         {/* Form summary */}
         <div className="mb-6">
           <h2 className="text-lg font-semibold mb-2">Submission Summary</h2>
-          <div className="bg-gray-50 p-4 rounded">
+          <div className="bg-blue-600 p-4 rounded">
                             <p><strong>Name:</strong> {formData.firstName} {formData.lastName}</p>
                 <p><strong>Email:</strong> {formData.email}</p>
             <p><strong>Site:</strong> {formData.site}</p>
@@ -407,7 +407,7 @@ export default function SubmitPage() {
           <h2 className="text-lg font-semibold mb-2">Task Data</h2>
           <div className="space-y-2">
             {Object.entries(taskData).map(([taskId, data]) => (
-              <div key={taskId} className="bg-gray-50 p-3 rounded">
+              <div key={taskId} className="bg-green-600 p-3 rounded">
                 <p className="font-medium mb-2">{taskId.replace('_', ' ').toUpperCase()}</p>
                 {Array.isArray(data) ? (
                   <div className="space-y-2">
@@ -432,12 +432,12 @@ export default function SubmitPage() {
          {Object.keys(litterData).length > 0 && (
            <div className="mb-6">
              <h2 className="text-lg font-semibold mb-2">Contamination Assessment</h2>
-             <div className="bg-gray-50 p-3 rounded">
+             <div className="bg-orange-600 p-3 rounded">
                <p className="font-medium mb-2">
                  {litterData.contamination ? "Contamination Found" : "No contamination reported"}
                </p>
                {litterData.contamination && (
-                 <div className="text-sm text-gray-600 space-y-1">
+                 <div className="text-sm text-gray-800 space-y-1">
                    {/* Bins with contamination */}
                    <div>
                      <strong>Bins with contamination:</strong>
@@ -474,14 +474,14 @@ export default function SubmitPage() {
          {Object.keys(issueData).length > 0 && (
            <div className="mb-6">
              <h2 className="text-lg font-semibold mb-2">Site Issues</h2>
-             <div className="bg-gray-50 p-3 rounded">
+             <div className="bg-red-500 p-3 rounded">
                <p className="font-medium mb-2">
                  {issueData.brokenTools || issueData.holesInBin || issueData.badOdors || issueData.unwantedVectors || issueData.other 
                    ? "Issues Reported" 
                    : "No issues reported"}
                </p>
                {(issueData.brokenTools || issueData.holesInBin || issueData.badOdors || issueData.unwantedVectors || issueData.other) && (
-                 <div className="text-sm text-gray-600 space-y-1">
+                 <div className="text-sm text-gray-800 space-y-1">
                    <div>
                      <strong>Issues observed:</strong>
                      <div className="ml-4 mt-1">

@@ -140,15 +140,24 @@ export default function AddingMaterial({ searchParams }: AddingMaterialProps) {
 
   const handleBack = () => {
     if (!formData) return;
-    // Go back to task selection
-    const params = new URLSearchParams({
-      site: formData.site.toString(),
-      firstName: formData.firstName,
-      lastName: formData.lastName,
-      tasks: formData.tasks,
-      submissionId: formData.submissionId
-    });
-            router.push(`/compost-form/task-selection?${params.toString()}`);
+    
+    // Check if this task was accessed through additional tasks (newInstance=true)
+    const isNewInstance = searchParams.get('newInstance') === 'true';
+    
+    if (isNewInstance) {
+      // If this is a new instance, go back to additional tasks page
+      router.push(`/compost-form/additional-tasks?${searchParams.toString()}`);
+    } else {
+      // If this is the first instance, go back to task selection
+      const params = new URLSearchParams({
+        site: formData.site.toString(),
+        firstName: formData.firstName,
+        lastName: formData.lastName,
+        tasks: formData.tasks,
+        submissionId: formData.submissionId
+      });
+      router.push(`/compost-form/task-selection?${params.toString()}`);
+    }
   };
 
   const updateTaskData = (field: keyof TaskData, value: string | boolean) => {
