@@ -81,8 +81,8 @@ export default function IssueCorner({ searchParams }: IssueCornerProps) {
     if (savedLitterData) {
       try {
         const litterData = JSON.parse(savedLitterData);
-        if (litterData.hasLitter) {
-          // If there's litter data and litter was found, go back to litter page
+        if (litterData.contamination) {
+          // If there's litter data and contamination was found, go back to litter page
           router.push(`/volunteer-form/litter-page?${searchParams.toString()}`);
           return;
         }

@@ -47,10 +47,16 @@ interface IssueData {
 }
 
 interface LitterData {
-  hasLitter?: boolean;
-  presentInSite?: boolean;
-  presentInCompost?: boolean;
-  explanation?: string;
+  contamination?: boolean;
+  bin1Contam?: boolean;
+  bin2Contam?: boolean;
+  bin3Contam?: boolean;
+  bin4Contam?: boolean;
+  plasticTrash?: boolean;
+  foodStickers?: boolean;
+  prohibitedOr?: boolean;
+  otherTrash?: string;
+  contaminationRemoved?: boolean;
 }
 
 interface AdditionalTasksData {
@@ -254,16 +260,22 @@ export default function SubmitPage() {
         }
       }
 
-      // Insert litter data if available
-      if (Object.keys(litterData).length > 0 && litterData.hasLitter) {
-        const litterInsertData = {
-          submission_id: newSubmissionId,
-          present_in_site: litterData.presentInSite || false,
-          present_in_compost: litterData.presentInCompost || false,
-          explanation: litterData.explanation || null
-        };
-        await supabase.from("Litter").insert(litterInsertData);
-      }
+             // Insert litter data if available
+       if (Object.keys(litterData).length > 0 && litterData.contamination) {
+         const litterInsertData = {
+           submission_id: newSubmissionId,
+           bin_1_contaminated: litterData.bin1Contam || false,
+           bin_2_contaminated: litterData.bin2Contam || false,
+           bin_3_contaminated: litterData.bin3Contam || false,
+           bin_4_contaminated: litterData.bin4Contam || false,
+           plastic_trash: litterData.plasticTrash || false,
+           food_stickers: litterData.foodStickers || false,
+           prohibited_organics: litterData.prohibitedOr || false,
+           other_trash: litterData.otherTrash || null,
+           contamination_removed: litterData.contaminationRemoved || false
+         };
+         await supabase.from("Litter").insert(litterInsertData);
+       }
 
              // Insert issue data only if there are actual issues selected
        if (Object.keys(issueData).length > 0) {
@@ -364,18 +376,20 @@ export default function SubmitPage() {
           </div>
         )}
 
-        {/* Litter data preview */}
-        {Object.keys(litterData).length > 0 && (
-          <div className="mb-6">
-            <h2 className="text-lg font-semibold mb-2">Litter Assessment</h2>
-            <div className="bg-gray-50 p-3 rounded">
-              <p className="font-medium">LITTER DATA</p>
-              <pre className="text-sm text-gray-600 mt-1">
-                {JSON.stringify(litterData, null, 2)}
-              </pre>
-            </div>
-          </div>
-        )}
+                 {/* Litter data preview */}
+         {Object.keys(litterData).length > 0 && (
+           <div className="mb-6">
+             <h2 className="text-lg font-semibold mb-2">Contamination Assessment</h2>
+             <div className="bg-gray-50 p-3 rounded">
+               <p className="font-medium">
+                 {litterData.contamination ? "CONTAMINATION DATA" : "No contamination reported"}
+               </p>
+               <pre className="text-sm text-gray-600 mt-1">
+                 {JSON.stringify(litterData, null, 2)}
+               </pre>
+             </div>
+           </div>
+         )}
 
                  {/* Issue data preview */}
          {Object.keys(issueData).length > 0 && (
