@@ -29,15 +29,23 @@ export default function FinishedCompost({ searchParams }: FinishedCompostProps) 
     }
     setFormData(data);
 
-    // Load saved task data from localStorage
-    const savedTaskData = localStorage.getItem(`task_finished_compost_${data.submissionId}`);
-    if (savedTaskData) {
-      try {
-        const loadedData = JSON.parse(savedTaskData);
-        console.log("Loaded saved task data:", loadedData);
-        setTaskData(prev => ({ ...prev, ...loadedData }));
-      } catch (error) {
-        console.error("Error loading saved task data:", error);
+    // Check if this is a new instance of the task (coming from additional tasks)
+    const isNewInstance = searchParams.get('newInstance') === 'true';
+    
+    if (isNewInstance) {
+      // For new instances, don't load existing data - start fresh
+      console.log("Starting new instance of Finished Compost task");
+    } else {
+      // Load saved task data from localStorage
+      const savedTaskData = localStorage.getItem(`task_finished_compost_${data.submissionId}`);
+      if (savedTaskData) {
+        try {
+          const loadedData = JSON.parse(savedTaskData);
+          console.log("Loaded saved task data:", loadedData);
+          setTaskData(prev => ({ ...prev, ...loadedData }));
+        } catch (error) {
+          console.error("Error loading saved task data:", error);
+        }
       }
     }
   }, [searchParams]);
