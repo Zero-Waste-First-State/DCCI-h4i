@@ -14,7 +14,6 @@ interface IssueData {
   unwantedVectors: boolean;
   other: boolean;
   otherComment: string;
-  noneOfThese: boolean;
 }
 
 export default function IssueCorner({ searchParams }: IssueCornerProps) {
@@ -25,8 +24,7 @@ export default function IssueCorner({ searchParams }: IssueCornerProps) {
     badOdors: false,
     unwantedVectors: false,
     other: false,
-    otherComment: "",
-    noneOfThese: false
+    otherComment: ""
   });
   const [message, setMessage] = useState("");
   const router = useRouter();
@@ -64,14 +62,6 @@ export default function IssueCorner({ searchParams }: IssueCornerProps) {
   }, [issueData, formData]);
 
   const handleSubmit = () => {
-    // Validate that at least one option is selected
-    const hasSelection = issueData.brokenTools || issueData.holesInBin || issueData.badOdors || issueData.unwantedVectors || issueData.other || issueData.noneOfThese;
-
-    if (!hasSelection) {
-      setMessage("Please select at least one option or 'None of these'");
-      return;
-    }
-
     // If "Other" is selected but no comment provided
     if (issueData.other && !issueData.otherComment.trim()) {
       setMessage("Please provide details for the 'Other' issue");
@@ -132,24 +122,7 @@ export default function IssueCorner({ searchParams }: IssueCornerProps) {
   };
 
   const handleCheckboxChange = (field: keyof IssueData, checked: boolean) => {
-    // If "None of these" is selected, uncheck all others
-    if (field === 'noneOfThese' && checked) {
-      setIssueData({
-        brokenTools: false,
-        holesInBin: false,
-        badOdors: false,
-        unwantedVectors: false,
-        other: false,
-        otherComment: "",
-        noneOfThese: true
-      });
-    } else if (field !== 'noneOfThese' && checked) {
-      // If any other option is selected, uncheck "None of these"
-      updateIssueData('noneOfThese', false);
-      updateIssueData(field, checked);
-    } else {
-      updateIssueData(field, checked);
-    }
+    updateIssueData(field, checked);
   };
 
   if (!formData) {
@@ -172,10 +145,13 @@ export default function IssueCorner({ searchParams }: IssueCornerProps) {
         <p>Email: DCCI@PlasticFreeDelaware.org</p>
       </div>
 
-      <div className="mb-6">
-        <p className="mb-4 font-medium">
-          Did you observe any of the following at/near the site?
-        </p>
+             <div className="mb-6">
+         <p className="mb-4 font-medium">
+           Did you observe any of the following at/near the site?
+         </p>
+         <p className="text-sm text-gray-600 mb-4">
+           If you didn&apos;t notice any issues, you can continue to submission below.
+         </p>
         
         <div className="space-y-3">
           <label className="flex items-center">
@@ -240,16 +216,7 @@ export default function IssueCorner({ searchParams }: IssueCornerProps) {
             </div>
           )}
 
-          {/* None of these */}
-          <label className="flex items-center">
-            <input
-              type="checkbox"
-              checked={issueData.noneOfThese}
-              onChange={(e) => handleCheckboxChange('noneOfThese', e.target.checked)}
-              className="mr-3"
-            />
-            None of these
-          </label>
+          
         </div>
       </div>
 
@@ -261,13 +228,13 @@ export default function IssueCorner({ searchParams }: IssueCornerProps) {
         >
           Back
         </button>
-        <button
-          type="button"
-          onClick={handleSubmit}
-          className="flex-1 bg-blue-600 text-white py-2 rounded font-semibold hover:bg-blue-700"
-        >
-          Continue to Submit
-        </button>
+                 <button
+           type="button"
+           onClick={handleSubmit}
+           className="flex-1 bg-green-600 text-white py-2 rounded font-semibold hover:bg-green-700"
+         >
+           Continue to Submit
+         </button>
       </div>
 
       {message && (

@@ -44,7 +44,6 @@ interface IssueData {
   unwantedVectors?: boolean;
   other?: boolean;
   otherComment?: string;
-  noneOfThese?: boolean;
 }
 
 interface LitterData {
@@ -266,18 +265,22 @@ export default function SubmitPage() {
         await supabase.from("Litter").insert(litterInsertData);
       }
 
-      // Insert issue data if available
-      if (Object.keys(issueData).length > 0) {
-        const issueInsertData = {
-          submission_id: newSubmissionId,
-          broken_tools: issueData.brokenTools || false,
-          bin_holes: issueData.holesInBin || false,
-          bad_odors: issueData.badOdors || false,
-          fruit_flies_mice_other_vectors: issueData.unwantedVectors || false,
-          other: issueData.otherComment || null
-        };
-        await supabase.from("Issues").insert(issueInsertData);
-      }
+             // Insert issue data only if there are actual issues selected
+       if (Object.keys(issueData).length > 0) {
+         const hasActualIssues = issueData.brokenTools || issueData.holesInBin || issueData.badOdors || issueData.unwantedVectors || issueData.other;
+         
+         if (hasActualIssues) {
+           const issueInsertData = {
+             submission_id: newSubmissionId,
+             broken_tools: issueData.brokenTools || false,
+             bin_holes: issueData.holesInBin || false,
+             bad_odors: issueData.badOdors || false,
+             fruit_flies_mice_other_vectors: issueData.unwantedVectors || false,
+             other: issueData.otherComment || null
+           };
+           await supabase.from("Issues").insert(issueInsertData);
+         }
+       }
 
       // Clear localStorage data for this submission
       const taskTypes = ['add_material', 'measure_bin', 'move_bins', 'finished_compost'];
@@ -374,18 +377,22 @@ export default function SubmitPage() {
           </div>
         )}
 
-        {/* Issue data preview */}
-        {Object.keys(issueData).length > 0 && (
-          <div className="mb-6">
-            <h2 className="text-lg font-semibold mb-2">Issue Data</h2>
-            <div className="bg-gray-50 p-3 rounded">
-              <p className="font-medium">ISSUES</p>
-              <pre className="text-sm text-gray-600 mt-1">
-                {JSON.stringify(issueData, null, 2)}
-              </pre>
-            </div>
-          </div>
-        )}
+                 {/* Issue data preview */}
+         {Object.keys(issueData).length > 0 && (
+           <div className="mb-6">
+             <h2 className="text-lg font-semibold mb-2">Issue Data</h2>
+             <div className="bg-gray-50 p-3 rounded">
+               <p className="font-medium">
+                 {issueData.brokenTools || issueData.holesInBin || issueData.badOdors || issueData.unwantedVectors || issueData.other 
+                   ? "ISSUES" 
+                   : "No issues reported"}
+               </p>
+               <pre className="text-sm text-gray-600 mt-1">
+                 {JSON.stringify(issueData, null, 2)}
+               </pre>
+             </div>
+           </div>
+         )}
 
         {/* Submit button */}
         {!submissionId ? (
