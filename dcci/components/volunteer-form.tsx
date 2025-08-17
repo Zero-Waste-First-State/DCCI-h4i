@@ -88,7 +88,7 @@ export default function useVolunteerForm() {
 
     console.log("Selected site:", site);
     // Navigate to task selection with site parameter
-    router.push(`/volunteer-form/task-selection?site=${site}`);
+          router.push(`/compost-form/task-selection?site=${site}`);
   };
 
   const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {

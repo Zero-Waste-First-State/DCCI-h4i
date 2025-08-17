@@ -135,7 +135,7 @@ export default function AddingMaterial({ searchParams }: AddingMaterialProps) {
     
     setMessage("");
     // Navigate to additional tasks page
-    router.push(`/volunteer-form/additional-tasks?${searchParams.toString()}`);
+            router.push(`/compost-form/additional-tasks?${searchParams.toString()}`);
   };
 
   const handleBack = () => {
@@ -148,7 +148,7 @@ export default function AddingMaterial({ searchParams }: AddingMaterialProps) {
       tasks: formData.tasks,
       submissionId: formData.submissionId
     });
-    router.push(`/volunteer-form/task-selection?${params.toString()}`);
+            router.push(`/compost-form/task-selection?${params.toString()}`);
   };
 
   const updateTaskData = (field: keyof TaskData, value: string | boolean) => {

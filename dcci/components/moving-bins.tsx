@@ -130,12 +130,12 @@ export default function MovingBins({ searchParams }: MovingBinsProps) {
 
     setMessage("");
     // Navigate to additional tasks page
-    router.push(`/volunteer-form/additional-tasks?${searchParams.toString()}`);
+            router.push(`/compost-form/additional-tasks?${searchParams.toString()}`);
   };
 
   const handleBack = () => {
     if (!formData) return;
-    router.push(`/volunteer-form/task-selection?${searchParams.toString()}`);
+            router.push(`/compost-form/task-selection?${searchParams.toString()}`);
   };
 
   const updateTaskData = (field: keyof TaskData, value: boolean | string) => {

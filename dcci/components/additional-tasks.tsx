@@ -66,7 +66,7 @@ export default function AdditionalTasks({ searchParams }: AdditionalTasksProps) 
 
     if (selectedTasks.length === 0) {
       // If no additional tasks, go directly to litter page
-      router.push(`/volunteer-form/litter-page?${searchParams.toString()}`);
+              router.push(`/compost-form/litter-page?${searchParams.toString()}`);
       return;
     }
 
@@ -88,13 +88,13 @@ export default function AdditionalTasks({ searchParams }: AdditionalTasksProps) 
     params.set('newInstance', 'true');
     
     if (taskData.addMaterial) {
-      router.push(`/volunteer-form/task-selection/adding-material?${params.toString()}`);
+      router.push(`/compost-form/task-selection/adding-material?${params.toString()}`);
     } else if (taskData.measureBin) {
-      router.push(`/volunteer-form/task-selection/measuring-bin?${params.toString()}`);
+      router.push(`/compost-form/task-selection/measuring-bin?${params.toString()}`);
     } else if (taskData.moveBins) {
-      router.push(`/volunteer-form/task-selection/moving-bins?${params.toString()}`);
+      router.push(`/compost-form/task-selection/moving-bins?${params.toString()}`);
     } else if (taskData.finishedCompost) {
-      router.push(`/volunteer-form/task-selection/finished-compost?${params.toString()}`);
+      router.push(`/compost-form/task-selection/finished-compost?${params.toString()}`);
     }
   };
 
@@ -117,12 +117,12 @@ export default function AdditionalTasks({ searchParams }: AdditionalTasksProps) 
       'finished_compost': 'finished-compost'
     };
     
-    const taskPath = taskPathMap[formData.tasks];
-    if (taskPath) {
-      router.push(`/volunteer-form/task-selection/${taskPath}?${params.toString()}`);
-    } else {
-      router.push(`/volunteer-form/task-selection?${params.toString()}`);
-    }
+            const taskPath = taskPathMap[formData.tasks];
+        if (taskPath) {
+            router.push(`/compost-form/task-selection/${taskPath}?${params.toString()}`);
+        } else {
+            router.push(`/compost-form/task-selection?${params.toString()}`);
+        }
   };
 
   const updateTaskData = (field: keyof TaskData, value: boolean) => {

@@ -51,16 +51,16 @@ export default function LitterPage({ searchParams }: LitterPageProps) {
 
         // Load saved litter data from localStorage
         const savedLitterData = localStorage.getItem(`litter_${data.submissionId}`);
-        if (savedLitterData) {
-            try {
-                const loadedData = JSON.parse(savedLitterData);
-                console.log("Loaded saved litter data:", loadedData);
-                setLitterData(prev => ({ ...prev, ...loadedData }));
-            } catch (error) {
-                console.error("Error loading saved litter data:", error);
-            }
+    if (savedLitterData) {
+        try {
+            const loadedData = JSON.parse(savedLitterData);
+            console.log("Loaded saved litter data:", loadedData);
+            setLitterData(prev => ({ ...prev, ...loadedData }));
+        } catch (error) {
+            console.error("Error loading saved litter data:", error);
         }
-    }, [searchParams]);
+    }
+}, [searchParams]);
 
     useEffect(() => {
         if (formData) {
@@ -74,7 +74,7 @@ export default function LitterPage({ searchParams }: LitterPageProps) {
         
         if (!contamination) {
             // If no contamination, skip directly to issue corner
-            router.push(`/volunteer-form/issue-corner?${searchParams.toString()}`);
+            router.push(`/compost-form/issue-corner?${searchParams.toString()}`);
         }
     };
 
@@ -109,7 +109,7 @@ export default function LitterPage({ searchParams }: LitterPageProps) {
 
         setMessage("");
         // Navigate to issue corner
-        router.push(`/volunteer-form/issue-corner?${searchParams.toString()}`);
+        router.push(`/compost-form/issue-corner?${searchParams.toString()}`);
     };
 
     const handleBack = () => {
@@ -134,9 +134,9 @@ export default function LitterPage({ searchParams }: LitterPageProps) {
         
         const taskPath = taskPathMap[formData.tasks];
         if (taskPath) {
-            router.push(`/volunteer-form/task-selection/${taskPath}?${params.toString()}`);
+            router.push(`/compost-form/task-selection/${taskPath}?${params.toString()}`);
         } else {
-            router.push(`/volunteer-form/task-selection?${params.toString()}`);
+            router.push(`/compost-form/task-selection?${params.toString()}`);
         }
     };
 
@@ -148,7 +148,7 @@ export default function LitterPage({ searchParams }: LitterPageProps) {
     const handleCheckboxChange = (field: keyof LitterData, checked: boolean) => {
         updateLitterData(field, checked);
     };
-
+    
 
 
     if (!formData) {

@@ -172,13 +172,13 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
     console.log("Navigating to additional tasks page with params:", searchParams.toString());
     // Navigate to additional tasks page
     try {
-      const targetUrl = `/volunteer-form/additional-tasks?${searchParams.toString()}`;
+      const targetUrl = `/compost-form/additional-tasks?${searchParams.toString()}`;
       console.log("Target URL:", targetUrl);
       router.push(targetUrl);
     } catch (error) {
       console.error("Navigation error:", error);
       // Fallback: try window.location
-      window.location.href = `/volunteer-form/additional-tasks?${searchParams.toString()}`;
+              window.location.href = `/compost-form/additional-tasks?${searchParams.toString()}`;
     }
   };
 
@@ -192,7 +192,7 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
       tasks: formData.tasks,
       submissionId: formData.submissionId
     });
-    router.push(`/volunteer-form/task-selection?${params.toString()}`);
+            router.push(`/compost-form/task-selection?${params.toString()}`);
   };
 
   const updateTaskData = (field: keyof TaskData, value: string) => {

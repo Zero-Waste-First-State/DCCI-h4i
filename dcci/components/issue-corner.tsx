@@ -70,7 +70,7 @@ export default function IssueCorner({ searchParams }: IssueCornerProps) {
 
     setMessage("");
     // Navigate to final submission
-    router.push(`/volunteer-form/submit?${searchParams.toString()}`);
+            router.push(`/compost-form/submit?${searchParams.toString()}`);
   };
 
   const handleBack = () => {
@@ -83,7 +83,7 @@ export default function IssueCorner({ searchParams }: IssueCornerProps) {
         const litterData = JSON.parse(savedLitterData);
         if (litterData.contamination) {
           // If there's litter data and contamination was found, go back to litter page
-          router.push(`/volunteer-form/litter-page?${searchParams.toString()}`);
+          router.push(`/compost-form/litter-page?${searchParams.toString()}`);
           return;
         }
       } catch (error) {
@@ -108,12 +108,12 @@ export default function IssueCorner({ searchParams }: IssueCornerProps) {
       'finished_compost': 'finished-compost'
     };
     
-    const taskPath = taskPathMap[formData.tasks];
-    if (taskPath) {
-      router.push(`/volunteer-form/task-selection/${taskPath}?${params.toString()}`);
-    } else {
-      router.push(`/volunteer-form/task-selection?${params.toString()}`);
-    }
+            const taskPath = taskPathMap[formData.tasks];
+        if (taskPath) {
+            router.push(`/compost-form/task-selection/${taskPath}?${params.toString()}`);
+        } else {
+            router.push(`/compost-form/task-selection?${params.toString()}`);
+        }
   };
 
   const updateIssueData = (field: keyof IssueData, value: boolean | string) => {

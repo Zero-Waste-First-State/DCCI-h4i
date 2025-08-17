@@ -16,7 +16,7 @@ export default function TaskSelection({ siteId }: TaskSelectionProps) {
 
   // Load saved data from localStorage on component mount
   useEffect(() => {
-    const savedData = localStorage.getItem(`volunteer_form_${siteId}`);
+    const savedData = localStorage.getItem(`compost_form_${siteId}`);
     if (savedData) {
       try {
         const data = JSON.parse(savedData);
@@ -41,7 +41,7 @@ export default function TaskSelection({ siteId }: TaskSelectionProps) {
         siteId,
         timestamp: new Date().toISOString()
       };
-      localStorage.setItem(`volunteer_form_${siteId}`, JSON.stringify(data));
+      localStorage.setItem(`compost_form_${siteId}`, JSON.stringify(data));
     }
   }, [firstName, lastName, email, selectedTask, siteId]);
 
@@ -94,12 +94,12 @@ export default function TaskSelection({ siteId }: TaskSelectionProps) {
     // Navigate to the selected task
     const selectedTaskOption = taskOptions.find(task => task.id === selectedTask);
     if (selectedTaskOption) {
-      router.push(`/volunteer-form/task-selection/${selectedTaskOption.path}?${params.toString()}`);
+      router.push(`/compost-form/task-selection/${selectedTaskOption.path}?${params.toString()}`);
     }
   };
 
   const clearSavedData = () => {
-    localStorage.removeItem(`volunteer_form_${siteId}`);
+    localStorage.removeItem(`compost_form_${siteId}`);
     setFirstName("");
     setLastName("");
     setEmail("");
