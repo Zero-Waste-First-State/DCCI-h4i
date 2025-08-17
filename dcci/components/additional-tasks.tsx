@@ -161,6 +161,9 @@ export default function AdditionalTasks({ searchParams }: AdditionalTasksProps) 
           {formData.firstName} {formData.lastName} - Site {formData.site}
         </p>
         <p className="text-sm text-gray-600">
+          Email: {formData.email}
+        </p>
+        <p className="text-sm text-gray-600">
           Completed: {formData.tasks.replace('_', ' ')}
         </p>
       </div>

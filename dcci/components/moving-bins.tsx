@@ -170,6 +170,9 @@ export default function MovingBins({ searchParams }: MovingBinsProps) {
           {formData.firstName} {formData.lastName} - Site {formData.site}
         </p>
         <p className="text-sm text-gray-600">
+          Email: {formData.email}
+        </p>
+        <p className="text-sm text-gray-600">
           Task: Moving Bins
         </p>
       </div>

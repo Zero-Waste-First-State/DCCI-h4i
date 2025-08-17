@@ -10,6 +10,7 @@ export interface FormData {
   site: number;
   firstName: string;
   lastName: string;
+  email: string;
   tasks: string; // Single task instead of array
   submissionId: string;
 }
@@ -18,10 +19,11 @@ export function parseFormDataFromURL(searchParams: URLSearchParams): FormData | 
   const site = searchParams.get('site');
   const firstName = searchParams.get('firstName');
   const lastName = searchParams.get('lastName');
+  const email = searchParams.get('email');
   const tasks = searchParams.get('tasks');
   const submissionId = searchParams.get('submissionId');
 
-  if (!site || !firstName || !lastName || !tasks || !submissionId) {
+  if (!site || !firstName || !lastName || !email || !tasks || !submissionId) {
     return null;
   }
 
@@ -29,6 +31,7 @@ export function parseFormDataFromURL(searchParams: URLSearchParams): FormData | 
     site: Number(site),
     firstName,
     lastName,
+    email,
     tasks: tasks, // Single task string
     submissionId
   };
@@ -39,6 +42,7 @@ export function createFormDataURL(formData: FormData, taskPath?: string): string
     site: formData.site.toString(),
     firstName: formData.firstName,
     lastName: formData.lastName,
+    email: formData.email,
     tasks: formData.tasks, // Single task string
     submissionId: formData.submissionId
   });

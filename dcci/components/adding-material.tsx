@@ -174,6 +174,9 @@ export default function AddingMaterial({ searchParams }: AddingMaterialProps) {
           {formData.firstName} {formData.lastName} - Site {formData.site}
         </p>
         <p className="text-sm text-gray-600">
+          Email: {formData.email}
+        </p>
+        <p className="text-sm text-gray-600">
           Task: Add Material to Bin
         </p>
       </div>

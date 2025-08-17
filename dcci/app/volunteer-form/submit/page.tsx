@@ -142,17 +142,18 @@ export default function SubmitPage() {
     try {
       const supabase = createClient();
 
-      // Create the main form submission
-      const { data: submissionData, error: submissionError } = await supabase
-        .from("Form Submission")
-        .insert({
-          timestamp: new Date().toISOString(),
-          first_name: formData.firstName,
-          last_name: formData.lastName,
-          site_id: formData.site
-        })
-        .select()
-        .single();
+             // Create the main form submission
+       const { data: submissionData, error: submissionError } = await supabase
+         .from("Form Submission")
+         .insert({
+           timestamp: new Date().toISOString(),
+           first_name: formData.firstName,
+           last_name: formData.lastName,
+           user_email: formData.email,
+           site_id: formData.site
+         })
+         .select()
+         .single();
 
       if (submissionError) {
         console.error("Error creating submission:", submissionError);
@@ -325,7 +326,8 @@ export default function SubmitPage() {
         <div className="mb-6">
           <h2 className="text-lg font-semibold mb-2">Submission Summary</h2>
           <div className="bg-gray-50 p-4 rounded">
-            <p><strong>Name:</strong> {formData.firstName} {formData.lastName}</p>
+                            <p><strong>Name:</strong> {formData.firstName} {formData.lastName}</p>
+                <p><strong>Email:</strong> {formData.email}</p>
             <p><strong>Site:</strong> {formData.site}</p>
             <p><strong>Task:</strong> {formData.tasks.replace('_', ' ')}</p>
           </div>

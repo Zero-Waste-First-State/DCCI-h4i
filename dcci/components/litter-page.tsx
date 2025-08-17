@@ -145,6 +145,9 @@ export default function LitterPage({ searchParams }: LitterPageProps) {
                         {formData.firstName} {formData.lastName} - Site {formData.site}
                     </p>
                     <p className="text-sm text-gray-600">
+                        Email: {formData.email}
+                    </p>
+                    <p className="text-sm text-gray-600">
                         Task: Litter Assessment
                     </p>
                 </div>
@@ -201,6 +204,9 @@ export default function LitterPage({ searchParams }: LitterPageProps) {
             <div className="mb-4">
                 <p className="text-sm text-gray-600">
                     {formData.firstName} {formData.lastName} - Site {formData.site}
+                </p>
+                <p className="text-sm text-gray-600">
+                    Email: {formData.email}
                 </p>
                 <p className="text-sm text-gray-600">
                     Task: Litter Assessment
