@@ -498,6 +498,16 @@ export default function SubmitPage() {
            </div>
          )}
 
+        {/* Navigation buttons */}
+        <div className="flex space-x-2 mb-4">
+          <button
+            onClick={() => router.push(`/compost-form/issue-corner?${searchParams.toString()}`)}
+            className="flex-1 bg-gray-500 text-white py-2 rounded font-semibold hover:bg-gray-600"
+          >
+            Back to Issue Corner
+          </button>
+        </div>
+
         {/* Submit button */}
         {!submissionId ? (
           <button

@@ -49,18 +49,32 @@ export default function LitterPage({ searchParams }: LitterPageProps) {
         console.log("Parsed form data:", data);
         setFormData(data);
 
+        // Check if user is coming from issue corner (wanting to correct contamination assessment)
+        const referrer = document.referrer;
+        const isComingFromIssueCorner = referrer.includes('/issue-corner');
+        
         // Load saved litter data from localStorage
         const savedLitterData = localStorage.getItem(`litter_${data.submissionId}`);
-    if (savedLitterData) {
-        try {
-            const loadedData = JSON.parse(savedLitterData);
-            console.log("Loaded saved litter data:", loadedData);
-            setLitterData(prev => ({ ...prev, ...loadedData }));
-        } catch (error) {
-            console.error("Error loading saved litter data:", error);
+        if (savedLitterData) {
+            try {
+                const loadedData = JSON.parse(savedLitterData);
+                console.log("Loaded saved litter data:", loadedData);
+                
+                // If coming from issue corner, always start with initial question
+                if (isComingFromIssueCorner) {
+                    setLitterData(prev => ({ 
+                        ...prev, 
+                        ...loadedData,
+                        contamination: null // Reset to initial question
+                    }));
+                } else {
+                    setLitterData(prev => ({ ...prev, ...loadedData }));
+                }
+            } catch (error) {
+                console.error("Error loading saved litter data:", error);
+            }
         }
-    }
-}, [searchParams]);
+    }, [searchParams]);
 
     useEffect(() => {
         if (formData) {
@@ -114,30 +128,15 @@ export default function LitterPage({ searchParams }: LitterPageProps) {
 
     const handleBack = () => {
         if (!formData) return;
-        // Go back to the previous task
-        const params = new URLSearchParams({
-            site: formData.site.toString(),
-            firstName: formData.firstName,
-            lastName: formData.lastName,
-            tasks: formData.tasks,
-            submissionId: formData.submissionId
-        });
         
-        // Navigate back to the task that was just completed
-        const taskPathMap: Record<string, string> = {
-            'litter': 'litter',
-            'litter_bin': 'litter-bin',
-            'litter_compost': 'litter-compost',
-            'litter_site': 'litter-site',
-            'litter_other': 'litter-other'
-        };
-        
-        const taskPath = taskPathMap[formData.tasks];
-        if (taskPath) {
-            router.push(`/compost-form/task-selection/${taskPath}?${params.toString()}`);
-        } else {
-            router.push(`/compost-form/task-selection?${params.toString()}`);
+        // If we're on the detailed form (contamination is true), go back to the initial question
+        if (litterData.contamination === true) {
+            setLitterData(prev => ({ ...prev, contamination: null }));
+            return;
         }
+        
+        // If we're on the initial question, go back to additional tasks page
+        router.push(`/compost-form/additional-tasks?${searchParams.toString()}`);
     };
 
     const updateLitterData = (field: keyof LitterData, value: boolean | string) => {
