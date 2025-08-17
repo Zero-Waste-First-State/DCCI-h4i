@@ -31,7 +31,7 @@ export default function Home() {
               href="/volunteer-form"
               className="inline-block bg-blue-600 text-white px-4 py-2 rounded font-semibold mb-4 hover:bg-blue-700 w-fit"
             >
-              Volunteer Form
+              Compost Records Form
             </Link>
             {hasEnvVars ? <SignUpUserSteps /> : <ConnectSupabaseSteps />}
           </main>

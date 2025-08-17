@@ -60,12 +60,7 @@ interface LitterData {
   contaminationRemoved?: boolean | null;
 }
 
-interface AdditionalTasksData {
-  addMaterial?: boolean;
-  measureBin?: boolean;
-  moveBins?: boolean;
-  finishedCompost?: boolean;
-}
+
 
 export default function SubmitPage() {
   const searchParams = useSearchParams();
@@ -74,7 +69,6 @@ export default function SubmitPage() {
   const [taskData, setTaskData] = useState<Record<string, TaskData | TaskData[]>>({});
   const [issueData, setIssueData] = useState<IssueData>({});
   const [litterData, setLitterData] = useState<LitterData>({});
-  const [additionalTasksData, setAdditionalTasksData] = useState<AdditionalTasksData>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [message, setMessage] = useState("");
   const [submissionId, setSubmissionId] = useState<string | null>(null);
@@ -127,16 +121,7 @@ export default function SubmitPage() {
       }
     }
 
-    // Load additional tasks data from localStorage
-    const savedAdditionalTasksData = localStorage.getItem(`additional_tasks_${data.submissionId}`);
-    if (savedAdditionalTasksData) {
-      try {
-        const additionalTasksData = JSON.parse(savedAdditionalTasksData);
-        setAdditionalTasksData(additionalTasksData);
-      } catch (error) {
-        console.error("Error loading additional tasks data:", error);
-      }
-    }
+
   }, [searchParams]);
 
   const handleSubmit = async () => {
@@ -319,15 +304,84 @@ export default function SubmitPage() {
     router.push("/volunteer-form");
   };
 
+  const renderTaskData = (taskId: string, taskData: TaskData) => {
+    switch (taskId) {
+      case 'measure_bin':
+        return (
+          <div className="text-sm text-gray-600 space-y-1">
+            <p><strong>Bin Type:</strong> {taskData.binType || 'Not specified'}</p>
+            {taskData.tempLeft && <p><strong>Left Temperature:</strong> {taskData.tempLeft}°F</p>}
+            {taskData.tempMiddle && <p><strong>Middle Temperature:</strong> {taskData.tempMiddle}°F</p>}
+            {taskData.tempRight && <p><strong>Right Temperature:</strong> {taskData.tempRight}°F</p>}
+            {taskData.leftSqueeze && <p><strong>Left Squeeze:</strong> {taskData.leftSqueeze}</p>}
+            {taskData.middleSqueeze && <p><strong>Middle Squeeze:</strong> {taskData.middleSqueeze}</p>}
+            {taskData.rightSqueeze && <p><strong>Right Squeeze:</strong> {taskData.rightSqueeze}</p>}
+            {taskData.leftCorrectiveActions && <p><strong>Left Corrective Actions:</strong> {taskData.leftCorrectiveActions}</p>}
+            {taskData.middleCorrectiveActions && <p><strong>Middle Corrective Actions:</strong> {taskData.middleCorrectiveActions}</p>}
+            {taskData.rightCorrectiveActions && <p><strong>Right Corrective Actions:</strong> {taskData.rightCorrectiveActions}</p>}
+            {taskData.mix && <p><strong>Mix:</strong> {taskData.mix}</p>}
+          </div>
+        );
+
+      case 'add_material':
+        if (taskData.binType === 'browns') {
+          return (
+            <div className="text-sm text-gray-600 space-y-1">
+              <p><strong>Bin Type:</strong> Browns Bins</p>
+              {taskData.brownsBinAGallons && <p><strong>Bin A Browns:</strong> {taskData.brownsBinAGallons} gallons</p>}
+              {taskData.brownsBinBGallons && <p><strong>Bin B Browns:</strong> {taskData.brownsBinBGallons} gallons</p>}
+              {taskData.binARedLine && <p><strong>Bin A Red Line:</strong> Yes</p>}
+              {taskData.binBRedLine && <p><strong>Bin B Red Line:</strong> Yes</p>}
+            </div>
+          );
+        } else {
+          return (
+            <div className="text-sm text-gray-600 space-y-1">
+              <p><strong>Bin Type:</strong> {taskData.binType || 'Not specified'}</p>
+              {taskData.greensPounds && <p><strong>Greens:</strong> {taskData.greensPounds} pounds</p>}
+              {taskData.greensGallons && <p><strong>Greens:</strong> {taskData.greensGallons} gallons</p>}
+              {taskData.brownsGallons && <p><strong>Browns:</strong> {taskData.brownsGallons} gallons</p>}
+              {taskData.redLine && <p><strong>Red Line:</strong> Yes</p>}
+            </div>
+          );
+        }
+
+      case 'move_bins':
+        return (
+          <div className="text-sm text-gray-600 space-y-1">
+            {taskData.moveBin1Bin2 && <p><strong>Moved:</strong> Bin 1 → Bin 2</p>}
+            {taskData.moveBin2Bin3 && <p><strong>Moved:</strong> Bin 2 → Bin 3</p>}
+            {taskData.moveBin3Bin4 && <p><strong>Moved:</strong> Bin 3 → Bin 4</p>}
+            {taskData.moveBin4SteelBins && <p><strong>Moved:</strong> Bin 4 → Steel Bins</p>}
+            {taskData.gallonsTaken && <p><strong>Compost Taken:</strong> {taskData.gallonsTaken} gallons</p>}
+          </div>
+        );
+
+      case 'finished_compost':
+        return (
+          <div className="text-sm text-gray-600 space-y-1">
+            {taskData.gallonsTaken && <p><strong>Compost Taken:</strong> {taskData.gallonsTaken} gallons</p>}
+          </div>
+        );
+
+      default:
+        return (
+          <div className="text-sm text-gray-600">
+            <pre>{JSON.stringify(taskData, null, 2)}</pre>
+          </div>
+        );
+    }
+  };
+
   if (!formData) {
     return (
       <main className="min-h-screen flex flex-col items-center justify-center p-8">
         <div className="w-full max-w-md bg-grey rounded shadow p-6">
           <h1 className="text-2xl font-bold mb-4">Error</h1>
           <p className="text-red-600">{message}</p>
-          <Link href="/volunteer-form" className="text-blue-600 hover:underline">
-            ← Back to Site Selection
-          </Link>
+                     <Link href="/volunteer-form" className="text-blue-600 hover:underline">
+             ← Back to Compost Records Form
+           </Link>
         </div>
       </main>
     );
@@ -336,7 +390,7 @@ export default function SubmitPage() {
   return (
     <main className="min-h-screen flex flex-col items-center justify-center p-8">
       <div className="w-full max-w-md bg-grey rounded shadow p-6">
-        <h1 className="text-2xl font-bold mb-4">Review & Submit</h1>
+        <h1 className="text-2xl font-bold mb-4">Review & Submit Compost Records</h1>
         
         {/* Form summary */}
         <div className="mb-6">
@@ -345,7 +399,6 @@ export default function SubmitPage() {
                             <p><strong>Name:</strong> {formData.firstName} {formData.lastName}</p>
                 <p><strong>Email:</strong> {formData.email}</p>
             <p><strong>Site:</strong> {formData.site}</p>
-            <p><strong>Task:</strong> {formData.tasks.replace('_', ' ')}</p>
           </div>
         </div>
 
@@ -355,39 +408,64 @@ export default function SubmitPage() {
           <div className="space-y-2">
             {Object.entries(taskData).map(([taskId, data]) => (
               <div key={taskId} className="bg-gray-50 p-3 rounded">
-                <p className="font-medium">{taskId.replace('_', ' ').toUpperCase()}</p>
-                <pre className="text-sm text-gray-600 mt-1">
-                  {JSON.stringify(data, null, 2)}
-                </pre>
+                <p className="font-medium mb-2">{taskId.replace('_', ' ').toUpperCase()}</p>
+                {Array.isArray(data) ? (
+                  <div className="space-y-2">
+                    {data.map((task, index) => (
+                      <div key={index} className="border-l-2 border-blue-500 pl-3">
+                        <p className="text-sm font-medium text-gray-700 mb-1">Instance {index + 1}:</p>
+                        {renderTaskData(taskId, task)}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  renderTaskData(taskId, data)
+                )}
               </div>
             ))}
           </div>
         </div>
 
-        {/* Additional tasks data preview */}
-        {Object.keys(additionalTasksData).length > 0 && (
-          <div className="mb-6">
-            <h2 className="text-lg font-semibold mb-2">Additional Tasks</h2>
-            <div className="bg-gray-50 p-3 rounded">
-              <p className="font-medium">ADDITIONAL TASKS DATA</p>
-              <pre className="text-sm text-gray-600 mt-1">
-                {JSON.stringify(additionalTasksData, null, 2)}
-              </pre>
-            </div>
-          </div>
-        )}
+
 
                  {/* Litter data preview */}
          {Object.keys(litterData).length > 0 && (
            <div className="mb-6">
              <h2 className="text-lg font-semibold mb-2">Contamination Assessment</h2>
              <div className="bg-gray-50 p-3 rounded">
-               <p className="font-medium">
-                 {litterData.contamination ? "CONTAMINATION DATA" : "No contamination reported"}
+               <p className="font-medium mb-2">
+                 {litterData.contamination ? "Contamination Found" : "No contamination reported"}
                </p>
-               <pre className="text-sm text-gray-600 mt-1">
-                 {JSON.stringify(litterData, null, 2)}
-               </pre>
+               {litterData.contamination && (
+                 <div className="text-sm text-gray-600 space-y-1">
+                   {/* Bins with contamination */}
+                   <div>
+                     <strong>Bins with contamination:</strong>
+                     <div className="ml-4 mt-1">
+                       {litterData.bin1Contam && <p>• Bin 1</p>}
+                       {litterData.bin2Contam && <p>• Bin 2</p>}
+                       {litterData.bin3Contam && <p>• Bin 3</p>}
+                       {litterData.bin4Contam && <p>• Bin 4</p>}
+                     </div>
+                   </div>
+                   
+                   {/* Contamination types */}
+                   <div>
+                     <strong>Types of contamination:</strong>
+                     <div className="ml-4 mt-1">
+                       {litterData.plasticTrash && <p>• Plastic trash</p>}
+                       {litterData.foodStickers && <p>• Food stickers</p>}
+                       {litterData.prohibitedOr && <p>• Prohibited organics (meat, bones, dairy, etc.)</p>}
+                       {litterData.otherTrash && <p>• Other: {litterData.otherTrashText}</p>}
+                     </div>
+                   </div>
+                   
+                   {/* Contamination removal */}
+                   <div>
+                     <strong>Contamination removed:</strong> {litterData.contaminationRemoved === true ? "Yes" : litterData.contaminationRemoved === false ? "No" : "Not specified"}
+                   </div>
+                 </div>
+               )}
              </div>
            </div>
          )}
@@ -395,16 +473,27 @@ export default function SubmitPage() {
                  {/* Issue data preview */}
          {Object.keys(issueData).length > 0 && (
            <div className="mb-6">
-             <h2 className="text-lg font-semibold mb-2">Issue Data</h2>
+             <h2 className="text-lg font-semibold mb-2">Site Issues</h2>
              <div className="bg-gray-50 p-3 rounded">
-               <p className="font-medium">
+               <p className="font-medium mb-2">
                  {issueData.brokenTools || issueData.holesInBin || issueData.badOdors || issueData.unwantedVectors || issueData.other 
-                   ? "ISSUES" 
+                   ? "Issues Reported" 
                    : "No issues reported"}
                </p>
-               <pre className="text-sm text-gray-600 mt-1">
-                 {JSON.stringify(issueData, null, 2)}
-               </pre>
+               {(issueData.brokenTools || issueData.holesInBin || issueData.badOdors || issueData.unwantedVectors || issueData.other) && (
+                 <div className="text-sm text-gray-600 space-y-1">
+                   <div>
+                     <strong>Issues observed:</strong>
+                     <div className="ml-4 mt-1">
+                       {issueData.brokenTools && <p>• Broken tools</p>}
+                       {issueData.holesInBin && <p>• Holes in a bin</p>}
+                       {issueData.badOdors && <p>• Bad odors</p>}
+                       {issueData.unwantedVectors && <p>• Fruit flies, mice, or other unwanted vectors</p>}
+                       {issueData.other && <p>• Other: {issueData.otherComment}</p>}
+                     </div>
+                   </div>
+                 </div>
+               )}
              </div>
            </div>
          )}
@@ -430,7 +519,7 @@ export default function SubmitPage() {
           onClick={handleStartNewSubmission}
           className="w-full bg-blue-600 text-white py-2 rounded font-semibold hover:bg-blue-700"
         >
-          Start New Submission
+          Start New Compost Record
         </button>
 
         {message && (
