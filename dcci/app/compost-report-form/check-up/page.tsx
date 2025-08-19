@@ -112,7 +112,7 @@ export default function CheckUpPage() {
       </p>
 
       <button
-        onClick={() => router.push('/compost-report-form/final')}
+        onClick={() => router.push('/compost-report-form/litter-questions')}
         style={{
           position: 'absolute',
           top: '200px',

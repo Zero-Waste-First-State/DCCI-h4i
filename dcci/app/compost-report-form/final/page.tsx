@@ -3,39 +3,21 @@
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { FaArrowLeft } from 'react-icons/fa';
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 
 const issuesOptions = [
-  'Broken Tools',
+  'Broken tools',
   'Holes in a bin',
   'Bad odors',
   'Fruit flies, mice, or other unwanted vectors',
+  'Other',
 ];
 
 export default function FinalPage() {
   const router = useRouter();
 
-
-  const [litterText, setLitterText] = useState('');
-  const [noLitter, setNoLitter] = useState(false);
-
-
   const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
   const [otherText, setOtherText] = useState('');
-
-
-  const canSubmit = useMemo(() => {
-    return noLitter || litterText.trim().length > 0;
-  }, [noLitter, litterText]);
-
-  const toggleNoLitter = () => {
-    if (noLitter) {
-      setNoLitter(false);
-    } else {
-      setNoLitter(true);
-      setLitterText('');
-    }
-  };
 
   const toggleIssue = (opt: string) => {
     setSelectedOptions(prev =>
@@ -43,14 +25,29 @@ export default function FinalPage() {
     );
   };
 
-  const handleBack = () => {
-    router.back();
-  };
+  const handleBack = () => router.back();
 
   const handleSubmit = () => {
-    if (!canSubmit) return;
+
     router.push('/compost-report-form/submission');
   };
+
+  const toggleBtn = (active: boolean) => ({
+    width: '396px',
+    height: '55px',
+    borderRadius: '20px',
+    backgroundColor: active ? '#37BA58' : '#FFFFFF',
+    border: '1px solid #00723B',
+    boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
+    display: 'flex',
+    alignItems: 'center',
+    paddingLeft: '20px',
+    fontSize: '18px',
+    fontWeight: 'bold' as const,
+    color: '#000000',
+    textAlign: 'left' as const,
+    cursor: 'pointer',
+  });
 
   return (
     <main className="min-h-screen flex items-center justify-center" style={{ backgroundColor: '#FFFFFF' }}>
@@ -61,7 +58,7 @@ export default function FinalPage() {
         transition={{ duration: 0.4, ease: 'easeInOut' }}
         style={{
           width: '428px',
-          height: '1300px',
+          height: '1200px',
           margin: '0 auto',
           backgroundColor: '#FFFFFF',
           borderRadius: '21px',
@@ -69,7 +66,7 @@ export default function FinalPage() {
           fontFamily: 'PT Sans, sans-serif',
         }}
       >
- 
+
         <button
           onClick={handleBack}
           style={{
@@ -86,96 +83,86 @@ export default function FinalPage() {
             justifyContent: 'center',
             border: 'none',
           }}
+          aria-label="Go back"
         >
           <FaArrowLeft style={{ fontSize: '49px', color: '#FFFFFF' }} />
         </button>
 
 
-        <h1 style={{ position: 'absolute', top: '25px', left: '117px', fontSize: '48px', fontFamily: 'Lalezar, sans-serif', color: '#000000' }}>
+        <h1
+          style={{
+            position: 'absolute',
+            top: '25px',
+            left: '117px',
+            fontSize: '48px',
+            fontFamily: 'Lalezar, sans-serif',
+            color: '#000000',
+          }}
+        >
           Compost Log:
         </h1>
-        <h2 style={{ position: 'absolute', top: '72px', left: '117px', fontSize: '32px', fontFamily: 'Lalezar, sans-serif', color: '#8F8F8F' }}>
+        <h2
+          style={{
+            position: 'absolute',
+            top: '72px',
+            left: '117px',
+            fontSize: '32px',
+            fontFamily: 'Lalezar, sans-serif',
+            color: '#8F8F8F',
+          }}
+        >
           PFD Talley Day Park
         </h2>
+
+
+        <div
+          style={{
+            position: 'absolute',
+            top: '120px',
+            left: '20px',
+            width: '388px',
+            minHeight: '120px',
+            borderRadius: '16px',
+            backgroundColor: '#F8FFF9',
+            border: '1px solid #37BA58',
+            padding: '14px',
+            color: '#000000',
+          }}
+        >
+          <p style={{ fontSize: '18px', margin: 0 }}>
+            <b>Important:</b> If you notice any of these issues, please immediately notify the site manager:
+          </p>
+          <p style={{ fontSize: '18px', margin: '8px 0 0 0' }}>
+            <b>Elisa King</b>
+            <br />
+            Email:{' '}
+            <a
+              href="mailto:DCCI@PlasticFreeDelaware.org"
+              style={{ color: '#00723B', textDecoration: 'underline' }}
+            >
+              DCCI@PlasticFreeDelaware.org
+            </a>
+          </p>
+        </div>
 
 
         <p
           style={{
             position: 'absolute',
-            top: '120px',
+            top: '270px',
             left: '25px',
             width: '380px',
-            fontSize: '18px',
-            color: '#000000',
-          }}
-        >
-          Please also immediately notify the sites manager, <b>Brigid Gregory</b>, by email at{' '}
-          <a href="mailto:bgregory@plasticfreedelaware.org" style={{ color: '#00723B', textDecoration: 'underline' }}>
-            bgregory@plasticfreedelaware.org
-          </a>{' '}
-          if you noticed any issues.
-        </p>
-
-
-        <p style={{ position: 'absolute', top: '230px', left: '25px', width: '370px', fontSize: '24px', fontWeight: 'bold', color: '#000000' }}>
-          Was there any litter in or around the bins? (MUST ANSWER)
-        </p>
-
-        <button
-          onClick={toggleNoLitter}
-          style={{
-            position: 'absolute',
-            top: '315px',
-            left: '20px',
-            width: '388px',
-            height: '65px',
-            borderRadius: '26px',
-            backgroundColor: noLitter ? '#37BA58' : '#FFFFFF',
-            border: '1px solid #00723B',
-            boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
-            fontSize: '22px',
+            fontSize: '24px',
             fontWeight: 'bold',
             color: '#000000',
-            cursor: 'pointer',
           }}
         >
-          {noLitter ? 'No litter ' : 'No litter'}
-        </button>
-
-        <p style={{ position: 'absolute', top: '385px', left: '25px', fontSize: '22px', color: '#000000' }}>
-          If yes, describe the litter:
-        </p>
-        <textarea
-          value={litterText}
-          onChange={(e) => {
-            setLitterText(e.target.value);
-            if (e.target.value.trim().length > 0 && noLitter) setNoLitter(false);
-          }}
-          placeholder="Type details here..."
-          style={{
-            position: 'absolute',
-            top: '420px',
-            left: '20px',
-            width: '388px',
-            height: '120px',
-            borderRadius: '16px',
-            backgroundColor: noLitter ? '#F3F3F3' : '#FFFFFF',
-            border: '1px solid #ACACAC',
-            padding: '12px',
-            fontSize: '18px',
-            color: '#000000',
-            resize: 'none',
-          }}
-          disabled={noLitter}
-        />
-
-        <p style={{ position: 'absolute', top: '550px', left: '25px', width: '380px', fontSize: '24px', fontWeight: 'bold', color: '#000000' }}>
           Did you observe any of the following at/near the site?
         </p>
-
-        <p style={{ position: 'absolute', top: '620px', left: '25px', fontSize: '18px', color: '#8F8F8F' }}>
-          Select all that apply
+        <p style={{ position: 'absolute', top: '340px', left: '25px', fontSize: '18px', color: '#8F8F8F' }}>
+          If you didn’t notice any issues, you can continue to submission below.
         </p>
+
 
         {issuesOptions.map((opt, index) => (
           <button
@@ -183,66 +170,71 @@ export default function FinalPage() {
             onClick={() => toggleIssue(opt)}
             style={{
               position: 'absolute',
-              top: `${660 + index * 70}px`,
+              top: `${390 + index * 70}px`,
               left: '15px',
-              width: '396px',
-              height: '55px',
-              borderRadius: '20px',
-              backgroundColor: selectedOptions.includes(opt) ? '#37BA58' : '#FFFFFF',
-              border: '1px solid #00723B',
-              boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
-              display: 'flex',
-              alignItems: 'center',
-              paddingLeft: '20px',
-              fontSize: '18px',
-              fontWeight: 'bold',
-              color: '#000000',
-              textAlign: 'left',
-              cursor: 'pointer',
+              ...toggleBtn(selectedOptions.includes(opt)),
             }}
+            aria-pressed={selectedOptions.includes(opt)}
           >
             {opt}
           </button>
         ))}
 
-        <p style={{ position: 'absolute', top: `${660 + issuesOptions.length * 70 + 10}px`, left: '25px', fontSize: '22px', color: '#000000' }}>
-          Other:
-        </p>
-        <input
-          value={otherText}
-          onChange={(e) => setOtherText(e.target.value)}
-          placeholder="Your answer"
-          style={{
-            position: 'absolute',
-            top: `${665 + issuesOptions.length * 70 + 45}px`,
-            left: '20px',
-            width: '396px',
-            height: '57px',
-            borderRadius: '12px',
-            backgroundColor: '#EEEEEE',
-            border: '1px solid #ACACAC',
-            paddingLeft: '13px',
-            fontSize: '18px',
-            color: '#000000',
-          }}
-        />
+        {selectedOptions.includes('Other') && (
+          <>
+            <p
+              style={{
+                position: 'absolute',
+                top: `${350 + issuesOptions.length * 70 + 10}px`,
+                left: '25px',
+                fontSize: '18px',
+                color: '#000000',
+              }}
+            >
+              Please describe:
+            </p>
+            <input
+              value={otherText}
+              onChange={(e) => setOtherText(e.target.value)}
+              placeholder="Your answer"
+              style={{
+                position: 'absolute',
+                top: `${350 + issuesOptions.length * 70 + 40}px`,
+                left: '20px',
+                width: '396px',
+                height: '57px',
+                borderRadius: '12px',
+                backgroundColor: '#FFFFFF',
+                border: '1px solid #ACACAC',
+                paddingLeft: '13px',
+                fontSize: '18px',
+                color: '#000000',
+              }}
+            />
+          </>
+        )}
+
 
         <button
           onClick={handleSubmit}
-          disabled={!canSubmit}
           style={{
             position: 'absolute',
-            top: `${680 + issuesOptions.length * 70 + 120}px`,
+            top: `${
+              selectedOptions.includes('Other')
+                ? 350 + issuesOptions.length * 70 + 120
+                : 350 + issuesOptions.length * 70 + 40
+            }px`,
             left: '47px',
             width: '334px',
             height: '117px',
             borderRadius: '69px',
-            backgroundColor: canSubmit ? '#37BA58' : '#BDBDBD',
+            backgroundColor: '#37BA58',
             boxShadow: '0 4px 6px rgba(0,0,0,0.2)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            cursor: canSubmit ? 'pointer' : 'not-allowed',
+            cursor: 'pointer',
+            border: 'none',
           }}
         >
           <span style={{ fontFamily: 'Lalezar, sans-serif', fontSize: '48px', color: '#FFFFFF' }}>

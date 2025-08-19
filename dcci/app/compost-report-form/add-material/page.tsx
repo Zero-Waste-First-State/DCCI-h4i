@@ -8,129 +8,283 @@ import { FaArrowLeft, FaArrowRight } from 'react-icons/fa';
 export default function AddMaterialPage() {
   const router = useRouter();
 
-  const [binType, setBinType] = useState('');
-  const [isAtNoFillLine, setIsAtNoFillLine] = useState<'yes' | 'no' | null>(null);
-  const [binAChecked, setBinAChecked] = useState(false);
-  const [binBChecked, setBinBChecked] = useState(false);
-  const [neitherChecked, setNeitherChecked] = useState(false);
+  type BinType = '' | 'bin1' | 'bin2' | 'bin3' | 'browns';
+  const [binType, setBinType] = useState<BinType>('');
 
-  const handleBack = () => {
-    router.back();
-  };
+  const [materials, setMaterials] = useState('');
+  const [greensLb, setGreensLb] = useState('');
+  const [greensGal, setGreensGal] = useState('');
+  const [brownsGal, setBrownsGal] = useState('');
+  const [binRedLineReached, setBinRedLineReached] = useState<'yes' | 'no' | null>(null);
 
-  const toggle = (setter: (v: boolean) => void, state: boolean) => {
-    setter(!state);
+  const [distribution, setDistribution] = useState<'A' | 'B' | 'Split' | ''>('');
+  const [brownsAGal, setBrownsAGal] = useState('');
+  const [brownsBGal, setBrownsBGal] = useState('');
+  const [binARed, setBinARed] = useState(false);
+  const [binBRed, setBinBRed] = useState(false);
+
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
+  const markTouched = (key: string) => setTouched((t) => ({ ...t, [key]: true }));
+
+  const handleBack = () => router.back();
+
+  const isNumber = (v: string) => v.trim() !== '' && !isNaN(Number(v));
+
+  const bin123Valid =
+    isNumber(greensLb) && isNumber(greensGal) && isNumber(brownsGal);
+
+  const onNext = () => {
+    if (binType === 'bin1' || binType === 'bin2' || binType === 'bin3') {
+
+      markTouched('greensLb');
+      markTouched('greensGal');
+      markTouched('brownsGal');
+      if (!bin123Valid) return;
+    }
+
+    router.push('/compost-report-form/check-up');
   };
 
   return (
-    <main className="min-h-screen flex items-center justify-center" style={{ backgroundColor: '#FFFFFF' }}>
-      <motion.main
+    <main className="min-h-screen flex items-center justify-center bg-white text-black">
+      <motion.section
         initial={{ x: 300, opacity: 0 }}
         animate={{ x: 0, opacity: 1 }}
         exit={{ x: -300, opacity: 0 }}
         transition={{ duration: 0.4, ease: 'easeInOut' }}
-        style={{
-          width: '428px',
-          height: '1132px',
-          margin: '0 auto',
-          backgroundColor: '#FFFFFF',
-          borderRadius: '21px',
-          position: 'relative',
-          fontFamily: 'PT Sans, sans-serif',
-        }}
+        className="w-[428px] min-h-[1132px] mx-auto bg-white rounded-[21px] relative font-sans text-black"
+        style={{ fontFamily: 'PT Sans, sans-serif' }}
       >
-        <button onClick={handleBack} style={{ position: 'absolute', top: '35px', left: '16px', width: '78px', height: '78px', borderRadius: '50%', backgroundColor: '#FB3939', opacity: 0.84, display: 'flex', alignItems: 'center', justifyContent: 'center', border: 'none' }}>
-          <FaArrowLeft style={{ fontSize: '49px', color: '#FFFFFF' }} />
+
+        <button
+          onClick={handleBack}
+          className="absolute top-[35px] left-4 w-[78px] h-[78px] rounded-full bg-[#FB3939] opacity-85 flex items-center justify-center border-0"
+        >
+          <FaArrowLeft className="text-white" style={{ fontSize: '49px' }} />
         </button>
 
-        <h1 style={{ position: 'absolute', top: '25px', left: '117px', fontSize: '48px', fontFamily: 'Lalezar, sans-serif', color: '#000000' }}>Compost Log:</h1>
-        <h2 style={{ position: 'absolute', top: '72px', left: '117px', fontSize: '36px', fontFamily: 'Lalezar, sans-serif', color: '#8F8F8F' }}>PFD Talley Day Park</h2>
+        <h1 className="absolute top-[25px] left-[117px] text-[48px] text-black" style={{ fontFamily: 'Lalezar, sans-serif' }}>
+          Compost Log:
+        </h1>
+        <h2 className="absolute top-[72px] left-[117px] text-[36px] text-[#8F8F8F]" style={{ fontFamily: 'Lalezar, sans-serif' }}>
+          PFD Talley Day Park
+        </h2>
 
-        <label style={{ position: 'absolute', top: '150px', left: '5px', fontSize: '24px', fontWeight: 'bold', color: '#000000' }}>Bin Type</label>
+        <div className="pt-[140px] px-4 pb-28 space-y-6">
 
-        <select value={binType} onChange={(e) => setBinType(e.target.value)} style={{ position: 'absolute', top: '190px', left: '5px', width: '396px', height: '57px', borderRadius: '16px', backgroundColor: '#EEEEEE', border: '1px solid #ACACAC', fontSize: '20px', paddingLeft: '13px', color: '#000000', appearance: 'none' }}>
-          <option value="">Select a bin type</option>
-          <option value="lasagna">Bin 1 (lasagna layer)</option>
-          <option value="browns">Browns Bins</option>
-        </select>
+        <div className="space-y-2">
+          <label className="text-2xl font-bold">Bin Type</label>
+          <select
+            value={binType}
+            onChange={(e) => setBinType(e.target.value as BinType)}
+            className="w-full h-[57px] rounded-2xl bg-white text-black border border-[#ACACAC] text-[20px] pl-3"
+          >
+           <option value="">Select a bin type</option>
+            <option value="bin1">Bin 1</option>
+            <option value="bin2">Bin 2</option>
+            <option value="bin3">Bin 3</option>
+            <option value="browns">Browns Bins</option>
+          </select>
+        </div>
 
-        {binType === 'lasagna' && (
-          <>
+          {(binType === 'bin1' || binType === 'bin2' || binType === 'bin3') && (
+            <div className="space-y-5">
+              <h3 className="text-2xl font-bold">{`Adding Material to ${binType.replace('bin', 'Bin ')}`}</h3>
 
-            <p style={{ position: 'absolute', top: '260px', left: '5px', width: '418px', fontSize: '24px', color: '#000000' }}>
-              What is the <b><u>weight in pounds</u></b> of <b><u>greens</u></b> you added?
+              <div className="space-y-2">
+                <label className="text-xl">Materials</label>
+                <input
+                  placeholder="e.g., kitchen scraps, coffee grounds"
+                  value={materials}
+                  onChange={(e) => setMaterials(e.target.value)}
+                  className="w-full h-[57px] rounded-2xl bg-[#EEEEEE] border border-[#ACACAC] text-[20px] pl-3 placeholder:text-[#8F8F8F]"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-xl">
+                  Greens (<b><u>Pounds</u></b>) <span className="text-[#FB3939]">*</span>
+                </label>
+                <input
+                  inputMode="decimal"
+                  placeholder="Your answer"
+                  value={greensLb}
+                  onChange={(e) => setGreensLb(e.target.value)}
+                  onBlur={() => markTouched('greensLb')}
+                  className={`w-full h-[57px] rounded-2xl bg-[#EEEEEE] border text-[20px] pl-3 placeholder:text-[#8F8F8F] ${
+                    touched['greensLb'] && !isNumber(greensLb)
+                      ? 'border-red-500'
+                      : 'border-[#ACACAC]'
+                  }`}
+                />
+                {touched['greensLb'] && !isNumber(greensLb) && (
+                  <p className="text-sm text-red-600">Please enter a valid number.</p>
+                )}
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-xl">
+                  Greens (<b><u>Gallons</u></b>) <span className="text-[#FB3939]">*</span>
+                </label>
+                <input
+                  inputMode="decimal"
+                  placeholder="Your answer"
+                  value={greensGal}
+                  onChange={(e) => setGreensGal(e.target.value)}
+                  onBlur={() => markTouched('greensGal')}
+                  className={`w-full h-[57px] rounded-2xl bg-[#EEEEEE] border text-[20px] pl-3 placeholder:text-[#8F8F8F] ${
+                    touched['greensGal'] && !isNumber(greensGal)
+                      ? 'border-red-500'
+                      : 'border-[#ACACAC]'
+                  }`}
+                />
+                {touched['greensGal'] && !isNumber(greensGal) && (
+                  <p className="text-sm text-red-600">Please enter a valid number.</p>
+                )}
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-xl">
+                  Browns (<b><u>Gallons</u></b>) <span className="text-[#FB3939]">*</span>
+                </label>
+                <input
+                  inputMode="decimal"
+                  placeholder="Your answer"
+                  value={brownsGal}
+                  onChange={(e) => setBrownsGal(e.target.value)}
+                  onBlur={() => markTouched('brownsGal')}
+                  className={`w-full h-[57px] rounded-2xl bg-[#EEEEEE] border text-[20px] pl-3 placeholder:text-[#8F8F8F] ${
+                    touched['brownsGal'] && !isNumber(brownsGal)
+                      ? 'border-red-500'
+                      : 'border-[#ACACAC]'
+                  }`}
+                />
+                {touched['brownsGal'] && !isNumber(brownsGal) && (
+                  <p className="text-sm text-red-600">Please enter a valid number.</p>
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <p className="text-xl">
+                  Is this pile at the red, <b><u>NO FILL LINE</u></b>?
+                </p>
+                <div className="flex gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setBinRedLineReached('yes')}
+                    className={`w-1/2 h-[57px] rounded-[26px] border shadow font-bold ${
+                      binRedLineReached === 'yes'
+                        ? 'bg-[#37BA58] border-[#00723B]'
+                        : 'bg-white border-[#00723B]'
+                    }`}
+                  >
+                    Yes
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setBinRedLineReached('no')}
+                    className={`w-1/2 h-[57px] rounded-[26px] border shadow font-bold ${
+                      binRedLineReached === 'no'
+                        ? 'bg-[#37BA58] border-[#00723B]'
+                        : 'bg-white border-[#00723B]'
+                    }`}
+                  >
+                    No
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {binType === 'browns' && (
+            <div className="space-y-5">
+              <h3 className="text-2xl font-bold">Browns Bin</h3>
+
+              <div className="space-y-2">
+                <label className="text-xl">Browns Bin Distribution</label>
+                <div className="grid grid-cols-3 gap-2">
+                  {(['A', 'B', 'Split'] as const).map((opt) => (
+                    <button
+                      type="button"
+                      key={opt}
+                      onClick={() => setDistribution(opt)}
+                      className={`h-[57px] rounded-[26px] border shadow font-bold ${
+                        distribution === opt
+                          ? 'bg-[#37BA58] border-[#00723B]'
+                          : 'bg-white border-[#00723B]'
+                      }`}
+                    >
+                      {opt === 'A' && 'All to Bin A'}
+                      {opt === 'B' && 'All to Bin B'}
+                      {opt === 'Split' && 'Split A & B'}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xl">Browns (<b><u>Gallons</u></b>) - Bin A</label>
+                <input
+                  inputMode="decimal"
+                  placeholder="Your answer"
+                  value={brownsAGal}
+                  onChange={(e) => setBrownsAGal(e.target.value)}
+                  className="w-full h-[57px] rounded-2xl bg-[#EEEEEE] border border-[#ACACAC] text-[20px] pl-3 placeholder:text-[#8F8F8F]"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xl">Browns (<b><u>Gallons</u></b>) - Bin B</label>
+                <input
+                  inputMode="decimal"
+                  placeholder="Your answer"
+                  value={brownsBGal}
+                  onChange={(e) => setBrownsBGal(e.target.value)}
+                  className="w-full h-[57px] rounded-2xl bg-[#EEEEEE] border border-[#ACACAC] text-[20px] pl-3 placeholder:text-[#8F8F8F]"
+                />
+              </div>
+
+              <div className="space-y-3">
+                <p className="text-xl">Red line reached?</p>
+                <div className="space-y-2">
+                  <label className="flex items-center gap-3">
+                    <input
+                      type="checkbox"
+                      checked={binARed}
+                      onChange={(e) => setBinARed(e.target.checked)}
+                      className="w-5 h-5"
+                    />
+                    <span className="text-lg font-semibold">Bin A red line reached</span>
+                  </label>
+                  <label className="flex items-center gap-3">
+                    <input
+                      type="checkbox"
+                      checked={binBRed}
+                      onChange={(e) => setBinBRed(e.target.checked)}
+                      className="w-5 h-5"
+                    />
+                    <span className="text-lg font-semibold">Bin B red line reached</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+        <div className="sticky bottom-6 px-4 pb-6">
+          <button
+            onClick={onNext}
+            className="w-full h-[57px] bg-white border-2 border-[#37BA58] rounded-[69px] flex items-center justify-center gap-4 cursor-pointer text-black"
+          >
+            <span className="text-[32px]" style={{ fontFamily: 'Lalezar, sans-serif', color: '#37BA58' }}>NEXT</span>
+            <FaArrowRight className="w-[30px] h-[30px]" style={{ color: '#37BA58' }} />
+          </button>
+          {(binType === 'bin1' || binType === 'bin2' || binType === 'bin3') && !bin123Valid && (
+            <p className="text-center text-sm text-red-600 mt-2">
+              Please complete all required fields marked with * before continuing.
             </p>
-            <p style={{ position: 'absolute', top: '330px', left: '5px', fontSize: '20px', color: '#8F8F8F' }}>
-              Don&apos;t worry about subtracting the weight of the bucket, we will subtract from the total later
-            </p>
-            <input placeholder="Your answer" style={{ position: 'absolute', top: '400px', left: '1px', width: '396px', height: '57px', borderRadius: '16px', backgroundColor: '#EEEEEE', border: '1px solid #ACACAC', fontSize: '20px', paddingLeft: '13px', color: '#8F8F8F' }} />
-
-            <p style={{ position: 'absolute', top: '470px', left: '5px', width: '418px', fontSize: '24px', color: '#000000' }}>
-              How many <b><u>gallons</u></b> of <b><u>greens</u></b> did you add?
-            </p>
-            <input placeholder="Your answer" style={{ position: 'absolute', top: '550px', left: '2px', width: '396px', height: '57px', borderRadius: '16px', backgroundColor: '#EEEEEE', border: '1px solid #ACACAC', fontSize: '20px', paddingLeft: '13px', color: '#8F8F8F' }} />
-
-            <p style={{ position: 'absolute', top: '620px', left: '5px', width: '418px', fontSize: '24px', color: '#000000' }}>
-              How many <b><u>gallons</u></b> of brown material did you add?
-            </p>
-            <input placeholder="Your answer" style={{ position: 'absolute', top: '700px', left: '5px', width: '396px', height: '57px', borderRadius: '16px', backgroundColor: '#EEEEEE', border: '1px solid #ACACAC', fontSize: '20px', paddingLeft: '13px', color: '#8F8F8F' }} />
-
-            <p style={{ position: 'absolute', top: '770px', left: '5px', width: '418px', fontSize: '24px', color: '#000000' }}>
-              Is the pile in Bin 1 at the red, <b><u>NO FILL LINE</u></b>?
-            </p>
-            <p style={{ position: 'absolute', top: '840px', left: '5px', fontSize: '20px', color: '#8F8F8F' }}>
-              (Please select one)
-            </p>
-
-            <button onClick={() => setIsAtNoFillLine('yes')} style={{ position: 'absolute', top: '875px', left: '16px', width: '188px', height: '65px', borderRadius: '26px', backgroundColor: isAtNoFillLine === 'yes' ? '#37BA58' : '#FFFFFF', border: '1px solid #00723B', boxShadow: '0 2px 4px rgba(0,0,0,0.2)', fontSize: '20px', fontWeight: 'bold', color: '#000000' }}>Yes</button>
-            <button onClick={() => setIsAtNoFillLine('no')} style={{ position: 'absolute', top: '875px', left: '224px', width: '188px', height: '65px', borderRadius: '26px', backgroundColor: isAtNoFillLine === 'no' ? '#37BA58' : '#FFFFFF', border: '1px solid #00723B', boxShadow: '0 2px 4px rgba(0,0,0,0.2)', fontSize: '20px', fontWeight: 'bold', color: '#000000' }}>No</button>
-
-            <button onClick={() => router.push('/compost-report-form/check-up')} style={{ position: 'absolute', top: '975px', left: '47px', width: '334px', height: '57px', backgroundColor: '#FFFFFF', border: '2px solid #37BA58', borderRadius: '69px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '16px', cursor: 'pointer' }}>
-              <span style={{ fontFamily: 'Lalezar, sans-serif', fontSize: '32px', color: '#37BA58' }}>NEXT</span>
-              <FaArrowRight style={{ width: '30px', height: '30px', color: '#37BA58' }} />
-            </button>
-          </>
-        )}
-
-        {binType === 'browns' && (
-          <>
-
-            <p style={{ position: 'absolute', top: '260px', left: '5px', width: '418px', fontSize: '24px', color: '#000000' }}>
-              How many <b><u>gallons</u></b> of brown material did you add to <b><u>Browns Bin A</u></b>?
-            </p>
-            <input placeholder="Your answer" style={{ position: 'absolute', top: '340px', left: '5px', width: '396px', height: '57px', borderRadius: '16px', backgroundColor: '#EEEEEE', border: '1px solid #ACACAC', fontSize: '20px', paddingLeft: '13px', color: '#8F8F8F' }} />
-
-            <p style={{ position: 'absolute', top: '410px', left: '5px', width: '418px', fontSize: '24px', color: '#000000' }}>
-              How many <b><u>gallons</u></b> of brown material did you add to <b><u>Browns Bin B</u></b>?
-            </p>
-            <input placeholder="Your answer" style={{ position: 'absolute', top: '490px', left: '5px', width: '396px', height: '57px', borderRadius: '16px', backgroundColor: '#EEEEEE', border: '1px solid #ACACAC', fontSize: '20px', paddingLeft: '14px', color: '#8F8F8F' }} />
-
-            <p style={{ position: 'absolute', top: '560px', left: '5px', width: '418px', fontSize: '24px', color: '#000000' }}>
-              Are either Browns bin piles at the red, <b>NO FILL LINE</b>?
-            </p>
-            <p style={{ position: 'absolute', top: '630px', left: '5px', fontSize: '24px', color: '#8F8F8F' }}>
-              (Check all that apply)
-            </p>
-
-            <button onClick={() => toggle(setBinAChecked, binAChecked)} style={{ position: 'absolute', top: '675px', left: '5px', width: '396px', height: '65px', borderRadius: '26px', backgroundColor: binAChecked ? '#37BA58' : '#FFFFFF', border: '1px solid #00723B', boxShadow: '0 2px 4px rgba(0,0,0,0.2)', display: 'flex', alignItems: 'center', paddingLeft: '12px' }}>
-              <span style={{ fontSize: '20px', fontWeight: 'bold', color: '#000000' }}>Browns Bin A pile is at/near the red line</span>
-            </button>
-
-            <button onClick={() => toggle(setBinBChecked, binBChecked)} style={{ position: 'absolute', top: '765px', left: '5px', width: '396px', height: '65px', borderRadius: '26px', backgroundColor: binBChecked ? '#37BA58' : '#FFFFFF', border: '1px solid #00723B', boxShadow: '0 2px 4px rgba(0,0,0,0.2)', display: 'flex', alignItems: 'center', paddingLeft: '12px' }}>
-              <span style={{ fontSize: '20px', fontWeight: 'bold', color: '#000000' }}>Browns Bin B pile is at/near the red line</span>
-            </button>
-
-            <button onClick={() => toggle(setNeitherChecked, neitherChecked)} style={{ position: 'absolute', top: '850px', left: '5px', width: '396px', height: '65px', borderRadius: '26px', backgroundColor: neitherChecked ? '#37BA58' : '#FFFFFF', border: '1px solid #00723B', boxShadow: '0 2px 4px rgba(0,0,0,0.2)', display: 'flex', alignItems: 'center', paddingLeft: '12px' }}>
-              <span style={{ fontSize: '20px', fontWeight: 'bold', color: '#000000' }}>Neither pile is at/near the red line</span>
-            </button>
-
-            <button onClick={() => router.push('/compost-report-form/check-up')} style={{ position: 'absolute', top: '955px', left: '47px', width: '334px', height: '57px', backgroundColor: '#FFFFFF', border: '2px solid #37BA58', borderRadius: '69px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '16px', cursor: 'pointer' }}>
-              <span style={{ fontFamily: 'Lalezar, sans-serif', fontSize: '32px', color: '#37BA58' }}>NEXT</span>
-              <FaArrowRight style={{ width: '30px', height: '30px', color: '#37BA58' }} />
-            </button>
-          </>
-        )}
-      </motion.main>
+          )}
+        </div>
+      </motion.section>
     </main>
   );
 }

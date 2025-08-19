@@ -41,13 +41,13 @@ export default function CompostReportFormPage() {
         }}
       >
         <div
-          style={{ position: 'absolute', top: '20px', left: '10px', width: '302px', height: '89px' }}
+          style={{ position: 'absolute', top: '-150px', left: '10px', width: '302px', height: '89px' }}
         >
           <h1 className="text-[48px] text-black">Compost Log:</h1>
         </div>
 
         <div
-          style={{ position: 'absolute', top: '67px', left: '10px', width: '302px', height: '89px' }}
+          style={{ position: 'absolute', top: '-107px', left: '10px', width: '302px', height: '89px' }}
         >
           <h2 className="text-[36px]" style={{ color: '#8F8F8F' }}>
             PFD Talley Day Park
@@ -60,13 +60,13 @@ export default function CompostReportFormPage() {
           width={90}
           height={90}
           className="rounded-full absolute"
-          style={{ left: '329px', top: '24px' }}
+          style={{ left: '329px', top: '-138px' }}
         />
 
         <hr
           className="absolute"
           style={{
-            top: '117px',
+            top: '-50px',
             left: '-475px',
             width: '1454px',
             height: '0px',
@@ -76,13 +76,13 @@ export default function CompostReportFormPage() {
 
         <div
           className="absolute bg-white rounded-[26px]"
-          style={{ top: '174px', left: '49px', width: '330px', height: '395px' }}
+          style={{ top: '124px', left: '49px', width: '330px', height: '395px' }}
         />
 
         <div
           className="absolute bg-white overflow-hidden"
           style={{
-            top: '145px',
+            top: '-15px',
             left: '60px',
             width: '308px',
             height: '308px',
@@ -101,7 +101,7 @@ export default function CompostReportFormPage() {
           htmlFor="name"
           className="absolute font-bold"
           style={{
-            top: '495px',
+            top: '335px',
             left: '51px',
             width: '302px',
             height: '30px',
@@ -123,7 +123,7 @@ export default function CompostReportFormPage() {
           placeholder="Enter your full name"
           className="absolute px-4 py-2 text-gray-700"
           style={{
-            top: '540px',
+            top: '380px',
             left: '47px',
             width: '325px',
             height: '57px',
@@ -141,7 +141,7 @@ export default function CompostReportFormPage() {
           htmlFor="email"
           className="absolute font-bold"
           style={{
-            top: '620px',
+            top: '460px',
             left: '51px',
             width: '302px',
             height: '30px',
@@ -163,7 +163,7 @@ export default function CompostReportFormPage() {
           placeholder="Enter your email"
           className="absolute px-4 py-2 text-gray-700"
           style={{
-            top: '665px',
+            top: '510px',
             left: '47px',
             width: '325px',
             height: '57px',
@@ -182,7 +182,7 @@ export default function CompostReportFormPage() {
           disabled={name.trim() === '' || email.trim() === ''}
           className="absolute flex items-center justify-center gap-4 shadow-md"
           style={{
-            top: '765px',
+            top: '650px',
             left: '47px',
             width: '334px',
             height: '118px',
