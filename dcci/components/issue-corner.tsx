@@ -82,47 +82,6 @@ export default function IssueCorner({ searchParams }: IssueCornerProps) {
     router.push(`/compost-form/submit?${searchParams.toString()}`);
   };
 
-  const handleBack = () => {
-    if (!formData) return;
-    
-    // Check if there's litter data to determine if we should go back to litter page
-    const savedLitterData = localStorage.getItem(`litter_${formData.submissionId}`);
-    if (savedLitterData) {
-      try {
-        // Always go back to litter page if litter data exists, regardless of contamination value
-        // This allows users to correct their contamination assessment
-        router.push(`/compost-form/litter-page?${searchParams.toString()}`);
-        return;
-      } catch (error) {
-        console.error("Error parsing litter data:", error);
-      }
-    }
-    
-    // If no litter data exists, go back to the previous task
-    const params = new URLSearchParams({
-      site: formData.site.toString(),
-      firstName: formData.firstName,
-      lastName: formData.lastName,
-      tasks: formData.tasks,
-      submissionId: formData.submissionId
-    });
-    
-    // Navigate back to the task that was just completed
-    const taskPathMap: Record<string, string> = {
-      'add_material': 'adding-material',
-      'measure_bin': 'measuring-bin',
-      'move_bins': 'moving-bins',
-      'finished_compost': 'finished-compost'
-    };
-    
-    const taskPath = taskPathMap[formData.tasks];
-    if (taskPath) {
-      router.push(`/compost-form/task-selection/${taskPath}?${params.toString()}`);
-    } else {
-      router.push(`/compost-form/task-selection?${params.toString()}`);
-    }
-  };
-
   const updateIssueData = (field: keyof IssueData, value: boolean | string) => {
     console.log(`Updating ${field} to: ${value}`);
     setIssueData(prev => ({ ...prev, [field]: value }));
