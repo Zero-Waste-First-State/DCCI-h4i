@@ -222,7 +222,7 @@ export default function IssueCorner({ searchParams }: IssueCornerProps) {
                 color: "#8F8F8F",
               }}
             >
-              If you didn't notice any issues, you can continue to submission below.
+              If you did not notice any issues, you can continue to submission below.
             </p>
             
             <div style={{ display: "flex", flexDirection: "column", gap: "15px" }}>
