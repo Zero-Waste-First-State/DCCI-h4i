@@ -1,0 +1,90 @@
+-- WARNING: This schema is for context only and is not meant to be run.
+-- Table order and constraints may not be valid for execution.
+
+CREATE TABLE public.Bin 1 (Lasagna Layer) / Bin 2 (
+  greens_pounds double precision,
+  bin_id bigint GENERATED ALWAYS AS IDENTITY NOT NULL,
+  submission_id bigint NOT NULL,
+  greens_gallons double precision,
+  browns_gallons double precision,
+  red_line boolean,
+  bin_type double precision,
+  CONSTRAINT Bin 1 (Lasagna Layer) / Bin 2_pkey PRIMARY KEY (bin_id),
+  CONSTRAINT Bin 1 (Lasagna Layer)_submission_id_fkey FOREIGN KEY (submission_id) REFERENCES public.Form Submission(submission_id)
+);
+CREATE TABLE public.Browns Bin (
+  browns_id bigint GENERATED ALWAYS AS IDENTITY NOT NULL,
+  submission_id bigint,
+  bin_a_browns_gallons double precision,
+  bin_b_browns_gallons double precision,
+  bin_a_red_line boolean,
+  bin_b_red_line boolean,
+  CONSTRAINT Browns Bin_pkey PRIMARY KEY (browns_id),
+  CONSTRAINT Browns Bin_submission_id_fkey FOREIGN KEY (submission_id) REFERENCES public.Form Submission(submission_id)
+);
+CREATE TABLE public.Finished Compost (
+  compost_id bigint GENERATED ALWAYS AS IDENTITY NOT NULL,
+  submission_id bigint,
+  gallons_compost_taken double precision,
+  CONSTRAINT Finished Compost_pkey PRIMARY KEY (compost_id),
+  CONSTRAINT Finished Compost_submission_id_fkey FOREIGN KEY (submission_id) REFERENCES public.Form Submission(submission_id)
+);
+CREATE TABLE public.Form Submission (
+  submission_id bigint GENERATED ALWAYS AS IDENTITY NOT NULL,
+  timestamp timestamp with time zone NOT NULL DEFAULT now(),
+  site_id bigint,
+  first_name text,
+  last_name text,
+  CONSTRAINT Form Submission_pkey PRIMARY KEY (submission_id),
+  CONSTRAINT Form Submission_site_id_fkey FOREIGN KEY (site_id) REFERENCES public.Site(site_id)
+);
+CREATE TABLE public.Issues (
+  issue_id bigint GENERATED ALWAYS AS IDENTITY NOT NULL,
+  submission_id bigint,
+  broken_tools boolean,
+  bin_holes boolean,
+  bad_odors boolean,
+  fruit_flies_mice_other_vectors boolean,
+  other text,
+  litter boolean,
+  litter_desc text,
+  CONSTRAINT Issues_pkey PRIMARY KEY (issue_id),
+  CONSTRAINT Issues_submission_id_fkey FOREIGN KEY (submission_id) REFERENCES public.Form Submission(submission_id)
+);
+CREATE TABLE public.Measurements (
+  middle_corrective_actions text,
+  right_squeeze text,
+  right_corrective_actions text,
+  mix text,
+  measurement_id bigint GENERATED ALWAYS AS IDENTITY NOT NULL,
+  submission_id bigint NOT NULL,
+  bin_type text,
+  temp_left double precision,
+  temp_middle double precision,
+  temp_right double precision,
+  left_squeeze text,
+  left_corrective_actions text,
+  middle_squeeze text,
+  CONSTRAINT Measurements_pkey PRIMARY KEY (measurement_id),
+  CONSTRAINT Measurements_submission_id_fkey FOREIGN KEY (submission_id) REFERENCES public.Form Submission(submission_id)
+);
+CREATE TABLE public.Moving Day (
+  moving_id bigint GENERATED ALWAYS AS IDENTITY NOT NULL,
+  submission_id bigint,
+  move_bin1_bin2 boolean,
+  move_bin2_bin3 boolean,
+  move_bin3_bin4 boolean,
+  move_bin4_steel_bins boolean,
+  CONSTRAINT Moving Day_pkey PRIMARY KEY (moving_id),
+  CONSTRAINT Moving Day_submission_id_fkey FOREIGN KEY (submission_id) REFERENCES public.Form Submission(submission_id)
+);
+CREATE TABLE public.Site (
+  site_id bigint GENERATED ALWAYS AS IDENTITY NOT NULL,
+  site_name text,
+  CONSTRAINT Site_pkey PRIMARY KEY (site_id)
+);
+CREATE TABLE public.notes (
+  title text,
+  id bigint NOT NULL DEFAULT nextval('notes_id_seq'::regclass),
+  CONSTRAINT notes_pkey PRIMARY KEY (id)
+);
