@@ -21,3 +21,48 @@ export async function sendEmail(emailData: EmailData) {
 
   return data
 }
+
+export async function sendAlertEmails(formData: any) {
+  const alerts = []
+  
+  // Check for contamination
+  if (formData.hasContamination) {
+    alerts.push({
+      type: 'contamination',
+      emailData: {
+        to: 'manuelmena8@gmail.com', // Staff email
+        subject: `🚨 CONTAMINATION ALERT - ${formData.siteName}`,
+        html: createContaminationAlertEmail(formData).html
+      }
+    })
+  }
+  
+  // Check for issues
+  if (formData.hasIssue) {
+    alerts.push({
+      type: 'issue',
+      emailData: {
+        to: 'manuelmena8@gmail.com', // Staff email
+        subject: `⚠️ ISSUE ALERT - ${formData.siteName}`,
+        html: createIssueAlertEmail(formData).html
+      }
+    })
+  }
+  
+  // Send all alerts
+  const results = []
+  for (const alert of alerts) {
+    try {
+      const result = await sendEmail(alert.emailData)
+      results.push({ type: alert.type, success: true, result })
+    } catch (error) {
+      console.error(`Failed to send ${alert.type} alert:`, error)
+      results.push({ type: alert.type, success: false, error })
+    }
+  }
+  
+  return results
+}
+
+// Import the email template functions
+import { createContaminationAlertEmail, createIssueAlertEmail } from './email-templates'

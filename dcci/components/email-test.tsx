@@ -5,14 +5,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { sendEmail } from "@/lib/email";
+import { sendEmail, sendAlertEmails } from "@/lib/email";
 import { createTestEmail, createCompostFormSubmissionEmail, createStaffNotificationEmail } from "@/lib/email-templates";
 
 export function EmailTest() {
   const [email, setEmail] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [message, setMessage] = useState("");
-  const [testType, setTestType] = useState<"test" | "confirmation" | "staff">("test");
+  const [testType, setTestType] = useState<"test" | "confirmation" | "staff" | "contamination" | "issue">("test");
 
   const handleSendTestEmail = async () => {
     if (!email) {
@@ -42,6 +42,23 @@ export function EmailTest() {
             selectedTask: "add_material"
           });
           break;
+        case "contamination":
+        case "issue":
+          // Test alert emails
+          const testFormData = {
+            siteName: "Test Site",
+            firstName: "John",
+            lastName: "Doe",
+            email: "john@example.com",
+            hasContamination: testType === "contamination",
+            hasIssue: testType === "issue",
+            contaminationDetails: "Test contamination details",
+            issueDetails: "Test issue details"
+          };
+          
+          const alertResults = await sendAlertEmails(testFormData);
+          setMessage(`✅ Alert emails sent: ${alertResults.map(r => `${r.type} (${r.success ? 'success' : 'failed'})`).join(', ')}`);
+          return;
       }
 
       await sendEmail({
@@ -101,6 +118,20 @@ export function EmailTest() {
               onClick={() => setTestType("staff")}
             >
               Staff Notification
+            </Button>
+            <Button
+              variant={testType === "contamination" ? "default" : "outline"}
+              size="sm"
+              onClick={() => setTestType("contamination")}
+            >
+              Contamination Alert
+            </Button>
+            <Button
+              variant={testType === "issue" ? "default" : "outline"}
+              size="sm"
+              onClick={() => setTestType("issue")}
+            >
+              Issue Alert
             </Button>
           </div>
         </div>

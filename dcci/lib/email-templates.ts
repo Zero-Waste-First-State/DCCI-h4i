@@ -100,6 +100,100 @@ export function createStaffNotificationEmail(formData: any) {
   }
 }
 
+export function createContaminationAlertEmail(formData: any) {
+  return {
+    subject: `🚨 CONTAMINATION ALERT - ${formData.siteName}`,
+    html: `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #f9f9f9;">
+        <div style="background-color: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+          <div style="text-align: center; margin-bottom: 30px;">
+            <h1 style="color: #dc3545; margin: 0; font-size: 24px;">🚨 CONTAMINATION ALERT</h1>
+          </div>
+          
+          <div style="background-color: #f8d7da; padding: 20px; border-radius: 5px; margin: 20px 0; border-left: 4px solid #dc3545;">
+            <h2 style="color: #721c24; margin: 0 0 15px 0;">Contamination Reported</h2>
+            <p style="color: #721c24; margin: 0; font-weight: bold;">Immediate attention required</p>
+          </div>
+          
+          <div style="background-color: #f8f9fa; padding: 15px; border-radius: 5px; margin: 20px 0;">
+            <h3 style="color: #2c5530; margin: 0 0 15px 0;">Report Details:</h3>
+            <ul style="margin: 0; padding-left: 20px; color: #333;">
+              <li><strong>Site:</strong> ${formData.siteName}</li>
+              <li><strong>Reported By:</strong> ${formData.firstName} ${formData.lastName}</li>
+              <li><strong>Email:</strong> ${formData.email}</li>
+              <li><strong>Date:</strong> ${new Date().toLocaleDateString()}</li>
+              <li><strong>Time:</strong> ${new Date().toLocaleTimeString()}</li>
+            </ul>
+          </div>
+          
+          <div style="background-color: #fff3cd; padding: 15px; border-radius: 5px; margin: 20px 0; border-left: 4px solid #ffc107;">
+            <h3 style="color: #856404; margin: 0 0 10px 0;">Contamination Details:</h3>
+            <p style="color: #333; margin: 0; line-height: 1.6;">${formData.contaminationDetails || 'No additional details provided'}</p>
+          </div>
+          
+          <div style="text-align: center; margin: 30px 0;">
+            <a href="${process.env.NEXT_PUBLIC_SITE_URL || 'https://your-domain.com'}/protected" 
+               style="background-color: #dc3545; color: white; padding: 12px 24px; text-decoration: none; border-radius: 5px; display: inline-block;">
+              View in Dashboard
+            </a>
+          </div>
+          
+          <div style="border-top: 1px solid #eee; padding-top: 20px; margin-top: 30px;">
+            <p style="color: #666; margin: 0; font-size: 14px;">This is an automated alert from the DCCI Compost Records System.</p>
+          </div>
+        </div>
+      </div>
+    `
+  }
+}
+
+export function createIssueAlertEmail(formData: any) {
+  return {
+    subject: `⚠️ ISSUE ALERT - ${formData.siteName}`,
+    html: `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #f9f9f9;">
+        <div style="background-color: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+          <div style="text-align: center; margin-bottom: 30px;">
+            <h1 style="color: #fd7e14; margin: 0; font-size: 24px;">⚠️ ISSUE ALERT</h1>
+          </div>
+          
+          <div style="background-color: #fff3cd; padding: 20px; border-radius: 5px; margin: 20px 0; border-left: 4px solid #fd7e14;">
+            <h2 style="color: #856404; margin: 0 0 15px 0;">Issue Reported</h2>
+            <p style="color: #856404; margin: 0; font-weight: bold;">Staff attention required</p>
+          </div>
+          
+          <div style="background-color: #f8f9fa; padding: 15px; border-radius: 5px; margin: 20px 0;">
+            <h3 style="color: #2c5530; margin: 0 0 15px 0;">Report Details:</h3>
+            <ul style="margin: 0; padding-left: 20px; color: #333;">
+              <li><strong>Site:</strong> ${formData.siteName}</li>
+              <li><strong>Reported By:</strong> ${formData.firstName} ${formData.lastName}</li>
+              <li><strong>Email:</strong> ${formData.email}</li>
+              <li><strong>Date:</strong> ${new Date().toLocaleDateString()}</li>
+              <li><strong>Time:</strong> ${new Date().toLocaleTimeString()}</li>
+            </ul>
+          </div>
+          
+          <div style="background-color: #e2e3e5; padding: 15px; border-radius: 5px; margin: 20px 0; border-left: 4px solid #6c757d;">
+            <h3 style="color: #495057; margin: 0 0 10px 0;">Issue Details:</h3>
+            <p style="color: #333; margin: 0; line-height: 1.6;">${formData.issueDetails || 'No additional details provided'}</p>
+          </div>
+          
+          <div style="text-align: center; margin: 30px 0;">
+            <a href="${process.env.NEXT_PUBLIC_SITE_URL || 'https://your-domain.com'}/protected" 
+               style="background-color: #fd7e14; color: white; padding: 12px 24px; text-decoration: none; border-radius: 5px; display: inline-block;">
+              View in Dashboard
+            </a>
+          </div>
+          
+          <div style="border-top: 1px solid #eee; padding-top: 20px; margin-top: 30px;">
+            <p style="color: #666; margin: 0; font-size: 14px;">This is an automated alert from the DCCI Compost Records System.</p>
+          </div>
+        </div>
+      </div>
+    `
+  }
+}
+
 export function createTestEmail() {
   return {
     subject: 'Test Email - DCCI Compost Records System',
