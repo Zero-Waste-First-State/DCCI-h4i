@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { parseFormDataFromURL, type FormData } from "@/lib/utils";
-import { motion } from "framer-motion";
+
 import { FaArrowRight } from "react-icons/fa";
 
 interface AddingMaterialProps {
@@ -115,8 +115,8 @@ export default function AddingMaterial({ searchParams }: AddingMaterialProps) {
 
     // Validate required fields based on bin type
     if (taskData.binType === "browns") {
-      if (!taskData.brownsBinAGallons && !taskData.brownsBinBGallons) {
-        setMessage("Please enter at least one browns bin measurement.");
+      if (!taskData.brownsBinAGallons || !taskData.brownsBinBGallons) {
+        setMessage("Please enter browns gallons for both Bin A and Bin B.");
         return;
       }
     } else if (taskData.binType && taskData.binType !== "browns") {
@@ -139,25 +139,19 @@ export default function AddingMaterial({ searchParams }: AddingMaterialProps) {
 
   const handleBinTypeChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const newBinType = e.target.value;
-    setTaskData(prev => {
-      const newData = { ...prev, binType: newBinType };
-      
-      // If bin type is changing, clear irrelevant data
-      if (newBinType === 'browns') {
-        // Clear regular bin data when switching to browns
-        newData.greensPounds = '';
-        newData.greensGallons = '';
-        newData.brownsGallons = '';
-        newData.redLine = false;
-      } else if (newBinType === 'bin1' || newBinType === 'bin2' || newBinType === 'bin3') {
-        // Clear browns bin data when switching to regular bins
-        newData.brownsBinAGallons = '';
-        newData.brownsBinBGallons = '';
-        newData.binARedLine = false;
-        newData.binBRedLine = false;
-      }
-      
-      return newData;
+    setTaskData(() => {
+      // Clear all form data when bin type changes
+      return {
+        binType: newBinType,
+        greensPounds: "",
+        greensGallons: "",
+        brownsGallons: "",
+        redLine: false,
+        brownsBinAGallons: "",
+        brownsBinBGallons: "",
+        binARedLine: false,
+        binBRedLine: false
+      };
     });
     setMessage("");
   };
@@ -169,7 +163,7 @@ export default function AddingMaterial({ searchParams }: AddingMaterialProps) {
 
   const isFormValid = () => {
     if (taskData.binType === "browns") {
-      return taskData.brownsBinAGallons || taskData.brownsBinBGallons;
+      return taskData.brownsBinAGallons && taskData.brownsBinBGallons;
     } else if (taskData.binType && taskData.binType !== "browns") {
       return taskData.greensPounds && taskData.greensGallons && taskData.brownsGallons;
     }
@@ -213,6 +207,7 @@ export default function AddingMaterial({ searchParams }: AddingMaterialProps) {
               fontSize: "20px",
               padding: "0 12px",
               fontFamily: "PT Sans, sans-serif",
+              color: "#8F8F8F",
             }}
           >
             <option value="">Select a bin type</option>

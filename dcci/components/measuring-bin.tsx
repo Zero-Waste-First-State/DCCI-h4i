@@ -133,8 +133,16 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
         setMessage("Please enter the middle temperature for Bin 4.");
         return;
       }
+      if (!taskData.middleSqueeze) {
+        setMessage("Please select a squeeze test result for Bin 4.");
+        return;
+      }
     } else if (taskData.binType === "steel_bins") {
       // Steel bins don't require temperature measurements
+      if (!taskData.middleSqueeze) {
+        setMessage("Please select a squeeze test result for Steel Bins.");
+        return;
+      }
       if (!taskData.mix) {
         setMessage("Please select a mix option for Steel Bins.");
         return;
@@ -142,6 +150,10 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
     } else if (taskData.binType === "bin_1" || taskData.binType === "bin_2" || taskData.binType === "bin_3") {
       if (!taskData.tempLeft || !taskData.tempMiddle || !taskData.tempRight) {
         setMessage("Please enter all temperature measurements for this bin.");
+        return;
+      }
+      if (!taskData.leftSqueeze || !taskData.middleSqueeze || !taskData.rightSqueeze) {
+        setMessage("Please select squeeze test results for all positions.");
         return;
       }
     }
@@ -157,34 +169,25 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
   const updateTaskData = (field: keyof TaskData, value: string) => {
     console.log(`Updating ${field} to: ${value}`);
     setTaskData(prev => {
-      const newData = { ...prev, [field]: value };
-      
-      // If bin type is changing, clear irrelevant data
+      // If bin type is changing, clear all form data
       if (field === 'binType') {
-        const newBinType = value as string;
-        
-        if (newBinType === 'steel_bins') {
-          // Clear temperature data when switching to steel bins (no temp required)
-          newData.tempLeft = '';
-          newData.tempMiddle = '';
-          newData.tempRight = '';
-          newData.leftCorrectiveActions = '';
-          newData.rightCorrectiveActions = '';
-        } else if (newBinType === 'bin_4') {
-          // Clear left/right data when switching to bin 4 (only middle required)
-          newData.tempLeft = '';
-          newData.tempRight = '';
-          newData.leftSqueeze = '';
-          newData.rightSqueeze = '';
-          newData.leftCorrectiveActions = '';
-          newData.rightCorrectiveActions = '';
-        } else if (newBinType === 'bin_1' || newBinType === 'bin_2' || newBinType === 'bin_3') {
-          // Clear bin 4 specific data when switching to bins 1-3 (all positions required)
-          // No clearing needed as all fields are used
-        }
+        return {
+          binType: value,
+          tempLeft: "",
+          tempMiddle: "",
+          tempRight: "",
+          leftSqueeze: "",
+          middleSqueeze: "",
+          rightSqueeze: "",
+          leftCorrectiveActions: "",
+          middleCorrectiveActions: "",
+          rightCorrectiveActions: "",
+          mix: ""
+        };
       }
       
-      return newData;
+      // For other fields, just update the specific field
+      return { ...prev, [field]: value };
     });
     setMessage("");
   };
@@ -193,11 +196,12 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
     if (!taskData.binType) return false;
     
     if (taskData.binType === "bin_4") {
-      return !!taskData.tempMiddle;
+      return !!(taskData.tempMiddle && taskData.middleSqueeze);
     } else if (taskData.binType === "steel_bins") {
-      return !!taskData.mix;
+      return !!(taskData.middleSqueeze && taskData.mix);
     } else if (taskData.binType === "bin_1" || taskData.binType === "bin_2" || taskData.binType === "bin_3") {
-      return !!(taskData.tempLeft && taskData.tempMiddle && taskData.tempRight);
+      return !!(taskData.tempLeft && taskData.tempMiddle && taskData.tempRight && 
+                taskData.leftSqueeze && taskData.middleSqueeze && taskData.rightSqueeze);
     }
     
     return false;
@@ -240,6 +244,7 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
               fontSize: "20px",
               padding: "0 12px",
               fontFamily: "PT Sans, sans-serif",
+              color: "#8F8F8F",
             }}
             required
           >
@@ -326,7 +331,7 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
                    color: "#00723B",
                  }}
                >
-                 Middle
+                 Middle <span style={{ color: "#FB3939" }}>*</span>
                </label>
                <select
                  value={taskData.middleSqueeze}
@@ -509,7 +514,7 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
                      color: "#00723B",
                    }}
                  >
-                   Left Side
+                   Left Side <span style={{ color: "#FB3939" }}>*</span>
                  </label>
                  <select
                    value={taskData.leftSqueeze}
@@ -561,7 +566,7 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
                      color: "#00723B",
                    }}
                  >
-                   Middle
+                   Middle <span style={{ color: "#FB3939" }}>*</span>
                  </label>
                  <select
                    value={taskData.middleSqueeze}
@@ -613,7 +618,7 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
                      color: "#00723B",
                    }}
                  >
-                   Right Side
+                   Right Side <span style={{ color: "#FB3939" }}>*</span>
                  </label>
                  <select
                    value={taskData.rightSqueeze}
@@ -659,75 +664,75 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
            </div>
          )}
 
-         {/* Steel Bins Squeeze Test */}
-         {taskData.binType === "steel_bins" && (
-           <div style={{ marginBottom: "30px" }}>
-             <h3
-               style={{
-                 fontSize: "24px",
-                 fontWeight: "bold",
-                 marginBottom: "20px",
-                 fontFamily: "PT Sans, sans-serif",
-                 color: "#000000",
-               }}
-             >
-               Steel Bins
-             </h3>
-             <h4
-               style={{
-                 fontSize: "20px",
-                 fontWeight: "bold",
-                 marginBottom: "15px",
-                 fontFamily: "PT Sans, sans-serif",
-                 color: "#000000",
-               }}
-             >
-               Hand Squeeze Test (Middle)
-             </h4>
+                   {/* Steel Bins Squeeze Test */}
+          {taskData.binType === "steel_bins" && (
+            <div style={{ marginBottom: "30px" }}>
+              <h3
+                style={{
+                  fontSize: "24px",
+                  fontWeight: "bold",
+                  marginBottom: "20px",
+                  fontFamily: "PT Sans, sans-serif",
+                  color: "#000000",
+                }}
+              >
+                Moisture/Squeeze Test
+              </h3>
 
-             <div style={{ marginBottom: "20px" }}>
-               <select
-                 value={taskData.middleSqueeze}
-                 onChange={(e) => updateTaskData('middleSqueeze', e.target.value)}
-                 aria-label="Select middle squeeze test result for steel bins"
-                 style={{
-                   width: "100%",
-                   height: "57px",
-                   borderRadius: "16px",
-                   backgroundColor: "#EEEEEE",
-                   border: "1px solid #ACACAC",
-                   fontSize: "18px",
-                   padding: "0 12px",
-                   fontFamily: "PT Sans, sans-serif",
-                   color: "#8F8F8F",
-                 }}
-               >
-                 <option value="">Select</option>
-                 <option value="too_dry">Too Dry</option>
-                 <option value="good">Good</option>
-                 <option value="too_wet">Too Wet</option>
-               </select>
-               <input
-                 type="text"
-                 value={taskData.middleCorrectiveActions}
-                 onChange={(e) => updateTaskData('middleCorrectiveActions', e.target.value)}
-                 placeholder="What corrective actions did you take?"
-                 style={{
-                   width: "100%",
-                   height: "50px",
-                   borderRadius: "8px",
-                   backgroundColor: "#EEEEEE",
-                   border: "1px solid #ACACAC",
-                   fontSize: "16px",
-                   padding: "0 10px",
-                   fontFamily: "PT Sans, sans-serif",
-                   color: "#8F8F8F",
-                   marginTop: "8px",
-                 }}
-               />
-             </div>
-           </div>
-         )}
+              <div style={{ marginBottom: "20px" }}>
+                <label
+                  style={{
+                    display: "block",
+                    fontSize: "20px",
+                    marginBottom: "8px",
+                    fontFamily: "PT Sans, sans-serif",
+                    color: "#00723B",
+                  }}
+                >
+                  Middle <span style={{ color: "#FB3939" }}>*</span>
+                </label>
+                <select
+                  value={taskData.middleSqueeze}
+                  onChange={(e) => updateTaskData('middleSqueeze', e.target.value)}
+                  aria-label="Select middle squeeze test result for steel bins"
+                  style={{
+                    width: "100%",
+                    height: "57px",
+                    borderRadius: "16px",
+                    backgroundColor: "#EEEEEE",
+                    border: "1px solid #ACACAC",
+                    fontSize: "18px",
+                    padding: "0 12px",
+                    fontFamily: "PT Sans, sans-serif",
+                    color: "#8F8F8F",
+                  }}
+                >
+                  <option value="">Select</option>
+                  <option value="too_dry">Too Dry</option>
+                  <option value="good">Good</option>
+                  <option value="too_wet">Too Wet</option>
+                </select>
+                <input
+                  type="text"
+                  value={taskData.middleCorrectiveActions}
+                  onChange={(e) => updateTaskData('middleCorrectiveActions', e.target.value)}
+                  placeholder="Corrective actions..."
+                  style={{
+                    width: "100%",
+                    height: "50px",
+                    borderRadius: "8px",
+                    backgroundColor: "#EEEEEE",
+                    border: "1px solid #ACACAC",
+                    fontSize: "16px",
+                    padding: "0 10px",
+                    fontFamily: "PT Sans, sans-serif",
+                    color: "#8F8F8F",
+                    marginTop: "8px",
+                  }}
+                />
+              </div>
+            </div>
+          )}
 
         {/* Mix Options */}
         {taskData.binType && (
