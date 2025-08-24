@@ -22,7 +22,18 @@ export async function sendEmail(emailData: EmailData) {
   return data
 }
 
-export async function sendAlertEmails(formData: any) {
+interface AlertFormData {
+  siteName: string
+  firstName: string
+  lastName: string
+  email: string
+  hasContamination?: boolean
+  hasIssue?: boolean
+  contaminationDetails?: string
+  issueDetails?: string
+}
+
+export async function sendAlertEmails(formData: AlertFormData) {
   const alerts = []
   
   // Check for contamination

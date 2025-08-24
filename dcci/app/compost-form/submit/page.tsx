@@ -4,6 +4,7 @@ import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { parseFormDataFromURL, type FormData } from "@/lib/utils";
+import { sendAlertEmails } from "@/lib/email";
 
 interface TaskData {
   // Measure Bin specific fields
@@ -279,6 +280,73 @@ export default function SubmitPage() {
            await supabase.from("Issues").insert(issueInsertData);
          }
        }
+
+      // Send email alerts for contamination and issues
+      const hasContamination = litterData.contamination === true;
+      const hasIssues = issueData.brokenTools || issueData.holesInBin || issueData.badOdors || issueData.unwantedVectors || issueData.other;
+      
+      if (hasContamination || hasIssues) {
+        try {
+          // Get site name for the email
+          const { data: siteData } = await supabase
+            .from("Site")
+            .select("site_name")
+            .eq("site_id", formData.site)
+            .single();
+          
+          const siteName = siteData?.site_name || `Site ${formData.site}`;
+          
+          // Prepare contamination details
+          let contaminationDetails = "";
+          if (hasContamination) {
+            const contaminatedBins = [];
+            if (litterData.bin1Contam) contaminatedBins.push("Bin 1");
+            if (litterData.bin2Contam) contaminatedBins.push("Bin 2");
+            if (litterData.bin3Contam) contaminatedBins.push("Bin 3");
+            if (litterData.bin4Contam) contaminatedBins.push("Bin 4");
+            
+            const contaminationTypes = [];
+            if (litterData.plasticTrash) contaminationTypes.push("Plastic trash");
+            if (litterData.foodStickers) contaminationTypes.push("Food stickers");
+            if (litterData.prohibitedOr) contaminationTypes.push("Prohibited organics");
+            if (litterData.otherTrash) contaminationTypes.push(`Other: ${litterData.otherTrashText}`);
+            
+            contaminationDetails = `Bins affected: ${contaminatedBins.join(", ")}. Types: ${contaminationTypes.join(", ")}. Contamination removed: ${litterData.contaminationRemoved ? "Yes" : "No"}.`;
+          }
+          
+          // Prepare issue details
+          let issueDetails = "";
+          if (hasIssues) {
+            const issues = [];
+            if (issueData.brokenTools) issues.push("Broken tools");
+            if (issueData.holesInBin) issues.push("Holes in bin");
+            if (issueData.badOdors) issues.push("Bad odors");
+            if (issueData.unwantedVectors) issues.push("Unwanted vectors (fruit flies, mice, etc.)");
+            if (issueData.other) issues.push(`Other: ${issueData.otherComment}`);
+            
+            issueDetails = issues.join(", ");
+          }
+          
+          // Send alert emails
+          const alertFormData = {
+            siteName,
+            firstName: formData.firstName,
+            lastName: formData.lastName,
+            email: formData.email,
+            hasContamination,
+            hasIssue: hasIssues,
+            contaminationDetails,
+            issueDetails
+          };
+          
+          const alertResults = await sendAlertEmails(alertFormData);
+          console.log("Email alert results:", alertResults);
+          
+        } catch (emailError) {
+          console.error("Error sending email alerts:", emailError);
+          // Don't fail the submission if email fails
+        }
+      }
 
       // Clear localStorage data for this submission
       const taskTypes = ['add_material', 'measure_bin', 'move_bins', 'finished_compost'];

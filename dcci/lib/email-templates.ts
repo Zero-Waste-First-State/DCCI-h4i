@@ -85,7 +85,7 @@ export function createStaffNotificationEmail(formData: any) {
           </p>
           
           <div style="text-align: center; margin: 30px 0;">
-            <a href="${process.env.NEXT_PUBLIC_SITE_URL || 'https://your-domain.com'}/protected" 
+            <a href="${process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'}/protected" 
                style="background-color: #2c5530; color: white; padding: 12px 24px; text-decoration: none; border-radius: 5px; display: inline-block;">
               View in Dashboard
             </a>
