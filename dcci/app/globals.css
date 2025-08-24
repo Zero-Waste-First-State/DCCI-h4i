@@ -1,6 +1,9 @@
+@import url('https://fonts.googleapis.com/css2?family=Lalezar&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+
 
 @layer base {
   :root {
@@ -57,7 +60,9 @@
     --chart-5: 340 75% 55%;
   }
 }
-
+html, body {
+  background-color: #FFFFFF
+}
 @layer base {
   * {
     @apply border-border;
