@@ -2,6 +2,8 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { parseFormDataFromURL, type FormData } from "@/lib/utils";
+import { motion } from "framer-motion";
+import { FaArrowRight } from "react-icons/fa";
 
 interface AddingMaterialProps {
   searchParams: URLSearchParams;
@@ -98,303 +100,481 @@ export default function AddingMaterial({ searchParams }: AddingMaterialProps) {
       taskArray.push(taskData);
       localStorage.setItem(`task_add_material_${formData.submissionId}`, JSON.stringify(taskArray));
     } else {
-      // For first instance, save as single object (backward compatibility)
+      // For regular instances, save as single task
       localStorage.setItem(`task_add_material_${formData.submissionId}`, JSON.stringify(taskData));
     }
   };
 
-  const handleSubmit = () => {
-    // Validate based on bin type
-    let isValid = true;
-    let errorMessage = "";
-
-    if (!taskData.binType.trim()) {
-      isValid = false;
-      errorMessage = "Please select a bin type";
-    } else if (taskData.binType === "browns") {
-      // Validate Browns Bin specific fields
-      if (!taskData.brownsBinAGallons.trim() || !taskData.brownsBinBGallons.trim()) {
-        isValid = false;
-        errorMessage = "Please fill in both Bin A and Bin B browns gallons";
-      }
-    } else {
-      // Validate regular bin fields
-      if (!taskData.greensPounds.trim() && !taskData.brownsGallons.trim()) {
-        isValid = false;
-        errorMessage = "Please fill in at least one material field (greens or browns)";
-      }
-    }
-
-    if (!isValid) {
-      setMessage(errorMessage);
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!formData) {
+      setMessage("Error: Missing form data. Please start over.");
       return;
     }
-    
-    // Save the final task data before navigating
-    saveTaskData();
-    
-    setMessage("");
-    // Navigate to additional tasks page
-            router.push(`/compost-form/additional-tasks?${searchParams.toString()}`);
-  };
 
-  const handleBack = () => {
-    if (!formData) return;
-    
-    // Check if this task was accessed through additional tasks (newInstance=true)
-    const isNewInstance = searchParams.get('newInstance') === 'true';
-    
-    if (isNewInstance) {
-      // If this is a new instance, go back to additional tasks page
-      router.push(`/compost-form/additional-tasks?${searchParams.toString()}`);
+    // Validate required fields based on bin type
+    if (taskData.binType === "browns") {
+      if (!taskData.brownsBinAGallons && !taskData.brownsBinBGallons) {
+        setMessage("Please enter at least one browns bin measurement.");
+        return;
+      }
+    } else if (taskData.binType && taskData.binType !== "browns") {
+      if (!taskData.greensPounds || !taskData.greensGallons || !taskData.brownsGallons) {
+        setMessage("Please fill in all required fields for regular bins.");
+        return;
+      }
     } else {
-      // If this is the first instance, go back to task selection
-      const params = new URLSearchParams({
-        site: formData.site.toString(),
-        firstName: formData.firstName,
-        lastName: formData.lastName,
-        tasks: formData.tasks,
-        submissionId: formData.submissionId
-      });
-      router.push(`/compost-form/task-selection?${params.toString()}`);
+      setMessage("Please select a bin type.");
+      return;
     }
+
+    // Save the task data
+    saveTaskData();
+
+    // Navigate to additional tasks page
+    const params = new URLSearchParams(searchParams);
+    router.push(`/compost-form/additional-tasks?${params.toString()}`);
   };
 
-  const updateTaskData = (field: keyof TaskData, value: string | boolean) => {
+  const handleBinTypeChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const newBinType = e.target.value;
     setTaskData(prev => {
-      const newData = { ...prev, [field]: value };
+      const newData = { ...prev, binType: newBinType };
       
       // If bin type is changing, clear irrelevant data
-      if (field === 'binType') {
-        const newBinType = value as string;
-        
-        if (newBinType === 'browns') {
-          // Clear regular bin data when switching to browns
-          newData.greensPounds = '';
-          newData.greensGallons = '';
-          newData.brownsGallons = '';
-          newData.redLine = false;
-        } else if (newBinType === '1' || newBinType === '2' || newBinType === '3') {
-          // Clear browns bin data when switching to regular bins
-          newData.brownsBinAGallons = '';
-          newData.brownsBinBGallons = '';
-          newData.binARedLine = false;
-          newData.binBRedLine = false;
-        }
+      if (newBinType === 'browns') {
+        // Clear regular bin data when switching to browns
+        newData.greensPounds = '';
+        newData.greensGallons = '';
+        newData.brownsGallons = '';
+        newData.redLine = false;
+      } else if (newBinType === 'bin1' || newBinType === 'bin2' || newBinType === 'bin3') {
+        // Clear browns bin data when switching to regular bins
+        newData.brownsBinAGallons = '';
+        newData.brownsBinBGallons = '';
+        newData.binARedLine = false;
+        newData.binBRedLine = false;
       }
       
       return newData;
     });
+    setMessage("");
+  };
+
+  const handleInputChange = (field: keyof TaskData, value: string | boolean) => {
+    setTaskData(prev => ({ ...prev, [field]: value }));
+    setMessage("");
+  };
+
+  const isFormValid = () => {
+    if (taskData.binType === "browns") {
+      return taskData.brownsBinAGallons || taskData.brownsBinBGallons;
+    } else if (taskData.binType && taskData.binType !== "browns") {
+      return taskData.greensPounds && taskData.greensGallons && taskData.brownsGallons;
+    }
+    return false;
   };
 
   if (!formData) {
     return (
-      <div className="w-full max-w-md bg-grey rounded shadow p-6">
-        <h1 className="text-2xl font-bold mb-4">Error</h1>
-        <p className="text-red-600">{message}</p>
+      <div style={{ textAlign: "center", padding: "20px" }}>
+        <p style={{ color: "#FB3939", fontFamily: "PT Sans, sans-serif" }}>{message}</p>
       </div>
     );
   }
 
   return (
-    <div className="w-full max-w-md bg-grey rounded shadow p-6">
-      <h1 className="text-2xl font-bold mb-4">Add Material to Bin</h1>
-      
-      {/* Progress indicator */}
-      <div className="mb-4">
-        <p className="text-sm text-gray-600">
-          {formData.firstName} {formData.lastName} - Site {formData.site}
-        </p>
-        <p className="text-sm text-gray-600">
-          Email: {formData.email}
-        </p>
-        <p className="text-sm text-gray-600">
-          Task: Add Material to Bin
-        </p>
-      </div>
-
-      <form onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
-        <div className="mb-4">
-          <label className="block mb-1 font-medium" htmlFor="binType">
-            Bin Type *
+    <div style={{ width: "100%" }}>
+      <form onSubmit={handleSubmit}>
+        <div style={{ marginBottom: "30px" }}>
+          <label
+            style={{
+              display: "block",
+              fontSize: "24px",
+              fontWeight: "bold",
+              marginBottom: "10px",
+              fontFamily: "PT Sans, sans-serif",
+              color: "#00723B",
+            }}
+          >
+            Bin Type
           </label>
           <select
-            id="binType"
             value={taskData.binType}
-            onChange={(e) => updateTaskData('binType', e.target.value)}
-            className="w-full border rounded px-3 py-2"
-            required
+            onChange={handleBinTypeChange}
+            aria-label="Select bin type"
+            style={{
+              width: "100%",
+              height: "57px",
+              borderRadius: "16px",
+              backgroundColor: "#FFFFFF",
+              border: "1px solid #ACACAC",
+              fontSize: "20px",
+              padding: "0 12px",
+              fontFamily: "PT Sans, sans-serif",
+            }}
           >
-            <option value="">Select bin type</option>
-            <option value="1">Bin 1</option>
-            <option value="2">Bin 2</option>
-            <option value="3">Bin 3</option>
-            <option value="browns">Browns Bin</option>
+            <option value="">Select a bin type</option>
+            <option value="bin1">Bin 1</option>
+            <option value="bin2">Bin 2</option>
+            <option value="bin3">Bin 3</option>
+            <option value="browns">Browns Bins</option>
           </select>
         </div>
 
-        {/* Dynamic form fields based on bin type */}
-        {taskData.binType && taskData.binType !== "" && (
-          <>
-            {/* Regular bins (1, 2, 3) */}
-            {taskData.binType !== "browns" && (
-              <div className="mb-6">
-                <h3 className="text-lg font-semibold mb-3">Bin {taskData.binType} Material</h3>
-                
-                <div className="mb-4">
-                  <label className="block mb-1 font-medium" htmlFor="greensPounds">
-                    Greens (Pounds)
-                  </label>
-                  <input
-                    type="number"
-                    id="greensPounds"
-                    value={taskData.greensPounds}
-                    onChange={(e) => updateTaskData('greensPounds', e.target.value)}
-                    className="w-full border rounded px-3 py-2"
-                    placeholder="Enter weight in pounds"
-                    min="0"
-                    step="0.1"
-                  />
-                </div>
+        {/* Regular Bins (1, 2, 3) */}
+        {(taskData.binType === "bin1" || taskData.binType === "bin2" || taskData.binType === "bin3") && (
+          <div style={{ marginBottom: "30px" }}>
+            <h3
+              style={{
+                fontSize: "24px",
+                fontWeight: "bold",
+                marginBottom: "20px",
+                fontFamily: "PT Sans, sans-serif",
+                color: "#000000",
+              }}
+            >
+              {`Adding Material to ${taskData.binType.replace('bin', 'Bin ')}`}
+            </h3>
 
-                <div className="mb-4">
-                  <label className="block mb-1 font-medium" htmlFor="greensGallons">
-                    Greens (Gallons)
-                  </label>
-                  <input
-                    type="number"
-                    id="greensGallons"
-                    value={taskData.greensGallons}
-                    onChange={(e) => updateTaskData('greensGallons', e.target.value)}
-                    className="w-full border rounded px-3 py-2"
-                    placeholder="Enter volume in gallons"
-                    min="0"
-                    step="0.1"
-                  />
-                </div>
+            <div style={{ marginBottom: "20px" }}>
+              <label
+                style={{
+                  display: "block",
+                  fontSize: "20px",
+                  marginBottom: "8px",
+                  fontFamily: "PT Sans, sans-serif",
+                  color: "#00723B",
+                }}
+              >
+                Greens (Pounds) <span style={{ color: "#FB3939" }}>*</span>
+              </label>
+              <input
+                type="number"
+                step="0.1"
+                value={taskData.greensPounds}
+                onChange={(e) => handleInputChange("greensPounds", e.target.value)}
+                placeholder="Enter pounds of greens"
+                style={{
+                  width: "100%",
+                  height: "57px",
+                  borderRadius: "16px",
+                  backgroundColor: "#EEEEEE",
+                  border: "1px solid #ACACAC",
+                  fontSize: "20px",
+                  padding: "0 12px",
+                  fontFamily: "PT Sans, sans-serif",
+                  color: "#8F8F8F",
+                }}
+                required
+              />
+            </div>
 
-                <div className="mb-4">
-                  <label className="block mb-1 font-medium" htmlFor="brownsGallons">
-                    Browns (Gallons) *
-                  </label>
-                  <input
-                    type="number"
-                    id="brownsGallons"
-                    value={taskData.brownsGallons}
-                    onChange={(e) => updateTaskData('brownsGallons', e.target.value)}
-                    className="w-full border rounded px-3 py-2"
-                    placeholder="Enter volume in gallons"
-                    min="0"
-                    step="0.1"
-                    required
-                  />
-                </div>
+            <div style={{ marginBottom: "20px" }}>
+              <label
+                style={{
+                  display: "block",
+                  fontSize: "20px",
+                  marginBottom: "8px",
+                  fontFamily: "PT Sans, sans-serif",
+                  color: "#00723B",
+                }}
+              >
+                Greens (Gallons) <span style={{ color: "#FB3939" }}>*</span>
+              </label>
+              <input
+                type="number"
+                step="0.1"
+                value={taskData.greensGallons}
+                onChange={(e) => handleInputChange("greensGallons", e.target.value)}
+                placeholder="Enter gallons of greens"
+                style={{
+                  width: "100%",
+                  height: "57px",
+                  borderRadius: "16px",
+                  backgroundColor: "#EEEEEE",
+                  border: "1px solid #ACACAC",
+                  fontSize: "20px",
+                  padding: "0 12px",
+                  fontFamily: "PT Sans, sans-serif",
+                  color: "#8F8F8F",
+                }}
+                required
+              />
+            </div>
 
-                <div className="mb-4">
-                  <label className="flex items-center">
-                    <input
-                      type="checkbox"
-                      checked={taskData.redLine}
-                      onChange={(e) => updateTaskData('redLine', e.target.checked)}
-                      className="mr-2"
-                    />
-                    <span className="font-medium">Red Line Reached</span>
-                  </label>
-                </div>
+            <div style={{ marginBottom: "20px" }}>
+              <label
+                style={{
+                  display: "block",
+                  fontSize: "20px",
+                  marginBottom: "8px",
+                  fontFamily: "PT Sans, sans-serif",
+                  color: "#00723B",
+                }}
+              >
+                Browns (Gallons) <span style={{ color: "#FB3939" }}>*</span>
+              </label>
+              <input
+                type="number"
+                step="0.1"
+                value={taskData.brownsGallons}
+                onChange={(e) => handleInputChange("brownsGallons", e.target.value)}
+                placeholder="Enter gallons of browns"
+                style={{
+                  width: "100%",
+                  height: "57px",
+                  borderRadius: "16px",
+                  backgroundColor: "#EEEEEE",
+                  border: "1px solid #ACACAC",
+                  fontSize: "20px",
+                  padding: "0 12px",
+                  fontFamily: "PT Sans, sans-serif",
+                  color: "#8F8F8F",
+                }}
+                required
+              />
+            </div>
+
+            <div style={{ marginBottom: "20px" }}>
+              <p
+                style={{
+                  fontSize: "20px",
+                  marginBottom: "10px",
+                  fontFamily: "PT Sans, sans-serif",
+                  color: "#000000",
+                }}
+              >
+                Is this pile at the red, NO FILL LINE?
+              </p>
+              <div style={{ display: "flex", gap: "12px" }}>
+                <button
+                  type="button"
+                  onClick={() => handleInputChange("redLine", true)}
+                  style={{
+                    flex: 1,
+                    height: "57px",
+                    borderRadius: "26px",
+                    backgroundColor: taskData.redLine ? "#37BA58" : "#FFFFFF",
+                    border: "1px solid #00723B",
+                    boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
+                    fontSize: "20px",
+                    fontWeight: "bold",
+                    fontFamily: "PT Sans, sans-serif",
+                    color: "#000000",
+                    cursor: "pointer",
+                  }}
+                >
+                  Yes
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleInputChange("redLine", false)}
+                  style={{
+                    flex: 1,
+                    height: "57px",
+                    borderRadius: "26px",
+                    backgroundColor: !taskData.redLine ? "#37BA58" : "#FFFFFF",
+                    border: "1px solid #00723B",
+                    boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
+                    fontSize: "20px",
+                    fontWeight: "bold",
+                    fontFamily: "PT Sans, sans-serif",
+                    color: "#000000",
+                    cursor: "pointer",
+                  }}
+                >
+                  No
+                </button>
               </div>
-            )}
-
-            {/* Browns Bin */}
-            {taskData.binType === "browns" && (
-              <div className="mb-6">
-                <h3 className="text-lg font-semibold mb-3">Browns Bin Distribution</h3>
-                
-                <div className="mb-4">
-                  <label className="block mb-1 font-medium" htmlFor="brownsBinAGallons">
-                    Browns (Gallons) - Bin A *
-                  </label>
-                  <input
-                    type="number"
-                    id="brownsBinAGallons"
-                    value={taskData.brownsBinAGallons}
-                    onChange={(e) => updateTaskData('brownsBinAGallons', e.target.value)}
-                    className="w-full border rounded px-3 py-2"
-                    placeholder="Enter volume in gallons"
-                    min="0"
-                    step="0.1"
-                    required
-                  />
-                </div>
-
-                <div className="mb-4">
-                  <label className="block mb-1 font-medium" htmlFor="brownsBinBGallons">
-                    Browns (Gallons) - Bin B *
-                  </label>
-                  <input
-                    type="number"
-                    id="brownsBinBGallons"
-                    value={taskData.brownsBinBGallons}
-                    onChange={(e) => updateTaskData('brownsBinBGallons', e.target.value)}
-                    className="w-full border rounded px-3 py-2"
-                    placeholder="Enter volume in gallons"
-                    min="0"
-                    step="0.1"
-                    required
-                  />
-                </div>
-
-                {/* Red Line checkboxes for Browns Bin */}
-                <div className="mb-4">
-                  <label className="flex items-center">
-                    <input
-                      type="checkbox"
-                      checked={taskData.binARedLine}
-                      onChange={(e) => updateTaskData('binARedLine', e.target.checked)}
-                      className="mr-2"
-                    />
-                    <span className="font-medium">Bin A Red Line Reached</span>
-                  </label>
-                </div>
-
-                <div className="mb-4">
-                  <label className="flex items-center">
-                    <input
-                      type="checkbox"
-                      checked={taskData.binBRedLine}
-                      onChange={(e) => updateTaskData('binBRedLine', e.target.checked)}
-                      className="mr-2"
-                    />
-                    <span className="font-medium">Bin B Red Line Reached</span>
-                  </label>
-                </div>
-              </div>
-            )}
-          </>
+            </div>
+          </div>
         )}
 
-        {/* Navigation buttons */}
-        <div className="flex space-x-2">
-          <button
-            type="button"
-            onClick={handleBack}
-            className="flex-1 bg-gray-500 text-white py-2 rounded font-semibold hover:bg-gray-600"
+        {/* Browns Bins */}
+        {taskData.binType === "browns" && (
+          <div style={{ marginBottom: "30px" }}>
+            <h3
+              style={{
+                fontSize: "24px",
+                fontWeight: "bold",
+                marginBottom: "20px",
+                fontFamily: "PT Sans, sans-serif",
+                color: "#000000",
+              }}
+            >
+              Browns Bin
+            </h3>
+
+            <div style={{ marginBottom: "20px" }}>
+              <label
+                style={{
+                  display: "block",
+                  fontSize: "20px",
+                  marginBottom: "8px",
+                  fontFamily: "PT Sans, sans-serif",
+                  color: "#00723B",
+                }}
+              >
+                Browns (Gallons) - Bin A
+              </label>
+              <input
+                type="number"
+                step="0.1"
+                value={taskData.brownsBinAGallons}
+                onChange={(e) => handleInputChange("brownsBinAGallons", e.target.value)}
+                placeholder="Enter gallons for Bin A"
+                style={{
+                  width: "100%",
+                  height: "57px",
+                  borderRadius: "16px",
+                  backgroundColor: "#EEEEEE",
+                  border: "1px solid #ACACAC",
+                  fontSize: "20px",
+                  padding: "0 12px",
+                  fontFamily: "PT Sans, sans-serif",
+                  color: "#8F8F8F",
+                }}
+              />
+            </div>
+
+            <div style={{ marginBottom: "20px" }}>
+              <label
+                style={{
+                  display: "block",
+                  fontSize: "20px",
+                  marginBottom: "8px",
+                  fontFamily: "PT Sans, sans-serif",
+                  color: "#00723B",
+                }}
+              >
+                Browns (Gallons) - Bin B
+              </label>
+              <input
+                type="number"
+                step="0.1"
+                value={taskData.brownsBinBGallons}
+                onChange={(e) => handleInputChange("brownsBinBGallons", e.target.value)}
+                placeholder="Enter gallons for Bin B"
+                style={{
+                  width: "100%",
+                  height: "57px",
+                  borderRadius: "16px",
+                  backgroundColor: "#EEEEEE",
+                  border: "1px solid #ACACAC",
+                  fontSize: "20px",
+                  padding: "0 12px",
+                  fontFamily: "PT Sans, sans-serif",
+                  color: "#8F8F8F",
+                }}
+              />
+            </div>
+
+            <div style={{ marginBottom: "20px" }}>
+              <p
+                style={{
+                  fontSize: "20px",
+                  marginBottom: "10px",
+                  fontFamily: "PT Sans, sans-serif",
+                  color: "#000000",
+                }}
+              >
+                Red line reached?
+              </p>
+              <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+                <label style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+                  <input
+                    type="checkbox"
+                    checked={taskData.binARedLine}
+                    onChange={(e) => handleInputChange("binARedLine", e.target.checked)}
+                    style={{ width: "20px", height: "20px" }}
+                  />
+                  <span
+                    style={{
+                      fontSize: "18px",
+                      fontWeight: "bold",
+                      fontFamily: "PT Sans, sans-serif",
+                      color: "#000000",
+                    }}
+                  >
+                    Bin A red line reached
+                  </span>
+                </label>
+                <label style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+                  <input
+                    type="checkbox"
+                    checked={taskData.binBRedLine}
+                    onChange={(e) => handleInputChange("binBRedLine", e.target.checked)}
+                    style={{ width: "20px", height: "20px" }}
+                  />
+                  <span
+                    style={{
+                      fontSize: "18px",
+                      fontWeight: "bold",
+                      fontFamily: "PT Sans, sans-serif",
+                      color: "#000000",
+                    }}
+                  >
+                    Bin B red line reached
+                  </span>
+                </label>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {message && (
+          <div
+            style={{
+              marginBottom: "20px",
+              textAlign: "center",
+              color: "#FB3939",
+              fontFamily: "PT Sans, sans-serif",
+              fontSize: "16px",
+            }}
           >
-            Back
-          </button>
-          <button
-            type="submit"
-            className="flex-1 bg-blue-600 text-white py-2 rounded font-semibold hover:bg-blue-700"
-          >
-            Submit
-          </button>
-        </div>
+            {message}
+          </div>
+        )}
       </form>
 
-      {message && (
-        <div className="mt-4 text-center text-red-600">
-          {message}
-        </div>
-      )}
+      {/* Submit Button */}
+      <button
+        onClick={handleSubmit}
+        disabled={!isFormValid()}
+        style={{
+          width: "100%",
+          height: "57px",
+          backgroundColor: "#FFFFFF",
+          border: "2px solid #37BA58",
+          borderRadius: "69px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: "16px",
+          cursor: isFormValid() ? "pointer" : "not-allowed",
+          opacity: isFormValid() ? 1 : 0.6,
+          marginTop: "20px",
+        }}
+      >
+        <span
+          style={{
+            fontSize: "32px",
+            fontFamily: "Lalezar, sans-serif",
+            color: "#37BA58",
+          }}
+        >
+          NEXT
+        </span>
+        <FaArrowRight
+          style={{
+            width: "30px",
+            height: "30px",
+            color: "#37BA58",
+          }}
+        />
+      </button>
     </div>
   );
 }

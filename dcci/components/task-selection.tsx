@@ -1,6 +1,8 @@
 "use client";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { motion } from "framer-motion";
+import { FaArrowRight } from "react-icons/fa";
 
 interface TaskSelectionProps {
   siteId: number;
@@ -107,102 +109,256 @@ export default function TaskSelection({ siteId }: TaskSelectionProps) {
     setMessage("Form data cleared. You can start a new submission.");
   };
 
+  const isFormValid = firstName.trim() && lastName.trim() && email.trim() && selectedTask && isValidEmail(email.trim());
+
   return (
-    <div className="w-full max-w-md bg-grey rounded shadow p-6">
-      <h1 className="text-2xl font-bold mb-4">Task Selection</h1>
-      
-      <form onSubmit={handleSubmit}>
+    <div style={{ width: "100%" }}>
+      <p
+        style={{
+          fontSize: "32px",
+          fontWeight: "bold",
+          color: "#000000",
+          marginBottom: "20px",
+          textAlign: "center",
+        }}
+      >
+        What are you doing today?
+      </p>
+
+      <p
+        style={{
+          fontSize: "24px",
+          color: "#8F8F8F",
+          marginBottom: "30px",
+          textAlign: "center",
+        }}
+      >
+        (Please fill out the form below)
+      </p>
+
+      <form onSubmit={handleSubmit} style={{ marginBottom: "20px" }}>
         {/* Name Fields */}
-        <div className="mb-4">
-          <label className="block mb-1 font-medium" htmlFor="firstName">
-            First Name
+        <div style={{ marginBottom: "20px" }}>
+          <label
+            htmlFor="firstName"
+            className="block font-bold mb-2"
+            style={{
+              fontFamily: "PT Sans, sans-serif",
+              fontSize: "24px",
+              color: "#00723B",
+            }}
+          >
+            First Name:
           </label>
           <input
             type="text"
             id="firstName"
             value={firstName}
             onChange={(e) => setFirstName(e.target.value)}
-            className="w-full border rounded px-3 py-2"
+            className="w-full px-4 py-3 text-gray-700"
+            style={{
+              backgroundColor: "#EEEEEE",
+              border: "1px solid #ACACAC",
+              borderRadius: "16px",
+              fontFamily: "PT Sans, sans-serif",
+              fontSize: "20px",
+              color: "#8F8F8F",
+            }}
             required
           />
         </div>
 
-        <div className="mb-4">
-          <label className="block mb-1 font-medium" htmlFor="lastName">
-            Last Name
+        <div style={{ marginBottom: "20px" }}>
+          <label
+            htmlFor="lastName"
+            className="block font-bold mb-2"
+            style={{
+              fontFamily: "PT Sans, sans-serif",
+              fontSize: "24px",
+              color: "#00723B",
+            }}
+          >
+            Last Name:
           </label>
           <input
             type="text"
             id="lastName"
             value={lastName}
             onChange={(e) => setLastName(e.target.value)}
-            className="w-full border rounded px-3 py-2"
+            className="w-full px-4 py-3 text-gray-700"
+            style={{
+              backgroundColor: "#EEEEEE",
+              border: "1px solid #ACACAC",
+              borderRadius: "16px",
+              fontFamily: "PT Sans, sans-serif",
+              fontSize: "20px",
+              color: "#8F8F8F",
+            }}
             required
           />
         </div>
 
-        <div className="mb-4">
-          <label className="block mb-1 font-medium" htmlFor="email">
-            Email Address
+        <div style={{ marginBottom: "30px" }}>
+          <label
+            htmlFor="email"
+            className="block font-bold mb-2"
+            style={{
+              fontFamily: "PT Sans, sans-serif",
+              fontSize: "24px",
+              color: "#00723B",
+            }}
+          >
+            Email Address:
           </label>
           <input
             type="email"
             id="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full border rounded px-3 py-2"
+            className="w-full px-4 py-3 text-gray-700"
+            style={{
+              backgroundColor: "#EEEEEE",
+              border: "1px solid #ACACAC",
+              borderRadius: "16px",
+              fontFamily: "PT Sans, sans-serif",
+              fontSize: "20px",
+              color: "#8F8F8F",
+            }}
             placeholder="example@email.com"
             required
           />
-          <p className="text-xs text-gray-500 mt-1">
+          <p
+            style={{
+              fontSize: "14px",
+              color: "#8F8F8F",
+              marginTop: "5px",
+              fontFamily: "PT Sans, sans-serif",
+            }}
+          >
             Used to uniquely identify volunteers with similar names
           </p>
         </div>
 
-        {/* Task Selection - Radio Buttons */}
-        <div className="mb-6">
-          <label className="block mb-2 font-medium">
+        {/* Task Selection */}
+        <div style={{ marginBottom: "30px" }}>
+          <p
+            style={{
+              fontSize: "24px",
+              fontWeight: "bold",
+              color: "#000000",
+              marginBottom: "15px",
+              textAlign: "center",
+            }}
+          >
             Select a Task to Perform:
-          </label>
-          <div className="space-y-2">
-            {taskOptions.map((task) => (
-              <label key={task.id} className="flex items-center">
-                <input
-                  type="radio"
-                  name="task"
-                  value={task.id}
-                  checked={selectedTask === task.id}
-                  onChange={(e) => setSelectedTask(e.target.value)}
-                  className="mr-2"
-                />
-                {task.label}
-              </label>
-            ))}
+          </p>
+          <div style={{ display: "flex", flexDirection: "column", gap: "15px" }}>
+            {taskOptions.map((task, i) => {
+              const selectedFill = selectedTask === task.id ? "#37BA58" : "#FFFFFF";
+              
+              return (
+                <button
+                  key={task.id}
+                  type="button"
+                  onClick={() => setSelectedTask(task.id)}
+                  style={{
+                    width: "100%",
+                    height: "65px",
+                    borderRadius: "26px",
+                    backgroundColor: selectedFill,
+                    border: "1px solid #00723B",
+                    boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    cursor: "pointer",
+                  }}
+                >
+                  <span
+                    style={{
+                      fontSize: "20px",
+                      fontWeight: "bold",
+                      color: "#000000",
+                      fontFamily: "PT Sans, sans-serif",
+                    }}
+                  >
+                    {task.label}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        <button
-          type="submit"
-          className="w-full bg-blue-600 text-white py-2 rounded font-semibold hover:bg-blue-700 mb-2"
-        >
-          Start Task
-        </button>
+        {message && (
+          <div
+            style={{
+              marginBottom: "20px",
+              textAlign: "center",
+              color: message.includes("Error") ? "#FB3939" : "#37BA58",
+              fontFamily: "PT Sans, sans-serif",
+              fontSize: "16px",
+            }}
+          >
+            {message}
+          </div>
+        )}
       </form>
+
+      {/* Submit Button */}
+      <button
+        onClick={handleSubmit}
+        disabled={!isFormValid}
+        className="flex items-center justify-center gap-4 shadow-md mb-4"
+        style={{
+          width: "100%",
+          height: "118px",
+          backgroundColor: !isFormValid ? "#E0E0E0" : "#FFFFFF",
+          border: "2px solid #37BA58",
+          borderRadius: "69px",
+          cursor: !isFormValid ? "not-allowed" : "pointer",
+          opacity: !isFormValid ? 0.6 : 1,
+        }}
+      >
+        <span
+          style={{
+            fontFamily: "Lalezar, sans-serif",
+            fontSize: "64px",
+            color: "#37BA58",
+            lineHeight: "79px",
+            textAlign: "center",
+          }}
+        >
+          NEXT
+        </span>
+        <FaArrowRight
+          style={{
+            width: "70px",
+            height: "65px",
+            color: "#37BA58",
+          }}
+        />
+      </button>
 
       {/* Clear saved data button */}
       <button
         type="button"
         onClick={clearSavedData}
-        className="w-full bg-gray-500 text-white py-2 rounded font-semibold hover:bg-gray-600"
+        style={{
+          width: "100%",
+          height: "60px",
+          backgroundColor: "#8F8F8F",
+          border: "2px solid #ACACAC",
+          borderRadius: "30px",
+          color: "#FFFFFF",
+          fontFamily: "PT Sans, sans-serif",
+          fontSize: "20px",
+          fontWeight: "bold",
+          cursor: "pointer",
+        }}
       >
         Clear Saved Data
       </button>
-
-      {message && (
-        <div className={`mt-4 text-center ${message.includes("Error") ? "text-red-600" : "text-green-600"}`}>
-          {message}
-        </div>
-      )}
     </div>
   );
-} 
+}
