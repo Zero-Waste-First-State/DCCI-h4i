@@ -137,6 +137,10 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
         setMessage("Please select a squeeze test result for Bin 4.");
         return;
       }
+      if (!taskData.mix) {
+        setMessage("Please select a mix option for Bin 4.");
+        return;
+      }
     } else if (taskData.binType === "steel_bins") {
       // Steel bins don't require temperature measurements
       if (!taskData.middleSqueeze) {
@@ -154,6 +158,10 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
       }
       if (!taskData.leftSqueeze || !taskData.middleSqueeze || !taskData.rightSqueeze) {
         setMessage("Please select squeeze test results for all positions.");
+        return;
+      }
+      if (!taskData.mix) {
+        setMessage("Please select a mix option for this bin.");
         return;
       }
     }
@@ -196,12 +204,12 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
     if (!taskData.binType) return false;
     
     if (taskData.binType === "bin_4") {
-      return !!(taskData.tempMiddle && taskData.middleSqueeze);
+      return !!(taskData.tempMiddle && taskData.middleSqueeze && taskData.mix);
     } else if (taskData.binType === "steel_bins") {
       return !!(taskData.middleSqueeze && taskData.mix);
     } else if (taskData.binType === "bin_1" || taskData.binType === "bin_2" || taskData.binType === "bin_3") {
       return !!(taskData.tempLeft && taskData.tempMiddle && taskData.tempRight && 
-                taskData.leftSqueeze && taskData.middleSqueeze && taskData.rightSqueeze);
+                taskData.leftSqueeze && taskData.middleSqueeze && taskData.rightSqueeze && taskData.mix);
     }
     
     return false;
@@ -779,11 +787,11 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
                    'No'
                  ] : [];
 
-                return mixOptions.map(option => (
-                  <button
+                                return mixOptions.map(option => (
+          <button
                     key={option}
-                    type="button"
-                    onClick={() => updateTaskData('mix', option)}
+            type="button"
+                    onClick={() => updateTaskData('mix', taskData.mix === option ? "" : option)}
                     style={{
                       display: "block",
                       width: "100%",
@@ -800,7 +808,7 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
                     }}
                   >
                     {option}
-                  </button>
+          </button>
                 ));
               })()}
             </div>

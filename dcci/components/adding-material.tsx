@@ -475,45 +475,47 @@ export default function AddingMaterial({ searchParams }: AddingMaterialProps) {
                   color: "#000000",
                 }}
               >
-                Red line reached?
+                Please indicate whether Bin A or Bin B is at the red, NO FILL LINE.
               </p>
-              <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-                <label style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                  <input
-                    type="checkbox"
-                    checked={taskData.binARedLine}
-                    onChange={(e) => handleInputChange("binARedLine", e.target.checked)}
-                    style={{ width: "20px", height: "20px" }}
-                  />
-                  <span
-                    style={{
-                      fontSize: "18px",
-                      fontWeight: "bold",
-                      fontFamily: "PT Sans, sans-serif",
-                      color: "#000000",
-                    }}
-                  >
-                    Bin A red line reached
-                  </span>
-                </label>
-                <label style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                  <input
-                    type="checkbox"
-                    checked={taskData.binBRedLine}
-                    onChange={(e) => handleInputChange("binBRedLine", e.target.checked)}
-                    style={{ width: "20px", height: "20px" }}
-                  />
-                  <span
-                    style={{
-                      fontSize: "18px",
-                      fontWeight: "bold",
-                      fontFamily: "PT Sans, sans-serif",
-                      color: "#000000",
-                    }}
-                  >
-                    Bin B red line reached
-                  </span>
-                </label>
+              <div style={{ display: "flex", gap: "12px" }}>
+                <button
+                  type="button"
+                  onClick={() => handleInputChange("binARedLine", !taskData.binARedLine)}
+                  style={{
+                    flex: 1,
+                    height: "57px",
+                    borderRadius: "26px",
+                    backgroundColor: taskData.binARedLine ? "#37BA58" : "#FFFFFF",
+                    border: "1px solid #00723B",
+                    boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
+                    fontSize: "20px",
+                    fontWeight: "bold",
+                    fontFamily: "PT Sans, sans-serif",
+                    color: "#000000",
+                    cursor: "pointer",
+                  }}
+                >
+                  Bin A
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleInputChange("binBRedLine", !taskData.binBRedLine)}
+                  style={{
+                    flex: 1,
+                    height: "57px",
+                    borderRadius: "26px",
+                    backgroundColor: taskData.binBRedLine ? "#37BA58" : "#FFFFFF",
+                    border: "1px solid #00723B",
+                    boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
+                    fontSize: "20px",
+                    fontWeight: "bold",
+                    fontFamily: "PT Sans, sans-serif",
+                    color: "#000000",
+                    cursor: "pointer",
+                  }}
+                >
+                  Bin B
+                </button>
               </div>
             </div>
           </div>
