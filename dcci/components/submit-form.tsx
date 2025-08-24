@@ -297,15 +297,20 @@ export default function SubmitForm({ searchParams }: SubmitFormProps) {
          console.log("Issue data inserted successfully");
        }
 
-             // Insert litter data if contamination was assessed
-       if (litterData.contamination !== undefined) {
+             // Insert litter data only if contamination was found
+       if (litterData.contamination === true) {
          // Insert into the Litter table (not Issues table)
          const litterInsertData = {
            submission_id: newSubmissionId,
            bin_1_contaminated: litterData.bin1Contam || false,
            bin_2_contaminated: litterData.bin2Contam || false,
            bin_3_contaminated: litterData.bin3Contam || false,
-           bin_4_contaminated: litterData.bin4Contam || false
+           bin_4_contaminated: litterData.bin4Contam || false,
+           plastic_trash: litterData.plasticTrash || false,
+           food_stickers: litterData.foodStickers || false,
+           prohibited_organics: litterData.prohibitedOr || false,
+           other_trash: litterData.otherTrashText || null,
+           contamination_removed: litterData.contaminationRemoved || false
          };
          console.log("Inserting litter data:", litterInsertData);
          const { error: litterError } = await supabase.from("Litter").insert(litterInsertData);
