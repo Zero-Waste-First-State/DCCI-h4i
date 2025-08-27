@@ -71,3 +71,8 @@ html, body {
     @apply bg-background text-foreground;
   }
 }
+
+/* change text to black */
+body {
+  @apply text-black bg-white;
+}
