@@ -5,13 +5,9 @@ import { AnimatePresence, motion } from 'framer-motion';
 
 const inter = Inter({ subsets: ['latin'] });
 
-export default function CompostFormLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function CompostFormLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className={inter.className} style={{ backgroundColor: '#FFFFFF' }}>
+    <div className={`bg-earthyBlue ${inter.className} text-black min-h-screen w-screen`}>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           initial={{ opacity: 0, x: 100 }}
@@ -25,3 +21,4 @@ export default function CompostFormLayout({
     </div>
   );
 }
+

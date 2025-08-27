@@ -1,7 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
 import { FaArrowRight } from "react-icons/fa";
 
 interface TaskSelectionProps {
@@ -16,7 +15,7 @@ export default function TaskSelection({ siteId }: TaskSelectionProps) {
   const [message, setMessage] = useState("");
   const router = useRouter();
 
-  // Load saved data from localStorage on component mount
+  // Load saved data
   useEffect(() => {
     const savedData = localStorage.getItem(`compost_form_${siteId}`);
     if (savedData) {
@@ -32,7 +31,7 @@ export default function TaskSelection({ siteId }: TaskSelectionProps) {
     }
   }, [siteId]);
 
-  // Save data to localStorage whenever it changes
+  // Save data
   useEffect(() => {
     if (firstName || lastName || email || selectedTask) {
       const data = {
@@ -47,11 +46,7 @@ export default function TaskSelection({ siteId }: TaskSelectionProps) {
     }
   }, [firstName, lastName, email, selectedTask, siteId]);
 
-  // Email validation function
-  const isValidEmail = (email: string) => {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return emailRegex.test(email);
-  };
+  const isValidEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
   const taskOptions = [
     { id: "add_material", label: "Add Material to Bin", path: "adding-material" },
@@ -60,44 +55,25 @@ export default function TaskSelection({ siteId }: TaskSelectionProps) {
     { id: "finished_compost", label: "Finished Compost", path: "finished-compost" },
   ];
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
-    if (!firstName.trim() || !lastName.trim()) {
-      setMessage("Please enter both first and last name");
-      return;
-    }
 
-    if (!email.trim()) {
-      setMessage("Please enter your email address");
-      return;
-    }
+    if (!firstName.trim() || !lastName.trim()) return setMessage("Please enter both first and last name");
+    if (!email.trim()) return setMessage("Please enter your email address");
+    if (!isValidEmail(email.trim())) return setMessage("Please enter a valid email address");
+    if (!selectedTask) return setMessage("Please select a task");
 
-    if (!isValidEmail(email.trim())) {
-      setMessage("Please enter a valid email address");
-      return;
-    }
-
-    if (!selectedTask) {
-      setMessage("Please select a task");
-      return;
-    }
-
-    // Create URL parameters with all form data
     const params = new URLSearchParams({
       site: siteId.toString(),
       firstName: firstName.trim(),
       lastName: lastName.trim(),
       email: email.trim(),
-      tasks: selectedTask, // Single task instead of array
-      submissionId: `temp_${Date.now()}` // Temporary ID for this session
+      tasks: selectedTask,
+      submissionId: `temp_${Date.now()}`
     });
 
-    // Navigate to the selected task
-    const selectedTaskOption = taskOptions.find(task => task.id === selectedTask);
-    if (selectedTaskOption) {
-      router.push(`/compost-form/task-selection/${selectedTaskOption.path}?${params.toString()}`);
-    }
+    const task = taskOptions.find(task => task.id === selectedTask);
+    if (task) router.push(`/compost-form/task-selection/${task.path}?${params.toString()}`);
   };
 
   const clearSavedData = () => {
@@ -111,43 +87,29 @@ export default function TaskSelection({ siteId }: TaskSelectionProps) {
 
   const isFormValid = firstName.trim() && lastName.trim() && email.trim() && selectedTask && isValidEmail(email.trim());
 
+  const COLORS = {
+    green: "#758A48",
+    greenHover: "#5D7336",
+    grayText: "#8F8F8F",
+    white: "#FFFFFF",
+    inputBg: "#EEEEEE",
+    inputBorder: "#ACACAC",
+  };
+
   return (
     <div style={{ width: "100%" }}>
-      <p
-        style={{
-          fontSize: "32px",
-          fontWeight: "bold",
-          color: "#000000",
-          marginBottom: "20px",
-          textAlign: "center",
-        }}
-      >
+      {/* Title */}
+      <p style={{ fontSize: "32px", fontWeight: "bold", color: COLORS.green, marginBottom: "20px", textAlign: "center", fontFamily: "PT Sans, sans-serif" }}>
         What are you doing today?
       </p>
-
-      <p
-        style={{
-          fontSize: "24px",
-          color: "#8F8F8F",
-          marginBottom: "30px",
-          textAlign: "center",
-        }}
-      >
+      <p style={{ fontSize: "24px", color: COLORS.grayText, marginBottom: "30px", textAlign: "center", fontFamily: "PT Sans, sans-serif" }}>
         (Please fill out the form below)
       </p>
 
       <form onSubmit={handleSubmit} style={{ marginBottom: "20px" }}>
-        {/* Name Fields */}
+        {/* First Name */}
         <div style={{ marginBottom: "20px" }}>
-          <label
-            htmlFor="firstName"
-            className="block font-bold mb-2"
-            style={{
-              fontFamily: "PT Sans, sans-serif",
-              fontSize: "24px",
-              color: "#00723B",
-            }}
-          >
+          <label htmlFor="firstName" style={{ fontFamily: "PT Sans, sans-serif", fontSize: "24px", color: COLORS.green }}>
             First Name:
           </label>
           <input
@@ -155,29 +117,23 @@ export default function TaskSelection({ siteId }: TaskSelectionProps) {
             id="firstName"
             value={firstName}
             onChange={(e) => setFirstName(e.target.value)}
-            className="w-full px-4 py-3 text-gray-700"
-            style={{
-              backgroundColor: "#EEEEEE",
-              border: "1px solid #ACACAC",
-              borderRadius: "16px",
-              fontFamily: "PT Sans, sans-serif",
-              fontSize: "20px",
-              color: "#8F8F8F",
-            }}
             required
+            style={{
+              width: "100%",
+              padding: "12px",
+              borderRadius: "16px",
+              border: `1px solid ${COLORS.inputBorder}`,
+              backgroundColor: COLORS.inputBg,
+              fontSize: "20px",
+              fontFamily: "PT Sans, sans-serif",
+              color: COLORS.grayText,
+            }}
           />
         </div>
 
+        {/* Last Name */}
         <div style={{ marginBottom: "20px" }}>
-          <label
-            htmlFor="lastName"
-            className="block font-bold mb-2"
-            style={{
-              fontFamily: "PT Sans, sans-serif",
-              fontSize: "24px",
-              color: "#00723B",
-            }}
-          >
+          <label htmlFor="lastName" style={{ fontFamily: "PT Sans, sans-serif", fontSize: "24px", color: COLORS.green }}>
             Last Name:
           </label>
           <input
@@ -185,29 +141,23 @@ export default function TaskSelection({ siteId }: TaskSelectionProps) {
             id="lastName"
             value={lastName}
             onChange={(e) => setLastName(e.target.value)}
-            className="w-full px-4 py-3 text-gray-700"
-            style={{
-              backgroundColor: "#EEEEEE",
-              border: "1px solid #ACACAC",
-              borderRadius: "16px",
-              fontFamily: "PT Sans, sans-serif",
-              fontSize: "20px",
-              color: "#8F8F8F",
-            }}
             required
+            style={{
+              width: "100%",
+              padding: "12px",
+              borderRadius: "16px",
+              border: `1px solid ${COLORS.inputBorder}`,
+              backgroundColor: COLORS.inputBg,
+              fontSize: "20px",
+              fontFamily: "PT Sans, sans-serif",
+              color: COLORS.grayText,
+            }}
           />
         </div>
 
+        {/* Email */}
         <div style={{ marginBottom: "30px" }}>
-          <label
-            htmlFor="email"
-            className="block font-bold mb-2"
-            style={{
-              fontFamily: "PT Sans, sans-serif",
-              fontSize: "24px",
-              color: "#00723B",
-            }}
-          >
+          <label htmlFor="email" style={{ fontFamily: "PT Sans, sans-serif", fontSize: "24px", color: COLORS.green }}>
             Email Address:
           </label>
           <input
@@ -215,47 +165,32 @@ export default function TaskSelection({ siteId }: TaskSelectionProps) {
             id="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full px-4 py-3 text-gray-700"
-            style={{
-              backgroundColor: "#EEEEEE",
-              border: "1px solid #ACACAC",
-              borderRadius: "16px",
-              fontFamily: "PT Sans, sans-serif",
-              fontSize: "20px",
-              color: "#8F8F8F",
-            }}
             placeholder="example@email.com"
             required
-          />
-          <p
             style={{
-              fontSize: "14px",
-              color: "#8F8F8F",
-              marginTop: "5px",
+              width: "100%",
+              padding: "12px",
+              borderRadius: "16px",
+              border: `1px solid ${COLORS.inputBorder}`,
+              backgroundColor: COLORS.inputBg,
+              fontSize: "20px",
               fontFamily: "PT Sans, sans-serif",
+              color: COLORS.grayText,
             }}
-          >
+          />
+          <p style={{ fontSize: "14px", color: COLORS.grayText, marginTop: "5px", fontFamily: "PT Sans, sans-serif" }}>
             Used to uniquely identify volunteers with similar names
           </p>
         </div>
 
-        {/* Task Selection */}
+        {/* Task Buttons */}
         <div style={{ marginBottom: "30px" }}>
-          <p
-            style={{
-              fontSize: "24px",
-              fontWeight: "bold",
-              color: "#000000",
-              marginBottom: "15px",
-              textAlign: "center",
-            }}
-          >
+          <p style={{ fontSize: "24px", fontWeight: "bold", color: COLORS.green, marginBottom: "15px", textAlign: "center", fontFamily: "PT Sans, sans-serif" }}>
             Select a Task to Perform:
           </p>
           <div style={{ display: "flex", flexDirection: "column", gap: "15px" }}>
-            {taskOptions.map((task, i) => {
-              const selectedFill = selectedTask === task.id ? "#37BA58" : "#FFFFFF";
-              
+            {taskOptions.map(task => {
+              const isSelected = selectedTask === task.id;
               return (
                 <button
                   key={task.id}
@@ -265,25 +200,23 @@ export default function TaskSelection({ siteId }: TaskSelectionProps) {
                     width: "100%",
                     height: "65px",
                     borderRadius: "26px",
-                    backgroundColor: selectedFill,
-                    border: "1px solid #00723B",
-                    boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
+                    border: `1px solid ${COLORS.green}`,
+                    backgroundColor: isSelected ? COLORS.green : COLORS.white,
+                    color: isSelected ? COLORS.white : COLORS.green,
+                    fontFamily: "PT Sans, sans-serif",
+                    fontSize: "20px",
+                    fontWeight: "bold",
                     cursor: "pointer",
+                    transition: "all 0.2s",
+                  }}
+                  onMouseEnter={(e) => {
+                    if (!isSelected) (e.currentTarget.style.backgroundColor = COLORS.greenHover);
+                  }}
+                  onMouseLeave={(e) => {
+                    if (!isSelected) (e.currentTarget.style.backgroundColor = COLORS.white);
                   }}
                 >
-                  <span
-                    style={{
-                      fontSize: "20px",
-                      fontWeight: "bold",
-                      color: "#000000",
-                      fontFamily: "PT Sans, sans-serif",
-                    }}
-                  >
-                    {task.label}
-                  </span>
+                  {task.label}
                 </button>
               );
             })}
@@ -291,66 +224,48 @@ export default function TaskSelection({ siteId }: TaskSelectionProps) {
         </div>
 
         {message && (
-          <div
-            style={{
-              marginBottom: "20px",
-              textAlign: "center",
-              color: message.includes("Error") ? "#FB3939" : "#37BA58",
-              fontFamily: "PT Sans, sans-serif",
-              fontSize: "16px",
-            }}
-          >
+          <div style={{ marginBottom: "20px", textAlign: "center", color: "#FB3939", fontFamily: "PT Sans, sans-serif", fontSize: "16px" }}>
             {message}
           </div>
         )}
       </form>
 
-      {/* Submit Button */}
+      {/* NEXT Button */}
       <button
         onClick={handleSubmit}
         disabled={!isFormValid}
-        className="flex items-center justify-center gap-4 shadow-md mb-4"
         style={{
           width: "100%",
           height: "118px",
-          backgroundColor: !isFormValid ? "#E0E0E0" : "#FFFFFF",
-          border: "2px solid #37BA58",
           borderRadius: "69px",
-          cursor: !isFormValid ? "not-allowed" : "pointer",
-          opacity: !isFormValid ? 0.6 : 1,
+          border: `2px solid ${COLORS.green}`,
+          backgroundColor: COLORS.white,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: "10px",
+          cursor: isFormValid ? "pointer" : "not-allowed",
+          opacity: isFormValid ? 1 : 0.6,
+          marginBottom: "20px",
         }}
       >
-        <span
-          style={{
-            fontFamily: "Lalezar, sans-serif",
-            fontSize: "64px",
-            color: "#37BA58",
-            lineHeight: "79px",
-            textAlign: "center",
-          }}
-        >
+        <span style={{ fontFamily: "Lalezar, sans-serif", fontSize: "64px", color: COLORS.green, lineHeight: "79px" }}>
           NEXT
         </span>
-        <FaArrowRight
-          style={{
-            width: "70px",
-            height: "65px",
-            color: "#37BA58",
-          }}
-        />
+        <FaArrowRight style={{ width: "70px", height: "65px", color: COLORS.green }} />
       </button>
 
-      {/* Clear saved data button */}
+      {/* Clear Data */}
       <button
         type="button"
         onClick={clearSavedData}
         style={{
           width: "100%",
           height: "60px",
-          backgroundColor: "#8F8F8F",
-          border: "2px solid #ACACAC",
+          backgroundColor: COLORS.grayText,
+          border: `2px solid ${COLORS.inputBorder}`,
           borderRadius: "30px",
-          color: "#FFFFFF",
+          color: COLORS.white,
           fontFamily: "PT Sans, sans-serif",
           fontSize: "20px",
           fontWeight: "bold",

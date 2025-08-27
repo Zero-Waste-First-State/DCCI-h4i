@@ -1,4 +1,5 @@
 "use client";
+
 import { useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { FaArrowLeft } from "react-icons/fa";
@@ -12,6 +13,7 @@ export default function TaskSelectionPage() {
     window.history.back();
   };
 
+  // If no site selected
   if (!siteId) {
     return (
       <motion.main
@@ -19,44 +21,15 @@ export default function TaskSelectionPage() {
         animate={{ x: 0, opacity: 1 }}
         exit={{ x: -300, opacity: 0 }}
         transition={{ duration: 0.4, ease: "easeInOut" }}
-        className="relative"
-        style={{
-          width: "428px",
-          height: "1132px",
-          margin: "0 auto",
-          backgroundColor: "#FFFFFF",
-          borderRadius: "21px",
-          padding: "24px",
-          fontFamily: "PT Sans, sans-serif",
-        }}
+        className="relative bg-earthyTan rounded-[21px] border-4 border-earthyLightBrown"
+        style={{ width: "428px", height: "1132px", margin: "0 auto", padding: "24px", fontFamily: "PT Sans, sans-serif" }}
       >
         <button
           onClick={handleBack}
           aria-label="Go back"
-          style={{
-            position: "absolute",
-            top: "35px",
-            left: "16px",
-            width: "78px",
-            height: "78px",
-            borderRadius: "50%",
-            backgroundColor: "#FB3939",
-            opacity: 0.84,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            border: "none",
-          }}
+          className="absolute flex items-center justify-center w-[78px] h-[78px] rounded-full bg-earthyBlue opacity-80 top-[35px] left-[16px]"
         >
-          <FaArrowLeft
-            style={{
-              transform: "rotate(0deg)",
-              stroke: "#FFFFFF",
-              strokeWidth: "6px",
-              fontSize: "49px",
-              color: "#FFFFFF",
-            }}
-          />
+          <FaArrowLeft className="text-white w-[49px] h-[49px]" />
         </button>
 
         <h1
@@ -102,50 +75,22 @@ export default function TaskSelectionPage() {
     );
   }
 
+  // Task selection page if site selected
   return (
     <motion.main
       initial={{ x: 300, opacity: 0 }}
       animate={{ x: 0, opacity: 1 }}
       exit={{ x: -300, opacity: 0 }}
       transition={{ duration: 0.4, ease: "easeInOut" }}
-      className="relative"
-      style={{
-        width: "428px",
-        height: "1132px",
-        margin: "0 auto",
-        backgroundColor: "#FFFFFF",
-        borderRadius: "21px",
-        padding: "24px",
-        fontFamily: "PT Sans, sans-serif",
-      }}
+      className="relative bg-earthyTan rounded-[21px] border-4 border-earthyLightBrown"
+      style={{ width: "428px", height: "1132px", margin: "0 auto", padding: "24px", fontFamily: "PT Sans, sans-serif" }}
     >
       <button
         onClick={handleBack}
         aria-label="Go back"
-        style={{
-          position: "absolute",
-          top: "35px",
-          left: "16px",
-          width: "78px",
-          height: "78px",
-          borderRadius: "50%",
-          backgroundColor: "#FB3939",
-          opacity: 0.84,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          border: "none",
-        }}
+        className="absolute flex items-center justify-center w-[78px] h-[78px] rounded-full bg-earthyBlue opacity-80 top-[35px] left-[16px]"
       >
-        <FaArrowLeft
-          style={{
-            transform: "rotate(0deg)",
-            stroke: "#FFFFFF",
-            strokeWidth: "6px",
-            fontSize: "49px",
-            color: "#FFFFFF",
-          }}
-        />
+        <FaArrowLeft className="text-white w-[49px] h-[49px]" />
       </button>
 
       <h1
@@ -155,7 +100,7 @@ export default function TaskSelectionPage() {
           left: "117px",
           fontSize: "48px",
           fontFamily: "Lalezar, sans-serif",
-          color: "#000000",
+          color: "#58412fff",
         }}
       >
         Compost Log:
@@ -168,7 +113,7 @@ export default function TaskSelectionPage() {
           left: "117px",
           fontSize: "36px",
           fontFamily: "Lalezar, sans-serif",
-          color: "#8F8F8F",
+          color: "#758A48",
         }}
       >
         Task Selection
