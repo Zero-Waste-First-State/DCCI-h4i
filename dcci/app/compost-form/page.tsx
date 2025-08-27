@@ -1,23 +1,16 @@
 "use client";
+
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Lalezar } from "next/font/google";
 import { motion } from "framer-motion";
-import { FaArrowRight } from "react-icons/fa";
+import { FaArrowRight, FaArrowLeft } from "react-icons/fa";
 import { createClient } from "@/lib/supabase/client";
 
-const lalezar = Lalezar({
-  subsets: ["latin"],
-  weight: "400",
-  display: "swap",
-});
+const lalezar = Lalezar({ subsets: ["latin"], weight: "400", display: "swap" });
 
-interface Site {
-  site_id: number;
-  site_name: string;
-  password?: string;
-}
+interface Site { site_id: number; site_name: string; password?: string; }
 
 export default function Page() {
   const [message, setMessage] = useState("");
@@ -31,43 +24,21 @@ export default function Page() {
   useEffect(() => {
     const fetchSites = async () => {
       const supabase = createClient();
-      console.log("Fetching sites...");
-      console.log("Supabase client created:", !!supabase);
-      
-      const { data, error } = await supabase
-        .from("Site")
-        .select("*");
-      
-      console.log("Supabase response:", { data, error });
-      console.log("Data type:", typeof data);
-      console.log("Data length:", data?.length);
-      
-      if (error) {
-        console.error("Error fetching sites:", error);
-        setMessage("Error loading sites: " + error.message);
-      } else {
-        console.log("Sites fetched successfully:", data);
-        setSites(data || []);
-      }
+      const { data, error } = await supabase.from("Site").select("*");
+      if (error) setMessage("Error loading sites: " + error.message);
+      else setSites(data || []);
     };
-
     fetchSites();
   }, []);
 
   const handleSiteChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const siteId = e.target.value ? Number(e.target.value) : null;
     setSite(siteId);
-
     if (siteId) {
-      const selectedSiteData = sites.find(site => site.site_id === siteId);
+      const selectedSiteData = sites.find(s => s.site_id === siteId);
       setSelectedSite(selectedSiteData || null);
-
-      if (selectedSiteData?.password) {
-        setShowPasswordField(true);
-      } else {
-        setShowPasswordField(false);
-        setPassword("");
-      }
+      setShowPasswordField(!!selectedSiteData?.password);
+      if (!selectedSiteData?.password) setPassword("");
     } else {
       setSelectedSite(null);
       setShowPasswordField(false);
@@ -75,210 +46,108 @@ export default function Page() {
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
-    if (!site) {
-      setMessage("Please select a site");
-      return;
-    }
-
-    // Check if password is required and correct
+    if (!site) { setMessage("Please select a site"); return; }
     if (selectedSite?.password) {
-      if (!password) {
-        setMessage("Please enter the site password");
-        return;
-      }
-
-      if (password !== selectedSite.password) {
-        setMessage("Incorrect password");
-        return;
-      }
+      if (!password) { setMessage("Please enter the site password"); return; }
+      if (password !== selectedSite.password) { setMessage("Incorrect password"); return; }
     }
-
-    console.log("Selected site:", site);
-    // Navigate to task selection with site parameter
     router.push(`/compost-form/task-selection?site=${site}`);
   };
 
-  const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setPassword(e.target.value);
-    setMessage("");
-  };
-
+  const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => { setPassword(e.target.value); setMessage(""); };
   const isFormValid = site && (!showPasswordField || password);
 
   return (
-    <main
-      className="min-h-screen flex items-center justify-center"
-      style={{ backgroundColor: "#FFFFFF" }}
-    >
+    <main className="min-h-screen flex items-center justify-center bg-earthyBlue text-black">
       <motion.div
         initial={{ x: 300, opacity: 0 }}
         animate={{ x: 0, opacity: 1 }}
         exit={{ x: -300, opacity: 0 }}
         transition={{ duration: 0.4, ease: "easeInOut" }}
-        className={`relative ${lalezar.className}`}
-        style={{
-          width: "428px",
-          height: "926px",
-          backgroundColor: "#FFFFFF",
-          borderRadius: "21px",
-        }}
+        className={`relative ${lalezar.className} bg-earthyTan rounded-[21px] border-4 border-earthyLightBrown`}
+        style={{ width: "428px", height: "926px" }}
       >
-        <div
-          style={{ position: "absolute", top: "-150px", left: "10px", width: "302px", height: "89px" }}
+        {/* Back Arrow */}
+        <button
+          onClick={() => router.push("/")}
+          aria-label="Go back"
+          className="absolute top-[35px] left-[16px] w-[78px] h-[78px] flex items-center justify-center rounded-full bg-earthyBlue opacity-80"
         >
-          <h1 className="text-[48px] text-black">Compost Log:</h1>
-        </div>
+          <FaArrowLeft className="text-white w-[49px] h-[49px]" />
+        </button>
 
-        <div
-          style={{ position: "absolute", top: "-107px", left: "10px", width: "302px", height: "89px" }}
+        {/* Header */}
+        <h1
+          className="absolute text-[48px] top-[25px] left-[117px] font-lalezar"
+          style={{ color: "#58412fff" }}
         >
-          <h2 className="text-[36px]" style={{ color: "#8F8F8F" }}>
-            Site Selection
-          </h2>
-        </div>
+          Compost Log:
+        </h1>
+        <h2 className="absolute text-[36px] top-[72px] left-[117px] text-earthyGreen font-lalezar">Site Selection</h2>
 
-        <Image
-          src="/watermelon.jpg"
-          alt="Don't Worry Be Scrappy Logo"
-          width={90}
-          height={90}
-          className="rounded-full absolute"
-          style={{ left: "329px", top: "-138px" }}
-        />
+        {/* Form Card */}
+        <div className="absolute bg-white rounded-[26px] border-2 border-earthyGreen" style={{ top: "150px", left: "49px", width: "330px", height: "395px" }} />
 
-        <hr
-          className="absolute"
-          style={{
-            top: "-50px",
-            left: "-475px",
-            width: "1454px",
-            height: "0px",
-            borderTop: "3px solid #ACACAC",
-          }}
-        />
-
-        <div
-          className="absolute bg-white rounded-[26px]"
-          style={{ top: "124px", left: "49px", width: "330px", height: "395px" }}
-        />
-
-        <form onSubmit={handleSubmit} className="absolute" style={{ top: "150px", left: "60px", width: "308px" }}>
+        {/* Form */}
+        <form onSubmit={handleSubmit} className="absolute" style={{ top: "180px", left: "60px", width: "308px" }}>
+          {/* Site Selector */}
           <div className="mb-6">
-            <label
-              htmlFor="site"
-              className="block font-bold mb-3"
-              style={{
-                fontFamily: "PT Sans, sans-serif",
-                fontSize: "24px",
-                color: "#00723B",
-              }}
-            >
-              Select Site:
-            </label>
+            <label htmlFor="site" className="block font-bold mb-3 text-earthyGreen text-[24px]" style={{ fontFamily: "PT Sans, sans-serif" }}>Select Site:</label>
             <select
               id="site"
-              name="site"
               value={site || ""}
               onChange={handleSiteChange}
               required
-              className="w-full px-4 py-3 text-gray-700"
-              style={{
-                backgroundColor: "#EEEEEE",
-                border: "1px solid #ACACAC",
-                borderRadius: "16px",
-                fontFamily: "PT Sans, sans-serif",
-                fontSize: "20px",
-                color: "#8F8F8F",
-              }}
+              className="w-full px-4 py-3 rounded-[16px] border-2 border-earthyGreen bg-gray-100 text-earthyLightGreen text-[20px]"
+              style={{ fontFamily: "PT Sans, sans-serif" }}
             >
               <option value="">Select a site</option>
-              {sites.map((siteItem) => (
-                <option key={siteItem.site_id} value={siteItem.site_id}>
-                  {siteItem.site_name}
-                </option>
-              ))}
+              {sites.map(s => <option key={s.site_id} value={s.site_id}>{s.site_name}</option>)}
             </select>
           </div>
 
+          {/* Password Input */}
           {showPasswordField && (
             <div className="mb-6">
-              <label
-                htmlFor="password"
-                className="block font-bold mb-3"
-                style={{
-                  fontFamily: "PT Sans, sans-serif",
-                  fontSize: "24px",
-                  color: "#00723B",
-                }}
-              >
-                Site Password:
-              </label>
+              <label htmlFor="password" className="block font-bold mb-3 text-earthyGreen text-[24px]" style={{ fontFamily: "PT Sans, sans-serif" }}>Site Password:</label>
               <input
                 type="password"
                 id="password"
-                name="password"
                 value={password}
                 onChange={handlePasswordChange}
                 placeholder="Enter site password"
                 required
-                className="w-full px-4 py-3 text-gray-700"
-                style={{
-                  backgroundColor: "#EEEEEE",
-                  border: "1px solid #ACACAC",
-                  borderRadius: "16px",
-                  fontFamily: "PT Sans, sans-serif",
-                  fontSize: "20px",
-                  color: "#8F8F8F",
-                }}
+                className="w-full px-4 py-3 rounded-[16px] border-2 border-earthyGreen bg-gray-100 text-earthyLightGreen text-[20px]"
+                style={{ fontFamily: "PT Sans, sans-serif" }}
               />
             </div>
           )}
 
-          {message && (
-            <div className="mb-4 text-center text-red-600" style={{ fontFamily: "PT Sans, sans-serif", fontSize: "16px" }}>
-              {message}
-            </div>
-          )}
+          {/* Error Message */}
+          {message && <div className="mb-4 text-center text-red-600 text-[16px]" style={{ fontFamily: "PT Sans, sans-serif" }}>{message}</div>}
         </form>
 
+        {/* NEXT Button */}
         <button
           onClick={handleSubmit}
           disabled={!isFormValid}
-          className="absolute flex items-center justify-center gap-4 shadow-md"
-          style={{
-            top: "650px",
-            left: "47px",
-            width: "334px",
-            height: "118px",
-            backgroundColor: !isFormValid ? "#E0E0E0" : "#FFFFFF",
-            border: "2px solid #37BA58",
-            borderRadius: "69px",
-            cursor: !isFormValid ? "not-allowed" : "pointer",
-            opacity: !isFormValid ? 0.6 : 1,
-          }}
+          className={`absolute flex items-center justify-center gap-4 shadow-md top-[650px] left-[47px] w-[334px] h-[118px] rounded-[69px] border-2 ${isFormValid ? "border-earthyGreen bg-white" : "border-gray-300 bg-gray-200 opacity-60 cursor-not-allowed"}`}
         >
-          <span
-            style={{
-              fontFamily: "Lalezar, sans-serif",
-              fontSize: "64px",
-              color: "#37BA58",
-              lineHeight: "79px",
-              textAlign: "center",
-            }}
-          >
-            NEXT
-          </span>
-          <FaArrowRight
-            style={{
-              width: "70px",
-              height: "65px",
-              color: "#37BA58",
-            }}
-          />
+          <span className={`text-[64px] font-lalezar leading-[79px] text-center ${isFormValid ? "text-earthyGreen" : "text-gray-400"}`}>NEXT</span>
+          <FaArrowRight className={`w-[70px] h-[65px] ${isFormValid ? "text-earthyGreen" : "text-gray-400"}`} />
         </button>
+
+        {/* Scrappy Logo Bottom Center */}
+        <Image
+          src="/watermelon.jpg"
+          alt="Logo"
+          width={90}
+          height={90}
+          className="rounded-full absolute"
+          style={{ bottom: "20px", left: "50%", transform: "translateX(-50%)" }}
+        />
       </motion.div>
     </main>
   );
