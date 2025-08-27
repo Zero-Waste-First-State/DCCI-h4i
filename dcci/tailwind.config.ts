@@ -71,7 +71,12 @@ export default {
         dcciBlueGray: "#9fcde4ff",
         dcciLightGray: "#abababff",
         PrettyPink: "#FCC6BB",
-        
+        earthyLightBrown: '#916A4F',
+        earthyTan: '#B07C57',
+        earthyBrown: '#76583F',
+        earthyGreen: '#758A48',
+        earthyLightGreen: '#899D5E',
+        earthyBlue: '#2B7180',
       },
       borderRadius: {
         lg: "var(--radius)",
