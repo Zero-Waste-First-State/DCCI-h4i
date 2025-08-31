@@ -272,7 +272,7 @@ export function FormSubmissionsTable() {
   return (
     <div className="space-y-6">
                     {/* Summary Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-7 gap-4">
           <button 
             onClick={() => handleFilterClick(null)}
             className={`bg-white p-4 rounded-lg shadow transition-all duration-200 hover:shadow-lg ${
@@ -283,15 +283,25 @@ export function FormSubmissionsTable() {
             <div className="text-gray-600">Total Submissions</div>
           </button>
           <button 
-            onClick={() => handleFilterClick('measurements')}
+            onClick={() => {
+              if (activeFilter === 'measurements') {
+                // Second click - navigate to dedicated table
+                window.location.href = '/dashboard/measurements';
+              } else {
+                // First click - apply filter
+                handleFilterClick('measurements');
+              }
+            }}
             className={`bg-white p-4 rounded-lg shadow transition-all duration-200 hover:shadow-lg ${
-              activeFilter === 'measurements' ? 'ring-2 ring-green-500' : ''
+              activeFilter === 'measurements' ? 'ring-2 ring-green-500 hover:bg-green-50' : 'hover:bg-green-50'
             }`}
           >
             <div className="text-2xl font-bold text-green-600">
               {submissions.filter(s => s.measurements?.length).length}
             </div>
-            <div className="text-gray-600">Measurements</div>
+            <div className="text-gray-600">
+              {activeFilter === 'measurements' ? 'Measurements (Click again for table)' : 'Measurements'}
+            </div>
           </button>
                      <button 
              onClick={() => {
@@ -313,7 +323,28 @@ export function FormSubmissionsTable() {
              <div className="text-gray-600">
                {activeFilter === 'adding_material' ? 'Adding Material (Click again for table)' : 'Adding Material'}
              </div>
-           </button>
+                       </button>
+          <button 
+            onClick={() => {
+              if (activeFilter === 'moving_day') {
+                // Second click - navigate to dedicated table
+                window.location.href = '/dashboard/moving-bins';
+              } else {
+                // First click - apply filter
+                handleFilterClick('moving_day');
+              }
+            }}
+            className={`bg-white p-4 rounded-lg shadow transition-all duration-200 hover:shadow-lg ${
+              activeFilter === 'moving_day' ? 'ring-2 ring-blue-500 hover:bg-blue-50' : 'hover:bg-blue-50'
+            }`}
+          >
+            <div className="text-2xl font-bold text-blue-600">
+              {submissions.filter(s => s.moving_day?.length).length}
+            </div>
+            <div className="text-gray-600">
+              {activeFilter === 'moving_day' ? 'Moving Bins (Click again for table)' : 'Moving Bins'}
+            </div>
+          </button>
           <button 
             onClick={() => handleFilterClick('browns_bin')}
             className={`bg-white p-4 rounded-lg shadow transition-all duration-200 hover:shadow-lg ${
