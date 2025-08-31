@@ -104,6 +104,7 @@ export function FormSubmissionsTable() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedSubmission, setSelectedSubmission] = useState<SubmissionWithDetails | null>(null);
+  const [activeFilter, setActiveFilter] = useState<string | null>(null);
 
   useEffect(() => {
     fetchSubmissions();
@@ -229,6 +230,29 @@ export function FormSubmissionsTable() {
     return tasks.join(', ');
   };
 
+  const getFilteredSubmissions = () => {
+    if (!activeFilter) return submissions;
+    
+    switch (activeFilter) {
+      case 'measurements':
+        return submissions.filter(s => s.measurements?.length);
+      case 'adding_material':
+        return submissions.filter(s => s.adding_material?.length);
+      case 'browns_bin':
+        return submissions.filter(s => s.browns_bin?.length);
+      case 'contamination':
+        return submissions.filter(s => s.litter?.length);
+      case 'issues':
+        return submissions.filter(s => s.issues?.length);
+      default:
+        return submissions;
+    }
+  };
+
+  const handleFilterClick = (filter: string | null) => {
+    setActiveFilter(activeFilter === filter ? null : filter);
+  };
+
   if (loading) {
     return (
       <div className="flex justify-center items-center h-64">
@@ -247,49 +271,109 @@ export function FormSubmissionsTable() {
 
   return (
     <div className="space-y-6">
-             {/* Summary Stats */}
-       <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
-         <div className="bg-white p-4 rounded-lg shadow">
-           <div className="text-2xl font-bold text-blue-600">{submissions.length}</div>
-           <div className="text-gray-600">Total Submissions</div>
-         </div>
-         <div className="bg-white p-4 rounded-lg shadow">
-           <div className="text-2xl font-bold text-green-600">
-             {submissions.filter(s => s.measurements?.length).length}
-           </div>
-           <div className="text-gray-600">Measurements</div>
-         </div>
-         <div className="bg-white p-4 rounded-lg shadow">
-           <div className="text-2xl font-bold text-purple-600">
-             {submissions.filter(s => s.adding_material?.length).length}
-           </div>
-           <div className="text-gray-600">Adding Material</div>
-         </div>
-         <div className="bg-white p-4 rounded-lg shadow">
-           <div className="text-2xl font-bold text-amber-600">
-             {submissions.filter(s => s.browns_bin?.length).length}
-           </div>
-           <div className="text-gray-600">Browns Bin</div>
-         </div>
-         <div className="bg-white p-4 rounded-lg shadow">
-           <div className="text-2xl font-bold text-orange-600">
-             {submissions.filter(s => s.litter?.length).length}
-           </div>
-           <div className="text-gray-600">Contamination Reports</div>
-         </div>
-         <div className="bg-white p-4 rounded-lg shadow">
-           <div className="text-2xl font-bold text-red-600">
-             {submissions.filter(s => s.issues?.length).length}
-           </div>
-           <div className="text-gray-600">Issues Reported</div>
-         </div>
-       </div>
-
-      {/* Submissions Table */}
-      <div className="bg-white shadow rounded-lg overflow-hidden">
-        <div className="px-6 py-4 border-b border-gray-200">
-          <h2 className="text-xl font-semibold text-gray-900">Form Submissions</h2>
+                    {/* Summary Stats */}
+        <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
+          <button 
+            onClick={() => handleFilterClick(null)}
+            className={`bg-white p-4 rounded-lg shadow transition-all duration-200 hover:shadow-lg ${
+              activeFilter === null ? 'ring-2 ring-blue-500' : ''
+            }`}
+          >
+            <div className="text-2xl font-bold text-blue-600">{submissions.length}</div>
+            <div className="text-gray-600">Total Submissions</div>
+          </button>
+          <button 
+            onClick={() => handleFilterClick('measurements')}
+            className={`bg-white p-4 rounded-lg shadow transition-all duration-200 hover:shadow-lg ${
+              activeFilter === 'measurements' ? 'ring-2 ring-green-500' : ''
+            }`}
+          >
+            <div className="text-2xl font-bold text-green-600">
+              {submissions.filter(s => s.measurements?.length).length}
+            </div>
+            <div className="text-gray-600">Measurements</div>
+          </button>
+                     <button 
+             onClick={() => {
+               if (activeFilter === 'adding_material') {
+                 // Second click - navigate to dedicated table
+                 window.location.href = '/dashboard/adding-material';
+               } else {
+                 // First click - apply filter
+                 handleFilterClick('adding_material');
+               }
+             }}
+             className={`bg-white p-4 rounded-lg shadow transition-all duration-200 hover:shadow-lg ${
+               activeFilter === 'adding_material' ? 'ring-2 ring-purple-500 hover:bg-purple-50' : 'hover:bg-purple-50'
+             }`}
+           >
+             <div className="text-2xl font-bold text-purple-600">
+               {submissions.filter(s => s.adding_material?.length).length}
+             </div>
+             <div className="text-gray-600">
+               {activeFilter === 'adding_material' ? 'Adding Material (Click again for table)' : 'Adding Material'}
+             </div>
+           </button>
+          <button 
+            onClick={() => handleFilterClick('browns_bin')}
+            className={`bg-white p-4 rounded-lg shadow transition-all duration-200 hover:shadow-lg ${
+              activeFilter === 'browns_bin' ? 'ring-2 ring-amber-500' : ''
+            }`}
+          >
+            <div className="text-2xl font-bold text-amber-600">
+              {submissions.filter(s => s.browns_bin?.length).length}
+            </div>
+            <div className="text-gray-600">Browns Bin</div>
+          </button>
+          <button 
+            onClick={() => handleFilterClick('contamination')}
+            className={`bg-white p-4 rounded-lg shadow transition-all duration-200 hover:shadow-lg ${
+              activeFilter === 'contamination' ? 'ring-2 ring-orange-500' : ''
+            }`}
+          >
+            <div className="text-2xl font-bold text-orange-600">
+              {submissions.filter(s => s.litter?.length).length}
+            </div>
+            <div className="text-gray-600">Contamination Reports</div>
+          </button>
+          <button 
+            onClick={() => handleFilterClick('issues')}
+            className={`bg-white p-4 rounded-lg shadow transition-all duration-200 hover:shadow-lg ${
+              activeFilter === 'issues' ? 'ring-2 ring-red-500' : ''
+            }`}
+          >
+            <div className="text-2xl font-bold text-red-600">
+              {submissions.filter(s => s.issues?.length).length}
+            </div>
+            <div className="text-gray-600">Issues Reported</div>
+          </button>
         </div>
+
+             {/* Submissions Table */}
+       <div className="bg-white shadow rounded-lg overflow-hidden">
+         <div className="px-6 py-4 border-b border-gray-200">
+           <div className="flex justify-between items-center">
+             <h2 className="text-xl font-semibold text-gray-900">Form Submissions</h2>
+             {activeFilter && (
+               <div className="flex items-center space-x-2">
+                 <span className="text-sm text-gray-600">Filtered by:</span>
+                 <span className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium capitalize">
+                   {activeFilter.replace('_', ' ')}
+                 </span>
+                 <button
+                   onClick={() => setActiveFilter(null)}
+                   className="text-gray-400 hover:text-gray-600"
+                   aria-label="Clear filter"
+                   title="Clear filter"
+                 >
+                   <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                   </svg>
+                 </button>
+               </div>
+             )}
+           </div>
+         </div>
         
                  <div className="overflow-x-auto">
            <table className="min-w-full divide-y divide-gray-200" style={{ minWidth: '800px' }}>
@@ -297,6 +381,9 @@ export function FormSubmissionsTable() {
               <tr>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Date/Time
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Submission ID
                 </th>
                                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                    Volunteer
@@ -315,11 +402,14 @@ export function FormSubmissionsTable() {
                 </th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
-              {submissions.map((submission) => (
+                         <tbody className="bg-white divide-y divide-gray-200">
+               {getFilteredSubmissions().map((submission) => (
                 <tr key={submission.submission_id} className="hover:bg-gray-50">
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                     {formatDate(submission.timestamp)}
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                    {submission.submission_id}
                   </td>
                                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                      {submission.first_name} {submission.last_name}
