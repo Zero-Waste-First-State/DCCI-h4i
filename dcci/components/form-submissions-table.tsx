@@ -367,26 +367,46 @@ export function FormSubmissionsTable() {
             </div>
           </button>
           <button 
-            onClick={() => handleFilterClick('contamination')}
+            onClick={() => {
+              if (activeFilter === 'contamination') {
+                // Second click - navigate to dedicated table
+                window.location.href = '/dashboard/contamination';
+              } else {
+                // First click - apply filter
+                handleFilterClick('contamination');
+              }
+            }}
             className={`bg-white p-4 rounded-lg shadow transition-all duration-200 hover:shadow-lg ${
-              activeFilter === 'contamination' ? 'ring-2 ring-orange-500' : ''
+              activeFilter === 'contamination' ? 'ring-2 ring-orange-500 hover:bg-orange-50' : 'hover:bg-orange-50'
             }`}
           >
             <div className="text-2xl font-bold text-orange-600">
               {submissions.filter(s => s.litter?.length).length}
             </div>
-            <div className="text-gray-600">Contamination Reports</div>
+            <div className="text-gray-600">
+              {activeFilter === 'contamination' ? 'Contamination (Click again for table)' : 'Contamination Reports'}
+            </div>
           </button>
           <button 
-            onClick={() => handleFilterClick('issues')}
+            onClick={() => {
+              if (activeFilter === 'issues') {
+                // Second click - navigate to dedicated table
+                window.location.href = '/dashboard/issues';
+              } else {
+                // First click - apply filter
+                handleFilterClick('issues');
+              }
+            }}
             className={`bg-white p-4 rounded-lg shadow transition-all duration-200 hover:shadow-lg ${
-              activeFilter === 'issues' ? 'ring-2 ring-red-500' : ''
+              activeFilter === 'issues' ? 'ring-2 ring-red-500 hover:bg-red-50' : 'hover:bg-red-50'
             }`}
           >
             <div className="text-2xl font-bold text-red-600">
               {submissions.filter(s => s.issues?.length).length}
             </div>
-            <div className="text-gray-600">Issues Reported</div>
+            <div className="text-gray-600">
+              {activeFilter === 'issues' ? 'Issues (Click again for table)' : 'Issues Reported'}
+            </div>
           </button>
         </div>
 
