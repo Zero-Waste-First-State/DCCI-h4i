@@ -346,15 +346,25 @@ export function FormSubmissionsTable() {
             </div>
           </button>
           <button 
-            onClick={() => handleFilterClick('browns_bin')}
+            onClick={() => {
+              if (activeFilter === 'browns_bin') {
+                // Second click - navigate to dedicated table
+                window.location.href = '/dashboard/browns-bin';
+              } else {
+                // First click - apply filter
+                handleFilterClick('browns_bin');
+              }
+            }}
             className={`bg-white p-4 rounded-lg shadow transition-all duration-200 hover:shadow-lg ${
-              activeFilter === 'browns_bin' ? 'ring-2 ring-amber-500' : ''
+              activeFilter === 'browns_bin' ? 'ring-2 ring-amber-500 hover:bg-amber-50' : 'hover:bg-amber-50'
             }`}
           >
             <div className="text-2xl font-bold text-amber-600">
               {submissions.filter(s => s.browns_bin?.length).length}
             </div>
-            <div className="text-gray-600">Browns Bin</div>
+            <div className="text-gray-600">
+              {activeFilter === 'browns_bin' ? 'Browns Bin (Click again for table)' : 'Browns Bin'}
+            </div>
           </button>
           <button 
             onClick={() => handleFilterClick('contamination')}
