@@ -9,6 +9,7 @@ interface FormSubmission {
   site_id: number;
   first_name: string;
   last_name: string;
+  user_email: string;
   site_name?: string;
 }
 
@@ -74,6 +75,20 @@ interface Issues {
   litter_desc?: string;
 }
 
+interface Litter {
+  litter_id: number;
+  submission_id: number;
+  bin_1_contaminated?: boolean;
+  bin_2_contaminated?: boolean;
+  bin_3_contaminated?: boolean;
+  bin_4_contaminated?: boolean;
+  plastic_trash?: boolean;
+  food_stickers?: boolean;
+  prohibited_organics?: boolean;
+  other_trash?: string;
+  contamination_removed?: boolean;
+}
+
 interface SubmissionWithDetails extends FormSubmission {
   measurements?: Measurement[];
   adding_material?: AddingMaterial[];
@@ -81,6 +96,7 @@ interface SubmissionWithDetails extends FormSubmission {
   finished_compost?: FinishedCompost[];
   browns_bin?: BrownsBin[];
   issues?: Issues[];
+  litter?: Litter[];
 }
 
 export function FormSubmissionsTable() {
@@ -150,6 +166,12 @@ export function FormSubmissionsTable() {
             .select('*')
             .eq('submission_id', submissionId);
 
+          // Fetch litter data
+          const { data: litter, error: litterError } = await supabase
+            .from('Litter')
+            .select('*')
+            .eq('submission_id', submissionId);
+
           // Log any errors for debugging
           if (measurementsError) console.error('Measurements error:', measurementsError);
           if (addingMaterialError) console.error('Adding Material error:', addingMaterialError);
@@ -157,6 +179,7 @@ export function FormSubmissionsTable() {
           if (finishedCompostError) console.error('Finished Compost error:', finishedCompostError);
           if (brownsBinError) console.error('Browns Bin error:', brownsBinError);
           if (issuesError) console.error('Issues error:', issuesError);
+          if (litterError) console.error('Litter error:', litterError);
 
           // Log successful data for debugging
           console.log(`Submission ${submissionId} data:`, {
@@ -165,7 +188,8 @@ export function FormSubmissionsTable() {
             movingDay: movingDay?.length || 0,
             finishedCompost: finishedCompost?.length || 0,
             brownsBin: brownsBin?.length || 0,
-            issues: issues?.length || 0
+            issues: issues?.length || 0,
+            litter: litter?.length || 0
           });
 
           return {
@@ -177,6 +201,7 @@ export function FormSubmissionsTable() {
             finished_compost: finishedCompost || [],
             browns_bin: brownsBin || [],
             issues: issues || [],
+            litter: litter || [],
           };
         })
       );
@@ -200,6 +225,7 @@ export function FormSubmissionsTable() {
     if (submission.moving_day?.length) tasks.push('Moving Day');
     if (submission.finished_compost?.length) tasks.push('Finished Compost');
     if (submission.browns_bin?.length) tasks.push('Browns Bin');
+    if (submission.litter?.length) tasks.push('Contamination');
     return tasks.join(', ');
   };
 
@@ -221,31 +247,43 @@ export function FormSubmissionsTable() {
 
   return (
     <div className="space-y-6">
-      {/* Summary Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="bg-white p-4 rounded-lg shadow">
-          <div className="text-2xl font-bold text-blue-600">{submissions.length}</div>
-          <div className="text-gray-600">Total Submissions</div>
-        </div>
-        <div className="bg-white p-4 rounded-lg shadow">
-          <div className="text-2xl font-bold text-green-600">
-            {submissions.filter(s => s.measurements?.length).length}
-          </div>
-          <div className="text-gray-600">Measurements</div>
-        </div>
-        <div className="bg-white p-4 rounded-lg shadow">
-          <div className="text-2xl font-bold text-purple-600">
-            {submissions.filter(s => s.adding_material?.length).length}
-          </div>
-          <div className="text-gray-600">Adding Material</div>
-        </div>
-        <div className="bg-white p-4 rounded-lg shadow">
-          <div className="text-2xl font-bold text-orange-600">
-            {submissions.filter(s => s.issues?.length).length}
-          </div>
-          <div className="text-gray-600">Issues Reported</div>
-        </div>
-      </div>
+             {/* Summary Stats */}
+       <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
+         <div className="bg-white p-4 rounded-lg shadow">
+           <div className="text-2xl font-bold text-blue-600">{submissions.length}</div>
+           <div className="text-gray-600">Total Submissions</div>
+         </div>
+         <div className="bg-white p-4 rounded-lg shadow">
+           <div className="text-2xl font-bold text-green-600">
+             {submissions.filter(s => s.measurements?.length).length}
+           </div>
+           <div className="text-gray-600">Measurements</div>
+         </div>
+         <div className="bg-white p-4 rounded-lg shadow">
+           <div className="text-2xl font-bold text-purple-600">
+             {submissions.filter(s => s.adding_material?.length).length}
+           </div>
+           <div className="text-gray-600">Adding Material</div>
+         </div>
+         <div className="bg-white p-4 rounded-lg shadow">
+           <div className="text-2xl font-bold text-amber-600">
+             {submissions.filter(s => s.browns_bin?.length).length}
+           </div>
+           <div className="text-gray-600">Browns Bin</div>
+         </div>
+         <div className="bg-white p-4 rounded-lg shadow">
+           <div className="text-2xl font-bold text-orange-600">
+             {submissions.filter(s => s.litter?.length).length}
+           </div>
+           <div className="text-gray-600">Contamination Reports</div>
+         </div>
+         <div className="bg-white p-4 rounded-lg shadow">
+           <div className="text-2xl font-bold text-red-600">
+             {submissions.filter(s => s.issues?.length).length}
+           </div>
+           <div className="text-gray-600">Issues Reported</div>
+         </div>
+       </div>
 
       {/* Submissions Table */}
       <div className="bg-white shadow rounded-lg overflow-hidden">
@@ -253,22 +291,25 @@ export function FormSubmissionsTable() {
           <h2 className="text-xl font-semibold text-gray-900">Form Submissions</h2>
         </div>
         
-        <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
+                 <div className="overflow-x-auto">
+           <table className="min-w-full divide-y divide-gray-200" style={{ minWidth: '800px' }}>
             <thead className="bg-gray-50">
               <tr>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Date/Time
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Volunteer
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Site
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Tasks
-                </th>
+                                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                   Volunteer
+                 </th>
+                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                   Email
+                 </th>
+                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                   Site
+                 </th>
+                                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-48">
+                   Tasks
+                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Actions
                 </th>
@@ -280,15 +321,20 @@ export function FormSubmissionsTable() {
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                     {formatDate(submission.timestamp)}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                    {submission.first_name} {submission.last_name}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                    {submission.site_name || `Site ${submission.site_id}`}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                    {getTaskTypes(submission)}
-                  </td>
+                                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                     {submission.first_name} {submission.last_name}
+                   </td>
+                                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                      {submission.user_email}
+                    </td>
+                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                     {submission.site_name || `Site ${submission.site_id}`}
+                   </td>
+                                     <td className="px-6 py-4 text-sm text-gray-900 max-w-xs">
+                     <div className="truncate" title={getTaskTypes(submission)}>
+                       {getTaskTypes(submission)}
+                     </div>
+                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                     <button
                       onClick={() => setSelectedSubmission(submission)}
@@ -309,10 +355,15 @@ export function FormSubmissionsTable() {
         <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
           <div className="relative top-20 mx-auto p-5 border w-11/12 max-w-4xl shadow-lg rounded-md bg-white">
             <div className="mt-3">
-              <div className="flex justify-between items-center mb-4">
-                <h3 className="text-lg font-medium text-gray-900">
-                  Submission Details - {selectedSubmission.first_name} {selectedSubmission.last_name}
-                </h3>
+                             <div className="flex justify-between items-center mb-4">
+                 <div>
+                   <h3 className="text-lg font-medium text-gray-900">
+                     Submission Details - {selectedSubmission.first_name} {selectedSubmission.last_name}
+                   </h3>
+                   <p className="text-sm text-gray-600 mt-1">
+                     Submission ID: {selectedSubmission.submission_id}
+                   </p>
+                 </div>
                 <button
                   onClick={() => setSelectedSubmission(null)}
                   className="text-gray-400 hover:text-gray-600"
@@ -325,70 +376,146 @@ export function FormSubmissionsTable() {
                 </button>
               </div>
 
-              <div className="space-y-4">
-                {/* Basic Info */}
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700">Date/Time</label>
-                    <p className="mt-1 text-sm text-gray-900">{formatDate(selectedSubmission.timestamp)}</p>
+                             <div className="space-y-4 text-black">
+                                   {/* Basic Info */}
+                  <div className="grid grid-cols-3 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700">Date/Time</label>
+                      <p className="mt-1 text-sm text-black">{formatDate(selectedSubmission.timestamp)}</p>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700">Site</label>
+                      <p className="mt-1 text-sm text-black">{selectedSubmission.site_name || `Site ${selectedSubmission.site_id}`}</p>
+                    </div>
+                                         <div>
+                       <label className="block text-sm font-medium text-gray-700">Email</label>
+                       <p className="mt-1 text-sm text-black">{selectedSubmission.user_email}</p>
+                     </div>
                   </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700">Site</label>
-                    <p className="mt-1 text-sm text-gray-900">{selectedSubmission.site_name || `Site ${selectedSubmission.site_id}`}</p>
-                  </div>
-                </div>
 
-                {/* Measurements */}
-                {selectedSubmission.measurements && selectedSubmission.measurements.length > 0 && (
-                  <div>
-                    <h4 className="text-md font-medium text-gray-900 mb-2">Measurements</h4>
-                    {selectedSubmission.measurements.map((measurement) => (
-                      <div key={measurement.measurement_id} className="bg-gray-50 p-3 rounded">
-                        <p><strong>Bin Type:</strong> {measurement.bin_type}</p>
-                        {measurement.temp_left && <p><strong>Left Temp:</strong> {measurement.temp_left}°F</p>}
-                        {measurement.temp_middle && <p><strong>Middle Temp:</strong> {measurement.temp_middle}°F</p>}
-                        {measurement.temp_right && <p><strong>Right Temp:</strong> {measurement.temp_right}°F</p>}
-                        {measurement.mix && <p><strong>Mix:</strong> {measurement.mix}</p>}
-                      </div>
-                    ))}
-                  </div>
-                )}
+                 {/* Measurements */}
+                 {selectedSubmission.measurements && selectedSubmission.measurements.length > 0 && (
+                   <div>
+                     <h4 className="text-md font-medium text-black mb-2">Measurements</h4>
+                     {selectedSubmission.measurements.map((measurement) => (
+                       <div key={measurement.measurement_id} className="bg-gray-50 p-3 rounded text-black">
+                         <p><strong>Bin Type:</strong> {measurement.bin_type}</p>
+                         {measurement.temp_left && <p><strong>Left Temp:</strong> {measurement.temp_left}°F</p>}
+                         {measurement.temp_middle && <p><strong>Middle Temp:</strong> {measurement.temp_middle}°F</p>}
+                         {measurement.temp_right && <p><strong>Right Temp:</strong> {measurement.temp_right}°F</p>}
+                         {measurement.mix && <p><strong>Mix:</strong> {measurement.mix}</p>}
+                       </div>
+                     ))}
+                   </div>
+                 )}
 
-                {/* Adding Material */}
-                {selectedSubmission.adding_material && selectedSubmission.adding_material.length > 0 && (
-                  <div>
-                    <h4 className="text-md font-medium text-gray-900 mb-2">Adding Material</h4>
-                    {selectedSubmission.adding_material.map((material) => (
-                      <div key={material.bin_id} className="bg-gray-50 p-3 rounded">
-                        {material.greens_pounds && <p><strong>Greens (lbs):</strong> {material.greens_pounds}</p>}
-                        {material.greens_gallons && <p><strong>Greens (gallons):</strong> {material.greens_gallons}</p>}
-                        {material.browns_gallons && <p><strong>Browns (gallons):</strong> {material.browns_gallons}</p>}
-                        {material.red_line && <p><strong>At Red Line:</strong> {material.red_line ? 'Yes' : 'No'}</p>}
-                      </div>
-                    ))}
-                  </div>
-                )}
+                 {/* Adding Material */}
+                 {selectedSubmission.adding_material && selectedSubmission.adding_material.length > 0 && (
+                   <div>
+                     <h4 className="text-md font-medium text-black mb-2">Adding Material</h4>
+                     {selectedSubmission.adding_material.map((material) => (
+                       <div key={material.bin_id} className="bg-gray-50 p-3 rounded text-black">
+                         {material.greens_pounds && <p><strong>Greens (lbs):</strong> {material.greens_pounds}</p>}
+                         {material.greens_gallons && <p><strong>Greens (gallons):</strong> {material.greens_gallons}</p>}
+                         {material.browns_gallons && <p><strong>Browns (gallons):</strong> {material.browns_gallons}</p>}
+                         {material.red_line && <p><strong>At Red Line:</strong> {material.red_line ? 'Yes' : 'No'}</p>}
+                       </div>
+                     ))}
+                   </div>
+                 )}
 
-                {/* Issues */}
-                {selectedSubmission.issues && selectedSubmission.issues.length > 0 && (
-                  <div>
-                    <h4 className="text-md font-medium text-gray-900 mb-2">Issues Reported</h4>
-                    {selectedSubmission.issues.map((issue) => (
-                      <div key={issue.issue_id} className="bg-red-50 p-3 rounded border border-red-200">
-                        {issue.broken_tools && <p>• Broken tools</p>}
-                        {issue.bin_holes && <p>• Bin holes</p>}
-                        {issue.bad_odors && <p>• Bad odors</p>}
-                        {issue.fruit_flies_mice_other_vectors && <p>• Fruit flies/mice/other vectors</p>}
-                        {issue.litter && <p>• Litter</p>}
-                        {issue.other && <p>• Other: {issue.other}</p>}
-                        {issue.litter_desc && <p>• Litter description: {issue.litter_desc}</p>}
-                      </div>
-                    ))}
-                  </div>
-                )}
+                 {/* Finished Compost */}
+                 {selectedSubmission.finished_compost && selectedSubmission.finished_compost.length > 0 && (
+                   <div>
+                     <h4 className="text-md font-medium text-black mb-2">Finished Compost</h4>
+                     {selectedSubmission.finished_compost.map((compost) => (
+                       <div key={compost.compost_id} className="bg-green-50 p-3 rounded border border-green-200 text-black">
+                         {compost.gallons_compost_taken && <p><strong>Gallons of Compost Taken:</strong> {compost.gallons_compost_taken}</p>}
+                       </div>
+                     ))}
+                   </div>
+                 )}
 
-                {/* Other task types can be added here */}
-              </div>
+                 {/* Browns Bin */}
+                 {selectedSubmission.browns_bin && selectedSubmission.browns_bin.length > 0 && (
+                   <div>
+                     <h4 className="text-md font-medium text-black mb-2">Browns Bin</h4>
+                     {selectedSubmission.browns_bin.map((browns) => (
+                       <div key={browns.browns_id} className="bg-amber-50 p-3 rounded border border-amber-200 text-black">
+                         {browns.bin_a_browns_gallons && <p><strong>Bin A Browns (gallons):</strong> {browns.bin_a_browns_gallons}</p>}
+                         {browns.bin_b_browns_gallons && <p><strong>Bin B Browns (gallons):</strong> {browns.bin_b_browns_gallons}</p>}
+                         {browns.bin_a_red_line && <p><strong>Bin A at Red Line:</strong> {browns.bin_a_red_line ? 'Yes' : 'No'}</p>}
+                         {browns.bin_b_red_line && <p><strong>Bin B at Red Line:</strong> {browns.bin_b_red_line ? 'Yes' : 'No'}</p>}
+                       </div>
+                     ))}
+                   </div>
+                 )}
+
+                 {/* Moving Day */}
+                 {selectedSubmission.moving_day && selectedSubmission.moving_day.length > 0 && (
+                   <div>
+                     <h4 className="text-md font-medium text-black mb-2">Moving Day</h4>
+                     {selectedSubmission.moving_day.map((moving) => (
+                       <div key={moving.moving_id} className="bg-blue-50 p-3 rounded border border-blue-200 text-black">
+                         {moving.move_bin1_bin2 && <p>• Moved from Bin 1 to Bin 2</p>}
+                         {moving.move_bin2_bin3 && <p>• Moved from Bin 2 to Bin 3</p>}
+                         {moving.move_bin3_bin4 && <p>• Moved from Bin 3 to Bin 4</p>}
+                         {moving.move_bin4_steel_bins && <p>• Moved from Bin 4 to Steel Bins</p>}
+                       </div>
+                     ))}
+                   </div>
+                 )}
+
+                 {/* Issues */}
+                 {selectedSubmission.issues && selectedSubmission.issues.length > 0 && (
+                   <div>
+                     <h4 className="text-md font-medium text-black mb-2">Issues Reported</h4>
+                     {selectedSubmission.issues.map((issue) => (
+                       <div key={issue.issue_id} className="bg-red-50 p-3 rounded border border-red-200 text-black">
+                         {issue.broken_tools && <p>• Broken tools</p>}
+                         {issue.bin_holes && <p>• Bin holes</p>}
+                         {issue.bad_odors && <p>• Bad odors</p>}
+                         {issue.fruit_flies_mice_other_vectors && <p>• Fruit flies/mice/other vectors</p>}
+                         {issue.other && <p>• Other: {issue.other}</p>}
+                       </div>
+                     ))}
+                   </div>
+                 )}
+
+                 {/* Contamination/Litter */}
+                 {selectedSubmission.litter && selectedSubmission.litter.length > 0 && (
+                   <div>
+                     <h4 className="text-md font-medium text-black mb-2">Contamination Assessment</h4>
+                     {selectedSubmission.litter.map((litter) => (
+                       <div key={litter.litter_id} className="bg-orange-50 p-3 rounded border border-orange-200 text-black">
+                         <div className="mb-2">
+                           <strong>Contaminated Bins:</strong>
+                           <div className="ml-4">
+                             {litter.bin_1_contaminated && <p>• Bin 1</p>}
+                             {litter.bin_2_contaminated && <p>• Bin 2</p>}
+                             {litter.bin_3_contaminated && <p>• Bin 3</p>}
+                             {litter.bin_4_contaminated && <p>• Bin 4</p>}
+                           </div>
+                         </div>
+                         
+                         <div className="mb-2">
+                           <strong>Contamination Types:</strong>
+                           <div className="ml-4">
+                             {litter.plastic_trash && <p>• Plastic trash</p>}
+                             {litter.food_stickers && <p>• Food stickers</p>}
+                             {litter.prohibited_organics && <p>• Prohibited organics (meat, bones, dairy, etc.)</p>}
+                             {litter.other_trash && <p>• Other: {litter.other_trash}</p>}
+                           </div>
+                         </div>
+                         
+                         <div>
+                           <strong>Contamination Removed:</strong> {litter.contamination_removed ? 'Yes' : 'No'}
+                         </div>
+                       </div>
+                     ))}
+                   </div>
+                 )}
+               </div>
             </div>
           </div>
         </div>
