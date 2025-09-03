@@ -22,7 +22,8 @@ export default function FinishedCompostPage() {
         width: "428px",
         height: "1132px",
         margin: "0 auto",
-        backgroundColor: "#FFFFFF",
+        backgroundColor: "#E1CAB2", // tan background
+        border: "4px solid #76583F", // earthy brown border
         borderRadius: "21px",
         padding: "24px",
         fontFamily: "PT Sans, sans-serif",
@@ -38,7 +39,7 @@ export default function FinishedCompostPage() {
           width: "78px",
           height: "78px",
           borderRadius: "50%",
-          backgroundColor: "#FB3939",
+          backgroundColor: "#2B7180", // earthy blue
           opacity: 0.84,
           display: "flex",
           alignItems: "center",
@@ -64,7 +65,7 @@ export default function FinishedCompostPage() {
           left: "117px",
           fontSize: "48px",
           fontFamily: "Lalezar, sans-serif",
-          color: "#000000",
+          color: "#76583F",
         }}
       >
         Compost Log:
@@ -77,7 +78,7 @@ export default function FinishedCompostPage() {
           left: "117px",
           fontSize: "36px",
           fontFamily: "Lalezar, sans-serif",
-          color: "#8F8F8F",
+          color: "#758A48",
         }}
       >
         Finished Compost

@@ -136,7 +136,7 @@ export default function FinishedCompost({ searchParams }: FinishedCompostProps) 
               fontWeight: "bold",
               marginBottom: "20px",
               fontFamily: "PT Sans, sans-serif",
-              color: "#000000",
+              color: "#758A48",
             }}
           >
             How much finished compost was taken?
@@ -159,7 +159,7 @@ export default function FinishedCompost({ searchParams }: FinishedCompostProps) 
                 fontSize: "20px",
                 marginBottom: "8px",
                 fontFamily: "PT Sans, sans-serif",
-                color: "#00723B",
+                color: "#758A48",
               }}
             >
               Gallons of Finished Compost Taken <span style={{ color: "#FB3939" }}>*</span>
@@ -210,7 +210,7 @@ export default function FinishedCompost({ searchParams }: FinishedCompostProps) 
           width: "100%",
           height: "57px",
           backgroundColor: "#FFFFFF",
-          border: "2px solid #37BA58",
+          border: "2px solid #758A48",
           borderRadius: "69px",
           display: "flex",
           alignItems: "center",
@@ -225,7 +225,7 @@ export default function FinishedCompost({ searchParams }: FinishedCompostProps) 
           style={{
             fontSize: "32px",
             fontFamily: "Lalezar, sans-serif",
-            color: "#37BA58",
+            color: "#758A48",
           }}
         >
           NEXT
@@ -234,7 +234,7 @@ export default function FinishedCompost({ searchParams }: FinishedCompostProps) 
           style={{
             width: "30px",
             height: "30px",
-            color: "#37BA58",
+            color: "#758A48",
           }}
         />
       </button>
