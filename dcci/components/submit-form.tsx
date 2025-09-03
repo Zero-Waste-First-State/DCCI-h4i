@@ -459,7 +459,7 @@ export default function SubmitForm({ searchParams }: SubmitFormProps) {
               fontWeight: "bold",
               marginBottom: "20px",
               fontFamily: "PT Sans, sans-serif",
-              color: "#000000",
+              color: "#758A48",
             }}
           >
             Review & Submit Compost Records
@@ -473,7 +473,7 @@ export default function SubmitForm({ searchParams }: SubmitFormProps) {
                 fontWeight: "bold",
                 marginBottom: "10px",
                 fontFamily: "PT Sans, sans-serif",
-                color: "#00723B",
+                color: "#758A48",
               }}
             >
               Submission Summary
@@ -507,7 +507,7 @@ export default function SubmitForm({ searchParams }: SubmitFormProps) {
                   fontWeight: "bold",
                   marginBottom: "10px",
                   fontFamily: "PT Sans, sans-serif",
-                  color: "#00723B",
+                  color: "#899D5E",
                 }}
               >
                 Task Data
@@ -578,7 +578,7 @@ export default function SubmitForm({ searchParams }: SubmitFormProps) {
                   fontWeight: "bold",
                   marginBottom: "10px",
                   fontFamily: "PT Sans, sans-serif",
-                  color: "#00723B",
+                  color: "#899D5E",
                 }}
               >
                 Contamination Assessment
@@ -645,7 +645,7 @@ export default function SubmitForm({ searchParams }: SubmitFormProps) {
                   fontWeight: "bold",
                   marginBottom: "10px",
                   fontFamily: "PT Sans, sans-serif",
-                  color: "#00723B",
+                  color: "#899D5E",
                 }}
               >
                 Site Issues
@@ -695,7 +695,7 @@ export default function SubmitForm({ searchParams }: SubmitFormProps) {
             style={{
               marginBottom: "20px",
               textAlign: "center",
-              color: message.includes("Error") ? "#FB3939" : "#37BA58",
+              color: message.includes("Error") ? "#FB3939" : "#899D5E",
               fontFamily: "PT Sans, sans-serif",
               fontSize: "16px",
             }}
@@ -714,7 +714,7 @@ export default function SubmitForm({ searchParams }: SubmitFormProps) {
              width: "100%",
              height: "57px",
              backgroundColor: "#FFFFFF",
-             border: "2px solid #37BA58",
+             border: "2px solid #899D5E",
              borderRadius: "69px",
              display: "flex",
              alignItems: "center",
@@ -729,7 +729,7 @@ export default function SubmitForm({ searchParams }: SubmitFormProps) {
              style={{
                fontSize: "32px",
                fontFamily: "Lalezar, sans-serif",
-               color: "#37BA58",
+               color: "#899D5E",
              }}
            >
              {isSubmitting ? "SUBMITTING..." : "SUBMIT ALL DATA"}
@@ -739,7 +739,7 @@ export default function SubmitForm({ searchParams }: SubmitFormProps) {
                style={{
                  width: "30px",
                  height: "30px",
-                 color: "#37BA58",
+                 color: "#899D5E",
                }}
              />
            )}
@@ -748,7 +748,7 @@ export default function SubmitForm({ searchParams }: SubmitFormProps) {
                style={{
                  width: "30px",
                  height: "30px",
-                 border: "3px solid #37BA58",
+                 border: "3px solid #899D5E",
                  borderTop: "3px solid transparent",
                  borderRadius: "50%",
                  animation: "spin 1s linear infinite",
@@ -769,7 +769,7 @@ export default function SubmitForm({ searchParams }: SubmitFormProps) {
         >
           <p
             style={{
-              color: "#37BA58",
+              color: "#899D5E",
               fontWeight: "bold",
               fontSize: "18px",
               fontFamily: "PT Sans, sans-serif",

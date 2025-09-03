@@ -22,7 +22,8 @@ export default function SubmitPage() {
         width: "428px",
         height: "1132px",
         margin: "0 auto",
-        backgroundColor: "#FFFFFF",
+        backgroundColor: "#E1CAB2",
+        border: "4px solid #76583F",
         borderRadius: "21px",
         padding: "24px",
         fontFamily: "PT Sans, sans-serif",
@@ -38,7 +39,7 @@ export default function SubmitPage() {
           width: "78px",
           height: "78px",
           borderRadius: "50%",
-          backgroundColor: "#FB3939",
+          backgroundColor: "#2B7180",
           opacity: 0.84,
           display: "flex",
           alignItems: "center",
@@ -64,7 +65,7 @@ export default function SubmitPage() {
           left: "117px",
           fontSize: "48px",
           fontFamily: "Lalezar, sans-serif",
-          color: "#000000",
+          color: "#76583F",
         }}
       >
         Compost Log:
@@ -77,7 +78,7 @@ export default function SubmitPage() {
           left: "117px",
           fontSize: "36px",
           fontFamily: "Lalezar, sans-serif",
-          color: "#8F8F8F",
+          color: "#758A48",
         }}
       >
         Review & Submit
@@ -87,7 +88,8 @@ export default function SubmitPage() {
         style={{
           position: "absolute",
           top: "151px",
-          left: "26px",
+          left: "50%",
+          transform: "translateX(-50%)",
           width: "396px",
         }}
       >
