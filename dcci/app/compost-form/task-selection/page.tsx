@@ -13,6 +13,14 @@ export default function TaskSelectionPage() {
     window.history.back();
   };
 
+  const cardStyles = {
+    width: "428px",
+    height: "1132px",
+    margin: "0 auto",
+    padding: "24px",
+    fontFamily: "PT Sans, sans-serif",
+  };
+
   // If no site selected
   if (!siteId) {
     return (
@@ -21,8 +29,8 @@ export default function TaskSelectionPage() {
         animate={{ x: 0, opacity: 1 }}
         exit={{ x: -300, opacity: 0 }}
         transition={{ duration: 0.4, ease: "easeInOut" }}
-        className="relative bg-earthyTan rounded-[21px] border-4 border-earthyLightBrown"
-        style={{ width: "428px", height: "1132px", margin: "0 auto", padding: "24px", fontFamily: "PT Sans, sans-serif" }}
+        className="relative bg-earthyTan rounded-[21px] border-4 border-earthyBrown"
+        style={cardStyles}
       >
         <button
           onClick={handleBack}
@@ -39,7 +47,7 @@ export default function TaskSelectionPage() {
             left: "117px",
             fontSize: "48px",
             fontFamily: "Lalezar, sans-serif",
-            color: "#000000",
+            color: "#76583F", // earthyBrown
           }}
         >
           Compost Log:
@@ -52,7 +60,7 @@ export default function TaskSelectionPage() {
             left: "117px",
             fontSize: "36px",
             fontFamily: "Lalezar, sans-serif",
-            color: "#8F8F8F",
+            color: "#758A48", // earthyGreen
           }}
         >
           Error
@@ -82,8 +90,8 @@ export default function TaskSelectionPage() {
       animate={{ x: 0, opacity: 1 }}
       exit={{ x: -300, opacity: 0 }}
       transition={{ duration: 0.4, ease: "easeInOut" }}
-      className="relative bg-earthyTan rounded-[21px] border-4 border-earthyLightBrown"
-      style={{ width: "428px", height: "1132px", margin: "0 auto", padding: "24px", fontFamily: "PT Sans, sans-serif" }}
+      className="relative bg-earthyTan rounded-[21px] border-4 border-earthyBrown"
+      style={cardStyles}
     >
       <button
         onClick={handleBack}
@@ -100,7 +108,7 @@ export default function TaskSelectionPage() {
           left: "117px",
           fontSize: "48px",
           fontFamily: "Lalezar, sans-serif",
-          color: "#58412fff",
+          color: "#76583F", // earthyBrown
         }}
       >
         Compost Log:
@@ -113,13 +121,21 @@ export default function TaskSelectionPage() {
           left: "117px",
           fontSize: "36px",
           fontFamily: "Lalezar, sans-serif",
-          color: "#758A48",
+          color: "#758A48", // earthyGreen
         }}
       >
         Task Selection
       </h2>
 
-      <div style={{ position: "absolute", top: "150px", left: "0px", width: "100%", padding: "0 24px" }}>
+      <div
+        style={{
+          position: "absolute",
+          top: "150px",
+          left: "0px",
+          width: "100%",
+          padding: "0 24px",
+        }}
+      >
         <TaskSelection siteId={Number(siteId)} />
       </div>
     </motion.main>

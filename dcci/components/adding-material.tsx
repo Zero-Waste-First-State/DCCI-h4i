@@ -179,7 +179,13 @@ export default function AddingMaterial({ searchParams }: AddingMaterialProps) {
   }
 
   return (
-    <div style={{ width: "100%" }}>
+    <div
+    className="bg-[#ffffff] rounded-[21px] border-[2px] border-[#758A48]"
+    style={{
+      width: "100%",
+      padding: "24px",
+     }}
+    >
       <form onSubmit={handleSubmit}>
         <div style={{ marginBottom: "30px" }}>
           <label
@@ -189,7 +195,7 @@ export default function AddingMaterial({ searchParams }: AddingMaterialProps) {
               fontWeight: "bold",
               marginBottom: "10px",
               fontFamily: "PT Sans, sans-serif",
-              color: "#00723B",
+              color: "#758A48",
             }}
           >
             Bin Type
@@ -240,7 +246,7 @@ export default function AddingMaterial({ searchParams }: AddingMaterialProps) {
                   fontSize: "20px",
                   marginBottom: "8px",
                   fontFamily: "PT Sans, sans-serif",
-                  color: "#00723B",
+                  color: "#758A48",
                 }}
               >
                 Greens (Pounds) <span style={{ color: "#FB3939" }}>*</span>
@@ -273,7 +279,7 @@ export default function AddingMaterial({ searchParams }: AddingMaterialProps) {
                   fontSize: "20px",
                   marginBottom: "8px",
                   fontFamily: "PT Sans, sans-serif",
-                  color: "#00723B",
+                  color: "#758A48",
                 }}
               >
                 Greens (Gallons) <span style={{ color: "#FB3939" }}>*</span>
@@ -306,7 +312,7 @@ export default function AddingMaterial({ searchParams }: AddingMaterialProps) {
                   fontSize: "20px",
                   marginBottom: "8px",
                   fontFamily: "PT Sans, sans-serif",
-                  color: "#00723B",
+                  color: "#758A48",
                 }}
               >
                 Browns (Gallons) <span style={{ color: "#FB3939" }}>*</span>
@@ -351,8 +357,8 @@ export default function AddingMaterial({ searchParams }: AddingMaterialProps) {
                     flex: 1,
                     height: "57px",
                     borderRadius: "26px",
-                    backgroundColor: taskData.redLine ? "#37BA58" : "#FFFFFF",
-                    border: "1px solid #00723B",
+                    backgroundColor: taskData.redLine ? "#758A48" : "#FFFFFF",
+                    border: "1px solid #758A48",
                     boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
                     fontSize: "20px",
                     fontWeight: "bold",
@@ -370,8 +376,8 @@ export default function AddingMaterial({ searchParams }: AddingMaterialProps) {
                     flex: 1,
                     height: "57px",
                     borderRadius: "26px",
-                    backgroundColor: !taskData.redLine ? "#37BA58" : "#FFFFFF",
-                    border: "1px solid #00723B",
+                    backgroundColor: !taskData.redLine ? "#758A48" : "#FFFFFF",
+                    border: "1px solid #758A48",
                     boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
                     fontSize: "20px",
                     fontWeight: "bold",
@@ -544,7 +550,7 @@ export default function AddingMaterial({ searchParams }: AddingMaterialProps) {
           width: "100%",
           height: "57px",
           backgroundColor: "#FFFFFF",
-          border: "2px solid #37BA58",
+          border: "2px solid #758A48",
           borderRadius: "69px",
           display: "flex",
           alignItems: "center",
@@ -559,7 +565,7 @@ export default function AddingMaterial({ searchParams }: AddingMaterialProps) {
           style={{
             fontSize: "32px",
             fontFamily: "Lalezar, sans-serif",
-            color: "#37BA58",
+            color: "#758A48",
           }}
         >
           NEXT
@@ -568,7 +574,7 @@ export default function AddingMaterial({ searchParams }: AddingMaterialProps) {
           style={{
             width: "30px",
             height: "30px",
-            color: "#37BA58",
+            color: "#758A48",
           }}
         />
       </button>

@@ -13,6 +13,7 @@ export default function AddingMaterialPage() {
     window.history.back();
   };
 
+
   if (!formData) {
     return (
       <motion.main
@@ -25,7 +26,8 @@ export default function AddingMaterialPage() {
           width: "428px",
           height: "1132px",
           margin: "0 auto",
-          backgroundColor: "#FFFFFF",
+          backgroundColor: "#E1CAB2", // earthyTan
+          border: "4px solid #76583F", // earthyBrown
           borderRadius: "21px",
           padding: "24px",
           fontFamily: "PT Sans, sans-serif",
@@ -41,7 +43,7 @@ export default function AddingMaterialPage() {
             width: "78px",
             height: "78px",
             borderRadius: "50%",
-            backgroundColor: "#FB3939",
+            backgroundColor: "#2B7180",   // earthyGreen
             opacity: 0.84,
             display: "flex",
             alignItems: "center",
@@ -49,15 +51,7 @@ export default function AddingMaterialPage() {
             border: "none",
           }}
         >
-          <FaArrowLeft
-            style={{
-              transform: "rotate(0deg)",
-              stroke: "#FFFFFF",
-              strokeWidth: "6px",
-              fontSize: "49px",
-              color: "#FFFFFF",
-            }}
-          />
+          <FaArrowLeft style={{ fontSize: "49px", color: "#FFFFFF" }} />
         </button>
 
         <h1
@@ -67,7 +61,7 @@ export default function AddingMaterialPage() {
             left: "117px",
             fontSize: "48px",
             fontFamily: "Lalezar, sans-serif",
-            color: "#000000",
+            color: "#76583F", // earthyBrown
           }}
         >
           Compost Log:
@@ -80,7 +74,7 @@ export default function AddingMaterialPage() {
             left: "117px",
             fontSize: "36px",
             fontFamily: "Lalezar, sans-serif",
-            color: "#8F8F8F",
+            color: "#8F8F8F", // grayText
           }}
         >
           Error
@@ -92,7 +86,7 @@ export default function AddingMaterialPage() {
             top: "151px",
             left: "26px",
             fontSize: "24px",
-            color: "#8F8F8F",
+            color: "#8F8F8F", // grayText
             textAlign: "center",
             width: "396px",
           }}
@@ -114,7 +108,8 @@ export default function AddingMaterialPage() {
         width: "428px",
         height: "1132px",
         margin: "0 auto",
-        backgroundColor: "#FFFFFF",
+        backgroundColor: "#E1CAB2", // earthyTan
+        border: "4px solid #76583F", // earthyBrown
         borderRadius: "21px",
         padding: "24px",
         fontFamily: "PT Sans, sans-serif",
@@ -130,7 +125,7 @@ export default function AddingMaterialPage() {
           width: "78px",
           height: "78px",
           borderRadius: "50%",
-          backgroundColor: "#FB3939",
+          backgroundColor: "#2B7180", // earthyGreen
           opacity: 0.84,
           display: "flex",
           alignItems: "center",
@@ -138,15 +133,7 @@ export default function AddingMaterialPage() {
           border: "none",
         }}
       >
-        <FaArrowLeft
-          style={{
-            transform: "rotate(0deg)",
-            stroke: "#FFFFFF",
-            strokeWidth: "6px",
-            fontSize: "49px",
-            color: "#FFFFFF",
-          }}
-        />
+        <FaArrowLeft style={{ fontSize: "49px", color: "#FFFFFF" }} />
       </button>
 
       <h1
@@ -156,7 +143,7 @@ export default function AddingMaterialPage() {
           left: "117px",
           fontSize: "48px",
           fontFamily: "Lalezar, sans-serif",
-          color: "#000000",
+          color: "#76583F", // earthyBrown
         }}
       >
         Compost Log:
@@ -169,7 +156,7 @@ export default function AddingMaterialPage() {
           left: "117px",
           fontSize: "36px",
           fontFamily: "Lalezar, sans-serif",
-          color: "#8F8F8F",
+          color: "#758A48", // earthyGreen
         }}
       >
         Add Material
@@ -181,3 +168,4 @@ export default function AddingMaterialPage() {
     </motion.main>
   );
 }
+

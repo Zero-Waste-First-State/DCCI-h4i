@@ -85,6 +85,7 @@ export default function Page() {
         >
           Compost Log:
         </h1>
+        <h1 className="absolute text-[48px] top-[25px] left-[117px] text-earthyBrown font-lalezar">Compost Log:</h1>
         <h2 className="absolute text-[36px] top-[72px] left-[117px] text-earthyGreen font-lalezar">Site Selection</h2>
 
         {/* Form Card */}

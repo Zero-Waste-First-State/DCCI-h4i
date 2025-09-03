@@ -63,7 +63,7 @@ export default {
           600: "#e05549", // <- this is what you can use as bg-dcciPrettyPink-600
           700: "#c84332",
           800: "#a83220",
-          900: "#851e10",
+          900: "#0e0908ff",
         },
         dcciGreen: "#b8e6baff",
         dcciBrown: "#bb9182ff",
@@ -77,6 +77,12 @@ export default {
         earthyGreen: '#758A48',
         earthyLightGreen: '#899D5E',
         earthyBlue: '#2B7180',
+        grayText: "#8F8F8F",
+        headerDark: "#58412F", // don't use
+        errorRed: "#FB3939",
+        white: "#FFFFFF",
+        inputBg: "#EEEEEE",
+        inputBorder: "#ACACAC",
       },
       borderRadius: {
         lg: "var(--radius)",
