@@ -200,7 +200,7 @@ export default function LitterPage({ searchParams }: LitterPageProps) {
                             fontWeight: "bold",
                             marginBottom: "20px",
                             fontFamily: "PT Sans, sans-serif",
-                            color: "#000000",
+                            color: "#758A48",
                         }}
                     >
                         Did you observe contamination in the bins today?
@@ -214,13 +214,13 @@ export default function LitterPage({ searchParams }: LitterPageProps) {
                                 width: "100%",
                                 height: "57px",
                                 borderRadius: "16px",
-                                backgroundColor: litterData.contamination === true ? "#37BA58" : "#FFFFFF",
-                                border: "1px solid #00723B",
+                                backgroundColor: litterData.contamination === true ? "#758A48" : "#FFFFFF",
+                                border: "1px solid #758A48",
                                 boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
                                 fontSize: "20px",
                                 fontWeight: "bold",
                                 fontFamily: "PT Sans, sans-serif",
-                                color: "#000000",
+                                color: litterData.contamination === true ? "#FFFFFF" : "#758A48", // white text if selected, green if not
                                 cursor: "pointer",
                                 display: "flex",
                                 alignItems: "center",
@@ -237,13 +237,13 @@ export default function LitterPage({ searchParams }: LitterPageProps) {
                                 width: "100%",
                                 height: "57px",
                                 borderRadius: "16px",
-                                backgroundColor: litterData.contamination === false ? "#37BA58" : "#FFFFFF",
-                                border: "1px solid #00723B",
+                                backgroundColor: litterData.contamination === false ? "#758A48" : "#FFFFFF",
+                                border: "1px solid #758A48",
                                 boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
                                 fontSize: "20px",
                                 fontWeight: "bold",
                                 fontFamily: "PT Sans, sans-serif",
-                                color: "#000000",
+                                color: litterData.contamination === false ? "#FFFFFF" : "#758A48", // white text if selected, green if not
                                 cursor: "pointer",
                                 display: "flex",
                                 alignItems: "center",
@@ -266,7 +266,7 @@ export default function LitterPage({ searchParams }: LitterPageProps) {
                                     fontWeight: "bold",
                                     marginBottom: "20px",
                                     fontFamily: "PT Sans, sans-serif",
-                                    color: "#000000",
+                                    color: "#758A48", 
                                 }}
                             >
                                 Which bins had contamination?
@@ -280,13 +280,13 @@ export default function LitterPage({ searchParams }: LitterPageProps) {
                                         width: "100%",
                                         height: "57px",
                                         borderRadius: "16px",
-                                        backgroundColor: litterData.bin1Contam ? "#37BA58" : "#FFFFFF",
-                                        border: "1px solid #00723B",
+                                        backgroundColor: litterData.bin1Contam ? "#758A48" : "#FFFFFF",
+                                        border: "1px solid #758A48",
                                         boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
                                         fontSize: "20px",
                                         fontWeight: "bold",
                                         fontFamily: "PT Sans, sans-serif",
-                                        color: "#000000",
+                                        color: litterData.bin1Contam ? "#FFFFFF" : "#758A48", // white text if selected, green if not
                                         cursor: "pointer",
                                         display: "flex",
                                         alignItems: "center",
@@ -303,13 +303,13 @@ export default function LitterPage({ searchParams }: LitterPageProps) {
                                         width: "100%",
                                         height: "57px",
                                         borderRadius: "16px",
-                                        backgroundColor: litterData.bin2Contam ? "#37BA58" : "#FFFFFF",
-                                        border: "1px solid #00723B",
+                                        backgroundColor: litterData.bin2Contam ? "#758A48" : "#FFFFFF",
+                                        border: "1px solid #758A48",
                                         boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
                                         fontSize: "20px",
                                         fontWeight: "bold",
                                         fontFamily: "PT Sans, sans-serif",
-                                        color: "#000000",
+                                        color: litterData.bin2Contam ? "#FFFFFF" : "#758A48", // white text if selected, green if not
                                         cursor: "pointer",
                                         display: "flex",
                                         alignItems: "center",
@@ -326,13 +326,13 @@ export default function LitterPage({ searchParams }: LitterPageProps) {
                                         width: "100%",
                                         height: "57px",
                                         borderRadius: "16px",
-                                        backgroundColor: litterData.bin3Contam ? "#37BA58" : "#FFFFFF",
-                                        border: "1px solid #00723B",
+                                        backgroundColor: litterData.bin3Contam ? "#758A48" : "#FFFFFF",
+                                        border: "1px solid #758A48",
                                         boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
                                         fontSize: "20px",
                                         fontWeight: "bold",
                                         fontFamily: "PT Sans, sans-serif",
-                                        color: "#000000",
+                                        color: litterData.bin3Contam ? "#FFFFFF" : "#758A48", // white text if selected, green if not
                                         cursor: "pointer",
                                         display: "flex",
                                         alignItems: "center",
@@ -349,13 +349,13 @@ export default function LitterPage({ searchParams }: LitterPageProps) {
                                         width: "100%",
                                         height: "57px",
                                         borderRadius: "16px",
-                                        backgroundColor: litterData.bin4Contam ? "#37BA58" : "#FFFFFF",
-                                        border: "1px solid #00723B",
+                                        backgroundColor: litterData.bin4Contam ? "#758A48" : "#FFFFFF",
+                                        border: "1px solid #758A48",
                                         boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
                                         fontSize: "20px",
                                         fontWeight: "bold",
                                         fontFamily: "PT Sans, sans-serif",
-                                        color: "#000000",
+                                        color: litterData.bin4Contam ? "#FFFFFF" : "#758A48", // white text if selected, green if not
                                         cursor: "pointer",
                                         display: "flex",
                                         alignItems: "center",
@@ -375,7 +375,7 @@ export default function LitterPage({ searchParams }: LitterPageProps) {
                                     fontWeight: "bold",
                                     marginBottom: "20px",
                                     fontFamily: "PT Sans, sans-serif",
-                                    color: "#000000",
+                                    color: "#758A48",
                                 }}
                             >
                                 What type of contamination was observed?
@@ -389,13 +389,13 @@ export default function LitterPage({ searchParams }: LitterPageProps) {
                                         width: "100%",
                                         height: "57px",
                                         borderRadius: "16px",
-                                        backgroundColor: litterData.plasticTrash ? "#37BA58" : "#FFFFFF",
-                                        border: "1px solid #00723B",
+                                        backgroundColor: litterData.plasticTrash ? "#758A48" : "#FFFFFF",
+                                        border: "1px solid #758A48",
                                         boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
                                         fontSize: "20px",
                                         fontWeight: "bold",
                                         fontFamily: "PT Sans, sans-serif",
-                                        color: "#000000",
+                                        color: litterData.plasticTrash ? "#FFFFFF" : "#758A48", // white text if selected, green if not
                                         cursor: "pointer",
                                         display: "flex",
                                         alignItems: "center",
@@ -412,13 +412,13 @@ export default function LitterPage({ searchParams }: LitterPageProps) {
                                         width: "100%",
                                         height: "57px",
                                         borderRadius: "16px",
-                                        backgroundColor: litterData.foodStickers ? "#37BA58" : "#FFFFFF",
-                                        border: "1px solid #00723B",
+                                        backgroundColor: litterData.foodStickers ? "#758A48" : "#FFFFFF",
+                                        border: "1px solid #758A48",
                                         boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
                                         fontSize: "20px",
                                         fontWeight: "bold",
                                         fontFamily: "PT Sans, sans-serif",
-                                        color: "#000000",
+                                        color: litterData.foodStickers ? "#FFFFFF" : "#758A48", // white text if selected, green if not
                                         cursor: "pointer",
                                         display: "flex",
                                         alignItems: "center",
@@ -435,13 +435,13 @@ export default function LitterPage({ searchParams }: LitterPageProps) {
                                         width: "100%",
                                         height: "57px",
                                         borderRadius: "16px",
-                                        backgroundColor: litterData.prohibitedOr ? "#37BA58" : "#FFFFFF",
-                                        border: "1px solid #00723B",
+                                        backgroundColor: litterData.prohibitedOr ? "#758A48" : "#FFFFFF",
+                                        border: "1px solid #758A48",
                                         boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
                                         fontSize: "20px",
                                         fontWeight: "bold",
                                         fontFamily: "PT Sans, sans-serif",
-                                        color: "#000000",
+                                        color: litterData.prohibitedOr ? "#FFFFFF" : "#758A48", // white text if selected, green if not
                                         cursor: "pointer",
                                         display: "flex",
                                         alignItems: "center",
@@ -458,13 +458,13 @@ export default function LitterPage({ searchParams }: LitterPageProps) {
                                         width: "100%",
                                         height: "57px",
                                         borderRadius: "16px",
-                                        backgroundColor: litterData.otherTrash ? "#37BA58" : "#FFFFFF",
-                                        border: "1px solid #00723B",
+                                        backgroundColor: litterData.otherTrash ? "#758A48" : "#FFFFFF",
+                                        border: "1px solid #758A48",
                                         boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
                                         fontSize: "20px",
                                         fontWeight: "bold",
                                         fontFamily: "PT Sans, sans-serif",
-                                        color: "#000000",
+                                        color: litterData.otherTrash ? "#FFFFFF" : "#758A48", // white text if selected, green if not
                                         cursor: "pointer",
                                         display: "flex",
                                         alignItems: "center",
@@ -506,7 +506,7 @@ export default function LitterPage({ searchParams }: LitterPageProps) {
                                     fontWeight: "bold",
                                     marginBottom: "20px",
                                     fontFamily: "PT Sans, sans-serif",
-                                    color: "#000000",
+                                    color: "#758A48",
                                 }}
                             >
                                 Did you remove and dispose of the contamination?
@@ -520,13 +520,13 @@ export default function LitterPage({ searchParams }: LitterPageProps) {
                                         flex: 1,
                                         height: "57px",
                                         borderRadius: "26px",
-                                        backgroundColor: litterData.contaminationRemoved === true ? "#37BA58" : "#FFFFFF",
-                                        border: "1px solid #00723B",
+                                        backgroundColor: litterData.contaminationRemoved === true ? "#758A48" : "#FFFFFF",
+                                        border: "1px solid #758A48",
                                         boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
                                         fontSize: "20px",
                                         fontWeight: "bold",
                                         fontFamily: "PT Sans, sans-serif",
-                                        color: "#000000",
+                                        color: litterData.contaminationRemoved ? "#FFFFFF" : "#758A48", // white text if selected, green if not
                                         cursor: "pointer",
                                     }}
                                 >
@@ -539,13 +539,13 @@ export default function LitterPage({ searchParams }: LitterPageProps) {
                                         flex: 1,
                                         height: "57px",
                                         borderRadius: "26px",
-                                        backgroundColor: litterData.contaminationRemoved === false ? "#37BA58" : "#FFFFFF",
-                                        border: "1px solid #00723B",
+                                        backgroundColor: litterData.contaminationRemoved === false ? "#758A48" : "#FFFFFF",
+                                        border: "1px solid #758A48",
                                         boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
                                         fontSize: "20px",
                                         fontWeight: "bold",
                                         fontFamily: "PT Sans, sans-serif",
-                                        color: "#000000",
+                                        color: litterData.contaminationRemoved == false ? "#FFFFFF" : "#758A48", // white text if selected, green if not
                                         cursor: "pointer",
                                     }}
                                 >
@@ -579,7 +579,7 @@ export default function LitterPage({ searchParams }: LitterPageProps) {
                     width: "100%",
                     height: "57px",
                     backgroundColor: "#FFFFFF",
-                    border: "2px solid #37BA58",
+                    border: "2px solid #758A48",
                     borderRadius: "69px",
                     display: "flex",
                     alignItems: "center",
@@ -594,7 +594,7 @@ export default function LitterPage({ searchParams }: LitterPageProps) {
                     style={{
                         fontSize: "32px",
                         fontFamily: "Lalezar, sans-serif",
-                        color: "#37BA58",
+                        color: "#758A48",
                     }}
                 >
                     NEXT
@@ -603,7 +603,7 @@ export default function LitterPage({ searchParams }: LitterPageProps) {
                     style={{
                         width: "30px",
                         height: "30px",
-                        color: "#37BA58",
+                        color: "#758A48",
                     }}
                 />
             </button>
