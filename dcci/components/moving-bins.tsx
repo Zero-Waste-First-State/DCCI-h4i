@@ -92,6 +92,7 @@ export default function MovingBins({ searchParams }: MovingBinsProps) {
               fontWeight: "bold",
               cursor: "pointer",
               display: "flex",
+              color: taskData[b.field as keyof TaskData] ? "#FFFFFF" : "#758A48", // makes text of buttons green instead of default black
               alignItems: "center",
               justifyContent: "center",
             }}
