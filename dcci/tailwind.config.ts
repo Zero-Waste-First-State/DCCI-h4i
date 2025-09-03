@@ -71,7 +71,7 @@ export default {
         dcciBlueGray: "#9fcde4ff",
         dcciLightGray: "#abababff",
         PrettyPink: "#FCC6BB",
-        earthyLightBrown: '#916A4F',
+        earthyLightBrown: '#916A4F', // not using?
         earthyTan: '#E1CAB2',
         earthyBrown: '#76583F',
         earthyGreen: '#758A48',

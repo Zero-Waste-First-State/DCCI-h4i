@@ -66,7 +66,7 @@ export default function Page() {
         animate={{ x: 0, opacity: 1 }}
         exit={{ x: -300, opacity: 0 }}
         transition={{ duration: 0.4, ease: "easeInOut" }}
-        className={`relative ${lalezar.className} bg-earthyTan rounded-[21px] border-4 border-earthyLightBrown`}
+        className={`relative ${lalezar.className} bg-earthyTan rounded-[21px] border-4 border-earthyBrown`}
         style={{ width: "428px", height: "926px" }}
       >
         {/* Back Arrow */}

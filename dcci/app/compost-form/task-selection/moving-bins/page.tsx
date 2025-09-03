@@ -22,7 +22,8 @@ export default function MovingBinsPage() {
         width: "428px",
         height: "1132px",
         margin: "0 auto",
-        backgroundColor: "#FFFFFF",
+        backgroundColor: "#E1CAB2",
+        border: "4px solid #76583F",
         borderRadius: "21px",
         padding: "24px",
         fontFamily: "PT Sans, sans-serif",
@@ -64,7 +65,7 @@ export default function MovingBinsPage() {
           left: "117px",
           fontSize: "48px",
           fontFamily: "Lalezar, sans-serif",
-          color: "#000000",
+          color: "#76583F", // earthyBrown
         }}
       >
         Compost Log:
@@ -77,7 +78,7 @@ export default function MovingBinsPage() {
           left: "117px",
           fontSize: "36px",
           fontFamily: "Lalezar, sans-serif",
-          color: "#8F8F8F",
+          color: "#758A48",
         }}
       >
         Move Bins
