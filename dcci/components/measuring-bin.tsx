@@ -2,7 +2,6 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { parseFormDataFromURL, type FormData } from "@/lib/utils";
-
 import { FaArrowRight } from "react-icons/fa";
 
 interface MeasuringBinProps {
@@ -216,43 +215,27 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
   };
 
   if (!formData) {
-    return (
-      <div style={{ textAlign: "center", padding: "20px" }}>
-        <p style={{ color: "#FB3939", fontFamily: "PT Sans, sans-serif" }}>{message}</p>
-      </div>
-    );
+    return <div style={{ textAlign: "center", padding: "20px", color: "#FB3939", fontFamily: "PT Sans, sans-serif" }}>{message}</div>;
   }
+
+  const formIsValid = isFormValid(); // compute once per render. trying to fix issue where button doesn't work
 
   return (
     <div style={{ width: "100%" }}>
       <form onSubmit={handleSubmit}>
+        {/* Bin Type */}
         <div style={{ marginBottom: "30px" }}>
-          <label
-            style={{
-              display: "block",
-              fontSize: "24px",
-              fontWeight: "bold",
-              marginBottom: "10px",
-              fontFamily: "PT Sans, sans-serif",
-              color: "#00723B",
-            }}
-          >
+          <label style={{ display: "block", fontSize: "24px", fontWeight: "bold", marginBottom: "10px", fontFamily: "PT Sans, sans-serif", color: "#758A48" }}>
             Bin Type
           </label>
           <select
-            value={taskData.binType}
+          value={taskData.binType}
             onChange={(e) => updateTaskData('binType', e.target.value)}
-            aria-label="Select bin type"
             style={{
-              width: "100%",
-              height: "57px",
-              borderRadius: "16px",
-              backgroundColor: "#FFFFFF",
-              border: "1px solid #ACACAC",
-              fontSize: "20px",
-              padding: "0 12px",
-              fontFamily: "PT Sans, sans-serif",
-              color: "#8F8F8F",
+              width: "100%", height: "57px", borderRadius: "16px",
+              backgroundColor: "#ffffff", border: "2px solid #758A48",
+              fontSize: "20px", padding: "0 12px", fontFamily: "PT Sans, sans-serif",
+              color: "#758A48"
             }}
             required
           >
@@ -265,608 +248,67 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
           </select>
         </div>
 
-                 {/* Temperature Fields */}
-         {taskData.binType === "bin_4" && (
-           <div style={{ marginBottom: "30px" }}>
-             <h3
-               style={{
-                 fontSize: "24px",
-                 fontWeight: "bold",
-                 marginBottom: "20px",
-                 fontFamily: "PT Sans, sans-serif",
-                 color: "#000000",
-               }}
-             >
-               Bin 4 Pile Temperature (°F)
-             </h3>
-
-             <div style={{ marginBottom: "20px" }}>
-               <label
-                 style={{
-                   display: "block",
-                   fontSize: "20px",
-                   marginBottom: "8px",
-                   fontFamily: "PT Sans, sans-serif",
-                   color: "#00723B",
-                 }}
-               >
-                 Middle <span style={{ color: "#FB3939" }}>*</span>
-               </label>
-               <input
-                 type="number"
-                 value={taskData.tempMiddle}
-                 onChange={(e) => updateTaskData('tempMiddle', e.target.value)}
-                 placeholder="°F"
-                 style={{
-                   width: "100%",
-                   height: "57px",
-                   borderRadius: "16px",
-                   backgroundColor: "#EEEEEE",
-                   border: "1px solid #ACACAC",
-                   fontSize: "20px",
-                   padding: "0 12px",
-                   fontFamily: "PT Sans, sans-serif",
-                   color: "#8F8F8F",
-                 }}
-                 required
-               />
-             </div>
-           </div>
-         )}
-
-         {/* Bin 4 Squeeze Test */}
-         {taskData.binType === "bin_4" && (
-           <div style={{ marginBottom: "30px" }}>
-             <h3
-               style={{
-                 fontSize: "24px",
-                 fontWeight: "bold",
-                 marginBottom: "20px",
-                 fontFamily: "PT Sans, sans-serif",
-                 color: "#000000",
-               }}
-             >
-               Moisture/Squeeze Test
-             </h3>
-
-             <div style={{ marginBottom: "20px" }}>
-               <label
-                 style={{
-                   display: "block",
-                   fontSize: "20px",
-                   marginBottom: "8px",
-                   fontFamily: "PT Sans, sans-serif",
-                   color: "#00723B",
-                 }}
-               >
-                 Middle <span style={{ color: "#FB3939" }}>*</span>
-               </label>
-               <select
-                 value={taskData.middleSqueeze}
-                 onChange={(e) => updateTaskData('middleSqueeze', e.target.value)}
-                 aria-label="Select middle squeeze test result for bin 4"
-                 style={{
-                   width: "100%",
-                   height: "57px",
-                   borderRadius: "16px",
-                   backgroundColor: "#EEEEEE",
-                   border: "1px solid #ACACAC",
-                   fontSize: "18px",
-                   padding: "0 12px",
-                   fontFamily: "PT Sans, sans-serif",
-                   color: "#8F8F8F",
-                 }}
-               >
-                 <option value="">Select</option>
-                 <option value="too_dry">Too Dry</option>
-                 <option value="good">Good</option>
-                 <option value="too_wet">Too Wet</option>
-               </select>
-               <input
-                 type="text"
-                 value={taskData.middleCorrectiveActions}
-                 onChange={(e) => updateTaskData('middleCorrectiveActions', e.target.value)}
-                 placeholder="Corrective actions..."
-                 style={{
-                   width: "100%",
-                   height: "50px",
-                   borderRadius: "8px",
-                   backgroundColor: "#EEEEEE",
-                   border: "1px solid #ACACAC",
-                   fontSize: "16px",
-                   padding: "0 10px",
-                   fontFamily: "PT Sans, sans-serif",
-                   color: "#8F8F8F",
-                   marginTop: "8px",
-                 }}
-               />
-             </div>
-           </div>
-         )}
-
-        {(taskData.binType === "bin_1" || taskData.binType === "bin_2" || taskData.binType === "bin_3") && (
-          <div style={{ marginBottom: "30px" }}>
-            <h3
-              style={{
-                fontSize: "24px",
-                fontWeight: "bold",
-                marginBottom: "20px",
-                fontFamily: "PT Sans, sans-serif",
-                color: "#000000",
-              }}
-            >
-              {`Bin ${taskData.binType === "bin_1" ? "1" : taskData.binType === "bin_2" ? "2" : "3"} Pile Temperature (°F)`}
-            </h3>
-
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "12px", marginBottom: "20px" }}>
-              <div>
-                <label
-                  style={{
-                    display: "block",
-                    fontSize: "16px",
-                    marginBottom: "8px",
-                    fontFamily: "PT Sans, sans-serif",
-                    color: "#00723B",
-                  }}
-                >
-                  Left Side <span style={{ color: "#FB3939" }}>*</span>
-                </label>
-                <input
-                  type="number"
-                  value={taskData.tempLeft}
-                  onChange={(e) => updateTaskData('tempLeft', e.target.value)}
-                  placeholder="°F"
-                  style={{
-                    width: "100%",
-                    height: "57px",
-                    borderRadius: "16px",
-                    backgroundColor: "#EEEEEE",
-                    border: "1px solid #ACACAC",
-                    fontSize: "18px",
-                    padding: "0 12px",
-                    fontFamily: "PT Sans, sans-serif",
-                    color: "#8F8F8F",
-                  }}
-                  required
-                />
-              </div>
-              <div>
-                <label
-                  style={{
-                    display: "block",
-                    fontSize: "16px",
-                    marginBottom: "8px",
-                    fontFamily: "PT Sans, sans-serif",
-                    color: "#00723B",
-                  }}
-                >
-                  Middle <span style={{ color: "#FB3939" }}>*</span>
-                </label>
-                <input
-                  type="number"
-                  value={taskData.tempMiddle}
-                  onChange={(e) => updateTaskData('tempMiddle', e.target.value)}
-                  placeholder="°F"
-                  style={{
-                    width: "100%",
-                    height: "57px",
-                    borderRadius: "16px",
-                    backgroundColor: "#EEEEEE",
-                    border: "1px solid #ACACAC",
-                    fontSize: "18px",
-                    padding: "0 12px",
-                    fontFamily: "PT Sans, sans-serif",
-                    color: "#8F8F8F",
-                  }}
-                  required
-                />
-              </div>
-              <div>
-                <label
-                  style={{
-                    display: "block",
-                    fontSize: "16px",
-                    marginBottom: "8px",
-                    fontFamily: "PT Sans, sans-serif",
-                    color: "#00723B",
-                  }}
-                >
-                  Right Side <span style={{ color: "#FB3939" }}>*</span>
-                </label>
-                <input
-                  type="number"
-                  value={taskData.tempRight}
-                  onChange={(e) => updateTaskData('tempRight', e.target.value)}
-                  placeholder="°F"
-                  style={{
-                    width: "100%",
-                    height: "57px",
-                    borderRadius: "16px",
-                    backgroundColor: "#EEEEEE",
-                    border: "1px solid #ACACAC",
-                    fontSize: "18px",
-                    padding: "0 12px",
-                    fontFamily: "PT Sans, sans-serif",
-                    color: "#8F8F8F",
-                  }}
-                  required
-                />
-              </div>
-            </div>
-          </div>
-        )}
-
-                 {/* Squeeze Test Fields */}
-         {(taskData.binType === "bin_1" || taskData.binType === "bin_2" || taskData.binType === "bin_3") && (
-           <div style={{ marginBottom: "30px" }}>
-             <h3
-               style={{
-                 fontSize: "24px",
-                 fontWeight: "bold",
-                 marginBottom: "20px",
-                 fontFamily: "PT Sans, sans-serif",
-                 color: "#000000",
-               }}
-             >
-               Moisture/Squeeze Test
-             </h3>
-
-             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "12px", marginBottom: "20px" }}>
-               <div>
-                 <label
-                   style={{
-                     display: "block",
-                     fontSize: "16px",
-                     marginBottom: "8px",
-                     fontFamily: "PT Sans, sans-serif",
-                     color: "#00723B",
-                   }}
-                 >
-                   Left Side <span style={{ color: "#FB3939" }}>*</span>
-                 </label>
-                 <select
-                   value={taskData.leftSqueeze}
-                   onChange={(e) => updateTaskData('leftSqueeze', e.target.value)}
-                   aria-label="Select left side squeeze test result"
-                   style={{
-                     width: "100%",
-                     height: "57px",
-                     borderRadius: "16px",
-                     backgroundColor: "#EEEEEE",
-                     border: "1px solid #ACACAC",
-                     fontSize: "18px",
-                     padding: "0 12px",
-                     fontFamily: "PT Sans, sans-serif",
-                     color: "#8F8F8F",
-                   }}
-                 >
-                   <option value="">Select</option>
-                   <option value="too_dry">Too Dry</option>
-                   <option value="good">Good</option>
-                   <option value="too_wet">Too Wet</option>
-                 </select>
-                 <input
-                   type="text"
-                   value={taskData.leftCorrectiveActions}
-                   onChange={(e) => updateTaskData('leftCorrectiveActions', e.target.value)}
-                   placeholder="Corrective actions..."
-                   style={{
-                     width: "100%",
-                     height: "50px",
-                     borderRadius: "8px",
-                     backgroundColor: "#EEEEEE",
-                     border: "1px solid #ACACAC",
-                     fontSize: "16px",
-                     padding: "0 10px",
-                     fontFamily: "PT Sans, sans-serif",
-                     color: "#8F8F8F",
-                     marginTop: "8px",
-                   }}
-                 />
-               </div>
-               <div>
-                 <label
-                   style={{
-                     display: "block",
-                     fontSize: "16px",
-                     marginBottom: "8px",
-                     fontFamily: "PT Sans, sans-serif",
-                     color: "#00723B",
-                   }}
-                 >
-                   Middle <span style={{ color: "#FB3939" }}>*</span>
-                 </label>
-                 <select
-                   value={taskData.middleSqueeze}
-                   onChange={(e) => updateTaskData('middleSqueeze', e.target.value)}
-                   aria-label="Select middle squeeze test result"
-                   style={{
-                     width: "100%",
-                     height: "57px",
-                     borderRadius: "16px",
-                     backgroundColor: "#EEEEEE",
-                     border: "1px solid #ACACAC",
-                     fontSize: "18px",
-                     padding: "0 12px",
-                     fontFamily: "PT Sans, sans-serif",
-                     color: "#8F8F8F",
-                   }}
-                 >
-                   <option value="">Select</option>
-                   <option value="too_dry">Too Dry</option>
-                   <option value="good">Good</option>
-                   <option value="too_wet">Too Wet</option>
-                 </select>
-                 <input
-                   type="text"
-                   value={taskData.middleCorrectiveActions}
-                   onChange={(e) => updateTaskData('middleCorrectiveActions', e.target.value)}
-                   placeholder="Corrective actions..."
-                   style={{
-                     width: "100%",
-                     height: "50px",
-                     borderRadius: "8px",
-                     backgroundColor: "#EEEEEE",
-                     border: "1px solid #ACACAC",
-                     fontSize: "16px",
-                     padding: "0 10px",
-                     fontFamily: "PT Sans, sans-serif",
-                     color: "#8F8F8F",
-                     marginTop: "8px",
-                   }}
-                 />
-               </div>
-               <div>
-                 <label
-                   style={{
-                     display: "block",
-                     fontSize: "16px",
-                     marginBottom: "8px",
-                     fontFamily: "PT Sans, sans-serif",
-                     color: "#00723B",
-                   }}
-                 >
-                   Right Side <span style={{ color: "#FB3939" }}>*</span>
-                 </label>
-                 <select
-                   value={taskData.rightSqueeze}
-                   onChange={(e) => updateTaskData('rightSqueeze', e.target.value)}
-                   aria-label="Select right side squeeze test result"
-                   style={{
-                     width: "100%",
-                     height: "57px",
-                     borderRadius: "16px",
-                     backgroundColor: "#EEEEEE",
-                     border: "1px solid #ACACAC",
-                     fontSize: "18px",
-                     padding: "0 12px",
-                     fontFamily: "PT Sans, sans-serif",
-                     color: "#8F8F8F",
-                   }}
-                 >
-                   <option value="">Select</option>
-                   <option value="too_dry">Too Dry</option>
-                   <option value="good">Good</option>
-                   <option value="too_wet">Too Wet</option>
-                 </select>
-                 <input
-                   type="text"
-                   value={taskData.rightCorrectiveActions}
-                   onChange={(e) => updateTaskData('rightCorrectiveActions', e.target.value)}
-                   placeholder="Corrective actions..."
-                   style={{
-                     width: "100%",
-                     height: "50px",
-                     borderRadius: "8px",
-                     backgroundColor: "#EEEEEE",
-                     border: "1px solid #ACACAC",
-                     fontSize: "16px",
-                     padding: "0 10px",
-                     fontFamily: "PT Sans, sans-serif",
-                     color: "#8F8F8F",
-                     marginTop: "8px",
-                   }}
-                 />
-               </div>
-             </div>
-           </div>
-         )}
-
-                   {/* Steel Bins Squeeze Test */}
-          {taskData.binType === "steel_bins" && (
-            <div style={{ marginBottom: "30px" }}>
-              <h3
-                style={{
-                  fontSize: "24px",
-                  fontWeight: "bold",
-                  marginBottom: "20px",
-                  fontFamily: "PT Sans, sans-serif",
-                  color: "#000000",
-                }}
-              >
-                Moisture/Squeeze Test
-              </h3>
-
-              <div style={{ marginBottom: "20px" }}>
-                <label
-                  style={{
-                    display: "block",
-                    fontSize: "20px",
-                    marginBottom: "8px",
-                    fontFamily: "PT Sans, sans-serif",
-                    color: "#00723B",
-                  }}
-                >
-                  Middle <span style={{ color: "#FB3939" }}>*</span>
-                </label>
-                <select
-                  value={taskData.middleSqueeze}
-                  onChange={(e) => updateTaskData('middleSqueeze', e.target.value)}
-                  aria-label="Select middle squeeze test result for steel bins"
-                  style={{
-                    width: "100%",
-                    height: "57px",
-                    borderRadius: "16px",
-                    backgroundColor: "#EEEEEE",
-                    border: "1px solid #ACACAC",
-                    fontSize: "18px",
-                    padding: "0 12px",
-                    fontFamily: "PT Sans, sans-serif",
-                    color: "#8F8F8F",
-                  }}
-                >
-                  <option value="">Select</option>
-                  <option value="too_dry">Too Dry</option>
-                  <option value="good">Good</option>
-                  <option value="too_wet">Too Wet</option>
-                </select>
-                <input
-                  type="text"
-                  value={taskData.middleCorrectiveActions}
-                  onChange={(e) => updateTaskData('middleCorrectiveActions', e.target.value)}
-                  placeholder="Corrective actions..."
-                  style={{
-                    width: "100%",
-                    height: "50px",
-                    borderRadius: "8px",
-                    backgroundColor: "#EEEEEE",
-                    border: "1px solid #ACACAC",
-                    fontSize: "16px",
-                    padding: "0 10px",
-                    fontFamily: "PT Sans, sans-serif",
-                    color: "#8F8F8F",
-                    marginTop: "8px",
-                  }}
-                />
-              </div>
-            </div>
-          )}
-
         {/* Mix Options */}
         {taskData.binType && (
           <div style={{ marginBottom: "30px" }}>
-            <h3
-              style={{
-                fontSize: "24px",
-                fontWeight: "bold",
-                marginBottom: "20px",
-                fontFamily: "PT Sans, sans-serif",
-                color: "#000000",
-              }}
-            >
+            <h3 style={{ fontSize: "24px", fontWeight: "bold", marginBottom: "20px", fontFamily: "PT Sans, sans-serif", color: "#758A48" }}>
               Did you mix the material?
             </h3>
-            <p
-              style={{
-                fontSize: "20px",
-                marginBottom: "20px",
-                fontFamily: "PT Sans, sans-serif",
-                color: "#8F8F8F",
-              }}
-            >
-              (Please select one)
-            </p>
-
-            <div style={{ marginBottom: "20px" }}>
-              {(() => {
-                const binNumber = taskData.binType === "bin_1" ? "1" : 
-                                 taskData.binType === "bin_2" ? "2" : 
-                                 taskData.binType === "bin_3" ? "3" : "";
-                
-                                 const mixOptions = binNumber ? [
-                   `Yes, the material was mixed while being added to Bin ${binNumber}`,
-                   `Yes, the material was mixed within Bin ${binNumber}`,
-                   'No'
-                 ] : taskData.binType === "steel_bins" ? [
-                   'Yes, the material was mixed while being added to the Steel Bins',
-                   'Yes, the material was mixed within the Steel Bins',
-                   'No'
-                 ] : taskData.binType === "bin_4" ? [
-                   'Yes, the material was mixed while being added to Bin 4',
-                   'Yes, the material was mixed within Bin 4',
-                   'No'
-                 ] : [];
-
-                                return mixOptions.map(option => (
-          <button
-                    key={option}
-            type="button"
-                    onClick={() => updateTaskData('mix', taskData.mix === option ? "" : option)}
-                    style={{
-                      display: "block",
-                      width: "100%",
-                      height: "50px",
-                      marginBottom: "10px",
-                      borderRadius: "10px",
-                      backgroundColor: taskData.mix === option ? "#37BA58" : "#FFFFFF",
-                      border: "1px solid #00723B",
-                      fontSize: "16px",
-                      fontWeight: "bold",
-                      fontFamily: "PT Sans, sans-serif",
-                      color: "#000000",
-                      cursor: "pointer",
-                    }}
-                  >
-                    {option}
-          </button>
-                ));
-              })()}
+            <div>
+              {["Yes, mixed while adding", "Yes, mixed within bin", "No"].map(option => (
+                <button
+                  key={option}
+                  type="button"
+                  onClick={() => updateTaskData('mix', taskData.mix === option ? "" : option)}
+                  style={{
+                    display: "block",
+                    width: "100%",
+                    height: "50px",
+                    marginBottom: "10px",
+                    borderRadius: "16px",
+                    backgroundColor: taskData.mix === option ? "#758A48" : "#ffffff",
+                    border: `2px solid ${taskData.mix === option ? "#758A48" : "#758A48"}`,
+                    fontSize: "16px",
+                    fontWeight: "bold",
+                    fontFamily: "PT Sans, sans-serif",
+                    color: taskData.mix === option ? "#FFFFFF" : "#758A48",
+                    cursor: "pointer",
+                  }}
+                >
+                  {option}
+                </button>
+              ))}
             </div>
           </div>
         )}
 
-        {message && (
-          <div
-            style={{
-              marginBottom: "20px",
-              textAlign: "center",
-              color: "#FB3939",
-              fontFamily: "PT Sans, sans-serif",
-              fontSize: "16px",
-            }}
-          >
-            {message}
-          </div>
-        )}
-      </form>
-
-      {/* Submit Button */}
-      <button
-        onClick={handleSubmit}
-        disabled={!isFormValid()}
-        style={{
-          width: "100%",
-          height: "57px",
-          backgroundColor: "#FFFFFF",
-          border: "2px solid #37BA58",
-          borderRadius: "69px",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: "16px",
-          cursor: isFormValid() ? "pointer" : "not-allowed",
-          opacity: isFormValid() ? 1 : 0.6,
-          marginTop: "20px",
-        }}
-      >
-        <span
+        {/* Submit */}
+        <button
+          type="submit"
+          disabled={!isFormValid()}
           style={{
-            fontSize: "32px",
-            fontFamily: "Lalezar, sans-serif",
-            color: "#37BA58",
+            width: "100%",
+            height: "57px",
+            backgroundColor: "#FFFFFF",
+            border: "2px solid #758A48",
+            borderRadius: "69px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: "16px",
+            cursor: isFormValid() ? "pointer" : "not-allowed",
+            opacity: isFormValid() ? 1 : 0.6,
+            marginTop: "20px",
           }}
         >
-          NEXT
-        </span>
-        <FaArrowRight
-          style={{
-            width: "30px",
-            height: "30px",
-            color: "#37BA58",
-          }}
-        />
-      </button>
+          <span style={{ fontSize: "32px", fontFamily: "Lalezar, sans-serif", color: "#758A48" }}>NEXT</span>
+          <FaArrowRight style={{ width: "30px", height: "30px", color: "#758A48" }} />
+        </button>
+      </form>
+
+      {message && <div style={{ marginTop: "20px", textAlign: "center", color: "#FB3939", fontFamily: "PT Sans, sans-serif" }}>{message}</div>}
     </div>
   );
 }
+
 
