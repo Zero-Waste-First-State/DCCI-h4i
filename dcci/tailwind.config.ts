@@ -75,7 +75,7 @@ export default {
         earthyTan: '#E1CAB2',
         earthyBrown: '#76583F',
         earthyGreen: '#758A48',
-        earthyLightGreen: '#899D5E',
+        earthyLightGreen: '#899D5E', // not using?
         earthyBlue: '#2B7180',
         grayText: "#8F8F8F",
         headerDark: "#58412F", // don't use

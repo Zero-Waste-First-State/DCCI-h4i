@@ -153,7 +153,7 @@ export default function AdditionalTasks({ searchParams }: AdditionalTasksProps) 
               fontWeight: "bold",
               marginBottom: "20px",
               fontFamily: "PT Sans, sans-serif",
-              color: "#000000",
+              color: "#758A48",
             }}
           >
             Do you have any additional tasks you&apos;d like to complete today?
@@ -168,8 +168,17 @@ export default function AdditionalTasks({ searchParams }: AdditionalTasksProps) 
           >
             Select one additional task to complete, or continue to litter assessment:
           </p>
-          
-          <div style={{ display: "flex", flexDirection: "column", gap: "15px" }}>
+
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: "15px",
+              alignItems: "center", // <-- centers buttons horizontally
+              justifyContent: "center",
+              width: "100%",         // ensures container takes full width
+            }}
+          >
             <button
               type="button"
               onClick={() => updateTaskData('addMaterial', !taskData.addMaterial)}
@@ -177,13 +186,13 @@ export default function AdditionalTasks({ searchParams }: AdditionalTasksProps) 
                 width: "100%",
                 height: "57px",
                 borderRadius: "16px",
-                backgroundColor: taskData.addMaterial ? "#37BA58" : "#FFFFFF",
-                border: "1px solid #00723B",
+                backgroundColor: taskData.addMaterial ? "#758A48" : "#FFFFFF",
+                border: "1px solid #758A48",
                 boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
                 fontSize: "20px",
                 fontWeight: "bold",
                 fontFamily: "PT Sans, sans-serif",
-                color: "#000000",
+                color: taskData.addMaterial ? "#FFFFFF" : "#758A48", // white if clicked, green if not
                 cursor: "pointer",
                 display: "flex",
                 alignItems: "center",
@@ -200,13 +209,13 @@ export default function AdditionalTasks({ searchParams }: AdditionalTasksProps) 
                 width: "100%",
                 height: "57px",
                 borderRadius: "16px",
-                backgroundColor: taskData.measureBin ? "#37BA58" : "#FFFFFF",
-                border: "1px solid #00723B",
+                backgroundColor: taskData.measureBin ? "#758A48" : "#FFFFFF",
+                border: "1px solid #758A48",
                 boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
                 fontSize: "20px",
                 fontWeight: "bold",
                 fontFamily: "PT Sans, sans-serif",
-                color: "#000000",
+                color: taskData.measureBin ? "#FFFFFF" : "#758A48", // white if clicked, green if not
                 cursor: "pointer",
                 display: "flex",
                 alignItems: "center",
@@ -223,13 +232,13 @@ export default function AdditionalTasks({ searchParams }: AdditionalTasksProps) 
                 width: "100%",
                 height: "57px",
                 borderRadius: "16px",
-                backgroundColor: taskData.moveBins ? "#37BA58" : "#FFFFFF",
-                border: "1px solid #00723B",
+                backgroundColor: taskData.moveBins ? "#758A48" : "#FFFFFF",
+                border: "1px solid #758A48",
                 boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
                 fontSize: "20px",
                 fontWeight: "bold",
                 fontFamily: "PT Sans, sans-serif",
-                color: "#000000",
+                color: taskData.moveBins ? "#FFFFFF" : "#758A48", // white if clicked, green if not
                 cursor: "pointer",
                 display: "flex",
                 alignItems: "center",
@@ -246,13 +255,13 @@ export default function AdditionalTasks({ searchParams }: AdditionalTasksProps) 
                 width: "100%",
                 height: "57px",
                 borderRadius: "16px",
-                backgroundColor: taskData.finishedCompost ? "#37BA58" : "#FFFFFF",
-                border: "1px solid #00723B",
+                backgroundColor: taskData.finishedCompost ? "#758A48" : "#FFFFFF",
+                border: "1px solid #758A48",
                 boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
                 fontSize: "20px",
                 fontWeight: "bold",
                 fontFamily: "PT Sans, sans-serif",
-                color: "#000000",
+                color: taskData.finishedCompost ? "#FFFFFF" : "#758A48", // white if clicked, green if not
                 cursor: "pointer",
                 display: "flex",
                 alignItems: "center",
@@ -287,7 +296,7 @@ export default function AdditionalTasks({ searchParams }: AdditionalTasksProps) 
           width: "100%",
           height: "57px",
           backgroundColor: "#FFFFFF",
-          border: "2px solid #37BA58",
+          border: "2px solid #758A48",
           borderRadius: "69px",
           display: "flex",
           alignItems: "center",
@@ -302,7 +311,7 @@ export default function AdditionalTasks({ searchParams }: AdditionalTasksProps) 
           style={{
             fontSize: "32px",
             fontFamily: "Lalezar, sans-serif",
-            color: "#37BA58",
+            color: "#758A48",
           }}
         >
           {taskData.addMaterial || taskData.measureBin || taskData.moveBins || taskData.finishedCompost 
@@ -313,7 +322,7 @@ export default function AdditionalTasks({ searchParams }: AdditionalTasksProps) 
           style={{
             width: "30px",
             height: "30px",
-            color: "#37BA58",
+            color: "#758A48",
           }}
         />
       </button>

@@ -22,7 +22,8 @@ export default function AdditionalTasksPage() {
         width: "428px",
         height: "1132px",
         margin: "0 auto",
-        backgroundColor: "#FFFFFF",
+        backgroundColor: "#E1CAB2ff", // earthyTan
+        border: "4px solid #76583F", // earthyBrown
         borderRadius: "21px",
         padding: "24px",
         fontFamily: "PT Sans, sans-serif",
@@ -38,7 +39,7 @@ export default function AdditionalTasksPage() {
           width: "78px",
           height: "78px",
           borderRadius: "50%",
-          backgroundColor: "#FB3939",
+          backgroundColor: "#2B7180ff", // earthyBlue
           opacity: 0.84,
           display: "flex",
           alignItems: "center",
@@ -64,7 +65,7 @@ export default function AdditionalTasksPage() {
           left: "117px",
           fontSize: "48px",
           fontFamily: "Lalezar, sans-serif",
-          color: "#000000",
+          color: "#76583F", // earthyBrown
         }}
       >
         Compost Log:
@@ -77,7 +78,7 @@ export default function AdditionalTasksPage() {
           left: "117px",
           fontSize: "36px",
           fontFamily: "Lalezar, sans-serif",
-          color: "#8F8F8F",
+          color: "#758A48", // earthyGreen
         }}
       >
         Additional Tasks
@@ -87,8 +88,10 @@ export default function AdditionalTasksPage() {
         style={{
           position: "absolute",
           top: "151px",
-          left: "26px",
+          left: "0px",
+          right: "0px",
           width: "396px",
+          margin: "0 auto", // center horizontally
         }}
       >
         <AdditionalTasks searchParams={searchParams} />
