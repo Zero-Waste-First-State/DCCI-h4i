@@ -238,6 +238,8 @@ export function FormSubmissionsTable() {
         return submissions.filter(s => s.measurements?.length);
       case 'adding_material':
         return submissions.filter(s => s.adding_material?.length);
+      case 'finished_compost':
+        return submissions.filter(s => s.finished_compost?.length);
       case 'browns_bin':
         return submissions.filter(s => s.browns_bin?.length);
       case 'contamination':
@@ -272,7 +274,7 @@ export function FormSubmissionsTable() {
   return (
     <div className="space-y-6">
                     {/* Summary Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-7 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-8 gap-4">
           <button 
             onClick={() => handleFilterClick(null)}
             className={`bg-white p-4 rounded-lg shadow transition-all duration-200 hover:shadow-lg ${
@@ -343,6 +345,27 @@ export function FormSubmissionsTable() {
             </div>
             <div className="text-gray-600">
               {activeFilter === 'moving_day' ? 'Moving Bins (Click again for table)' : 'Moving Bins'}
+            </div>
+          </button>
+          <button 
+            onClick={() => {
+              if (activeFilter === 'finished_compost') {
+                // Second click - navigate to dedicated table
+                window.location.href = '/dashboard/finished-compost';
+              } else {
+                // First click - apply filter
+                handleFilterClick('finished_compost');
+              }
+            }}
+            className={`bg-white p-4 rounded-lg shadow transition-all duration-200 hover:shadow-lg ${
+              activeFilter === 'finished_compost' ? 'ring-2 ring-green-500 hover:bg-green-50' : 'hover:bg-green-50'
+            }`}
+          >
+            <div className="text-2xl font-bold text-green-600">
+              {submissions.filter(s => s.finished_compost?.length).length}
+            </div>
+            <div className="text-gray-600">
+              {activeFilter === 'finished_compost' ? 'Finished Compost (Click again for table)' : 'Finished Compost'}
             </div>
           </button>
           <button 

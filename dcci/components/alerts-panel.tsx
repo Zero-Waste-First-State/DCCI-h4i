@@ -16,27 +16,58 @@ interface Alert {
 export function AlertsPanel() {
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const [loading, setLoading] = useState(true);
+  const [resolving, setResolving] = useState<string | null>(null);
 
   useEffect(() => {
     fetchAlerts();
   }, []);
+
+  const markAsResolved = async (alertId: string, alertType: 'issue' | 'contamination') => {
+    try {
+      setResolving(alertId);
+      const supabase = createClient();
+      
+      const tableName = alertType === 'issue' ? 'Issues' : 'Litter';
+      const idField = alertType === 'issue' ? 'issue_id' : 'litter_id';
+      const recordId = parseInt(alertId.split('-')[1]);
+      
+      const { error } = await supabase
+        .from(tableName)
+        .update({ resolved: true })
+        .eq(idField, recordId);
+      
+      if (error) {
+        console.error('Supabase update error:', error);
+        throw error;
+      }
+      
+      // Refresh alerts to remove the resolved one
+      await fetchAlerts();
+    } catch (err) {
+      console.error('Error marking alert as resolved:', err);
+    } finally {
+      setResolving(null);
+    }
+  };
 
   const fetchAlerts = async () => {
     try {
       setLoading(true);
       const supabase = createClient();
 
-      // Fetch recent issues and contamination records separately
+      // Fetch recent issues and contamination records separately (only unresolved)
       const [issuesResult, contaminationResult, submissionsResult] = await Promise.all([
         supabase
           .from('Issues')
           .select('*')
+          .eq('resolved', false)
           .order('issue_id', { ascending: false })
           .limit(10),
         
         supabase
           .from('Litter')
           .select('*')
+          .eq('resolved', false)
           .order('litter_id', { ascending: false })
           .limit(10),
 
@@ -70,6 +101,39 @@ export function AlertsPanel() {
       console.log('Issues data:', issuesResult.data);
       console.log('Contamination data:', contaminationResult.data);
       console.log('Submissions data:', submissionsResult.data);
+      console.log('Issues count:', issuesResult.data?.length || 0);
+      console.log('Contamination count:', contaminationResult.data?.length || 0);
+      
+      // Debug: Check if resolved column exists
+      if (issuesResult.data && issuesResult.data.length > 0) {
+        console.log('Issues table columns:', Object.keys(issuesResult.data[0]));
+        console.log('Sample issue resolved value:', issuesResult.data[0].resolved);
+        console.log('Issues table has resolved column:', 'resolved' in issuesResult.data[0]);
+      }
+      if (contaminationResult.data && contaminationResult.data.length > 0) {
+        console.log('Litter table columns:', Object.keys(contaminationResult.data[0]));
+        console.log('Sample contamination resolved value:', contaminationResult.data[0].resolved);
+        console.log('Litter table has resolved column:', 'resolved' in contaminationResult.data[0]);
+      }
+      
+      // Debug: Check if we have any data at all
+      if ((issuesResult.data?.length || 0) === 0 && (contaminationResult.data?.length || 0) === 0) {
+        console.log('No data found with resolved filter, trying without filter...');
+        const [allIssuesResult, allContaminationResult] = await Promise.all([
+          supabase.from('Issues').select('*').limit(3),
+          supabase.from('Litter').select('*').limit(3)
+        ]);
+        console.log('All issues (first 3):', allIssuesResult.data);
+        console.log('All contamination (first 3):', allContaminationResult.data);
+        
+        // Check if resolved column exists
+        if (allIssuesResult.data && allIssuesResult.data.length > 0) {
+          console.log('Issues table columns:', Object.keys(allIssuesResult.data[0]));
+        }
+        if (allContaminationResult.data && allContaminationResult.data.length > 0) {
+          console.log('Litter table columns:', Object.keys(allContaminationResult.data[0]));
+        }
+      }
 
       const alerts: Alert[] = [];
 
@@ -206,9 +270,18 @@ export function AlertsPanel() {
                     <span className="text-sm font-medium text-gray-900">{alert.site}</span>
                   </div>
                   <p className="mt-1 text-sm text-gray-600">{alert.description}</p>
-                  <div className="mt-2 flex items-center space-x-4 text-xs text-gray-500">
-                    <span>{alert.date_time}</span>
-                    <span>by {alert.user}</span>
+                  <div className="mt-2 flex items-center justify-between">
+                    <div className="flex items-center space-x-4 text-xs text-gray-500">
+                      <span>{alert.date_time}</span>
+                      <span>by {alert.user}</span>
+                    </div>
+                    <button
+                      onClick={() => markAsResolved(alert.id, alert.type)}
+                      disabled={resolving === alert.id}
+                      className="px-3 py-1 bg-green-600 text-white text-xs rounded hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                    >
+                      {resolving === alert.id ? 'Resolving...' : 'Mark as Resolved'}
+                    </button>
                   </div>
                 </div>
               </div>

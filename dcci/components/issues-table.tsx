@@ -13,6 +13,7 @@ interface IssueRecord {
   other?: string;
   litter?: boolean;
   litter_desc?: string;
+  resolved?: boolean;
 }
 
 interface FormSubmission {
@@ -31,10 +32,36 @@ export function IssuesTable() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedIssue, setSelectedIssue] = useState<IssueRecord | null>(null);
+  const [toggling, setToggling] = useState<number | null>(null);
 
   useEffect(() => {
     fetchData();
   }, []);
+
+  const toggleResolved = async (issueId: number, currentStatus: boolean) => {
+    try {
+      setToggling(issueId);
+      const supabase = createClient();
+      
+      const { error } = await supabase
+        .from('Issues')
+        .update({ resolved: !currentStatus })
+        .eq('issue_id', issueId);
+      
+      if (error) throw error;
+      
+      // Update local state
+      setIssues(prev => prev.map(issue => 
+        issue.issue_id === issueId 
+          ? { ...issue, resolved: !currentStatus }
+          : issue
+      ));
+    } catch (err) {
+      console.error('Error toggling resolved status:', err);
+    } finally {
+      setToggling(null);
+    }
+  };
 
   const fetchData = async () => {
     try {
@@ -152,6 +179,9 @@ export function IssuesTable() {
                   Issues Summary
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Status
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Actions
                 </th>
               </tr>
@@ -179,6 +209,19 @@ export function IssuesTable() {
                           {getIssuesSummary(issue)}
                         </div>
                       </div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                      <button
+                        onClick={() => toggleResolved(issue.issue_id, issue.resolved || false)}
+                        disabled={toggling === issue.issue_id}
+                        className={`px-2 py-1 rounded-full text-xs font-medium transition-colors ${
+                          issue.resolved
+                            ? 'bg-green-100 text-green-800 hover:bg-green-200'
+                            : 'bg-red-100 text-red-800 hover:bg-red-200'
+                        } disabled:opacity-50 disabled:cursor-not-allowed`}
+                      >
+                        {toggling === issue.issue_id ? 'Updating...' : (issue.resolved ? 'Resolved' : 'Unresolved')}
+                      </button>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                       <button
