@@ -17,7 +17,7 @@ export function DashboardSidebar({ user }: SidebarProps) {
   const navigation = [
     { name: "Home", href: "/dashboard", icon: "🏠" },
     { name: "Reports", href: "/dashboard/reports", icon: "📊" },
-    { name: "Logs", href: "/dashboard/logs", icon: "📋" },
+    { name: "Logs", href: "/dashboard/log", icon: "📋" },
     { name: "Settings", href: "/dashboard/settings", icon: "⚙️" },
   ];
 
