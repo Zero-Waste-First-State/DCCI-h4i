@@ -35,10 +35,53 @@ export function ContaminationTable() {
   const [error, setError] = useState<string | null>(null);
   const [selectedContamination, setSelectedContamination] = useState<ContaminationRecord | null>(null);
   const [toggling, setToggling] = useState<number | null>(null);
+  const [showResolveModal, setShowResolveModal] = useState(false);
+  const [contaminationToResolve, setContaminationToResolve] = useState<ContaminationRecord | null>(null);
+  const [contaminationRemoved, setContaminationRemoved] = useState<boolean>(false);
 
   useEffect(() => {
     fetchData();
   }, []);
+
+  const showResolveConfirmation = (contamination: ContaminationRecord) => {
+    setContaminationToResolve(contamination);
+    setContaminationRemoved(contamination.contamination_removed || false);
+    setShowResolveModal(true);
+  };
+
+  const confirmResolve = async () => {
+    if (!contaminationToResolve) return;
+    
+    try {
+      setToggling(contaminationToResolve.litter_id);
+      const supabase = createClient();
+      
+      const { error } = await supabase
+        .from('Litter')
+        .update({ 
+          resolved: true, 
+          contamination_removed: contaminationRemoved 
+        })
+        .eq('litter_id', contaminationToResolve.litter_id);
+      
+      if (error) throw error;
+      
+      // Update local state
+      setContaminations(prev => prev.map(contamination => 
+        contamination.litter_id === contaminationToResolve.litter_id 
+          ? { ...contamination, resolved: true, contamination_removed: contaminationRemoved }
+          : contamination
+      ));
+      
+      // Close modal
+      setShowResolveModal(false);
+      setContaminationToResolve(null);
+    } catch (err) {
+      console.error('Error resolving contamination:', err);
+    } finally {
+      setToggling(null);
+    }
+  };
 
   const toggleResolved = async (litterId: number, currentStatus: boolean) => {
     try {
@@ -222,17 +265,19 @@ export function ContaminationTable() {
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      <button
-                        onClick={() => toggleResolved(contamination.litter_id, contamination.resolved || false)}
-                        disabled={toggling === contamination.litter_id}
-                        className={`px-2 py-1 rounded-full text-xs font-medium transition-colors ${
-                          contamination.resolved
-                            ? 'bg-green-100 text-green-800 hover:bg-green-200'
-                            : 'bg-red-100 text-red-800 hover:bg-red-200'
-                        } disabled:opacity-50 disabled:cursor-not-allowed`}
-                      >
-                        {toggling === contamination.litter_id ? 'Updating...' : (contamination.resolved ? 'Resolved' : 'Unresolved')}
-                      </button>
+                      {contamination.resolved ? (
+                        <span className="px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                          Resolved
+                        </span>
+                      ) : (
+                        <button
+                          onClick={() => showResolveConfirmation(contamination)}
+                          disabled={toggling === contamination.litter_id}
+                          className="px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800 hover:bg-red-200 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                        >
+                          {toggling === contamination.litter_id ? 'Resolving...' : 'Resolve'}
+                        </button>
+                      )}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                       <button
@@ -379,8 +424,173 @@ export function ContaminationTable() {
               </div>
             </div>
           </div>
-        </div>
-      )}
-    </div>
-  );
-}
+         </div>
+       )}
+
+       {/* Resolve Confirmation Modal */}
+       {showResolveModal && contaminationToResolve && (
+         <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+           <div className="relative top-20 mx-auto p-5 border w-11/12 max-w-4xl shadow-lg rounded-md bg-white">
+             <div className="mt-3">
+               <div className="flex justify-between items-center mb-4">
+                 <div>
+                   <h3 className="text-lg font-medium text-gray-900">
+                     Confirm Contamination Resolution
+                   </h3>
+                   <p className="text-sm text-gray-600 mt-1">
+                     Please review the contamination details below before marking as resolved
+                   </p>
+                 </div>
+                 <button
+                   onClick={() => {
+                     setShowResolveModal(false);
+                     setContaminationToResolve(null);
+                   }}
+                   className="text-gray-400 hover:text-gray-600"
+                   aria-label="Close modal"
+                   title="Close modal"
+                 >
+                   <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                   </svg>
+                 </button>
+               </div>
+
+               <div className="space-y-4 text-black">
+                 {/* Basic Info */}
+                 <div className="grid grid-cols-2 gap-4">
+                   <div>
+                     <label className="block text-sm font-medium text-gray-700">Submission ID</label>
+                     <p className="mt-1 text-sm text-black">{contaminationToResolve.submission_id}</p>
+                   </div>
+                   <div>
+                     <label className="block text-sm font-medium text-gray-700">Contamination ID</label>
+                     <p className="mt-1 text-sm text-black">{contaminationToResolve.litter_id}</p>
+                   </div>
+                 </div>
+
+                 {/* Contamination Details */}
+                 <div>
+                   <h4 className="text-md font-medium text-black mb-2">Contamination Details</h4>
+                   {!contaminationRemoved && (
+                     <div className="mb-4 p-3 bg-yellow-50 border border-yellow-200 rounded">
+                       <p className="text-sm text-yellow-800 font-medium">
+                         ⚠️ You must mark the contamination as removed before resolving this alert.
+                       </p>
+                     </div>
+                   )}
+                   <div className="grid grid-cols-2 gap-4">
+                     <div className={`p-3 rounded border ${contaminationToResolve.bin_1_contaminated ? 'bg-red-50 border-red-200' : 'bg-gray-50 border-gray-200'}`}>
+                       <p className="text-sm font-medium text-gray-700">Bin 1</p>
+                       <p className={`font-semibold ${contaminationToResolve.bin_1_contaminated ? 'text-red-800' : 'text-gray-500'}`}>
+                         {contaminationToResolve.bin_1_contaminated ? 'Contaminated' : 'Clean'}
+                       </p>
+                     </div>
+                     <div className={`p-3 rounded border ${contaminationToResolve.bin_2_contaminated ? 'bg-red-50 border-red-200' : 'bg-gray-50 border-gray-200'}`}>
+                       <p className="text-sm font-medium text-gray-700">Bin 2</p>
+                       <p className={`font-semibold ${contaminationToResolve.bin_2_contaminated ? 'text-red-800' : 'text-gray-500'}`}>
+                         {contaminationToResolve.bin_2_contaminated ? 'Contaminated' : 'Clean'}
+                       </p>
+                     </div>
+                     <div className={`p-3 rounded border ${contaminationToResolve.bin_3_contaminated ? 'bg-red-50 border-red-200' : 'bg-gray-50 border-gray-200'}`}>
+                       <p className="text-sm font-medium text-gray-700">Bin 3</p>
+                       <p className={`font-semibold ${contaminationToResolve.bin_3_contaminated ? 'text-red-800' : 'text-gray-500'}`}>
+                         {contaminationToResolve.bin_3_contaminated ? 'Contaminated' : 'Clean'}
+                       </p>
+                     </div>
+                     <div className={`p-3 rounded border ${contaminationToResolve.bin_4_contaminated ? 'bg-red-50 border-red-200' : 'bg-gray-50 border-gray-200'}`}>
+                       <p className="text-sm font-medium text-gray-700">Bin 4</p>
+                       <p className={`font-semibold ${contaminationToResolve.bin_4_contaminated ? 'text-red-800' : 'text-gray-500'}`}>
+                         {contaminationToResolve.bin_4_contaminated ? 'Contaminated' : 'Clean'}
+                       </p>
+                     </div>
+                   </div>
+                   <div className="mt-4 grid grid-cols-2 gap-4">
+                     <div className={`p-3 rounded border ${contaminationToResolve.plastic_trash ? 'bg-orange-50 border-orange-200' : 'bg-gray-50 border-gray-200'}`}>
+                       <p className="text-sm font-medium text-gray-700">Plastic Trash</p>
+                       <p className={`font-semibold ${contaminationToResolve.plastic_trash ? 'text-orange-800' : 'text-gray-500'}`}>
+                         {contaminationToResolve.plastic_trash ? 'Found' : 'Not found'}
+                       </p>
+                     </div>
+                     <div className={`p-3 rounded border ${contaminationToResolve.food_stickers ? 'bg-orange-50 border-orange-200' : 'bg-gray-50 border-gray-200'}`}>
+                       <p className="text-sm font-medium text-gray-700">Food Stickers</p>
+                       <p className={`font-semibold ${contaminationToResolve.food_stickers ? 'text-orange-800' : 'text-gray-500'}`}>
+                         {contaminationToResolve.food_stickers ? 'Found' : 'Not found'}
+                       </p>
+                     </div>
+                     <div className={`p-3 rounded border ${contaminationToResolve.prohibited_organics ? 'bg-orange-50 border-orange-200' : 'bg-gray-50 border-gray-200'}`}>
+                       <p className="text-sm font-medium text-gray-700">Prohibited Organics</p>
+                       <p className={`font-semibold ${contaminationToResolve.prohibited_organics ? 'text-orange-800' : 'text-gray-500'}`}>
+                         {contaminationToResolve.prohibited_organics ? 'Found' : 'Not found'}
+                       </p>
+                     </div>
+                     <div className={`p-3 rounded border ${contaminationRemoved ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
+                       <p className="text-sm font-medium text-gray-700">Contamination Removed</p>
+                       <div className="mt-2">
+                         <label className="flex items-center space-x-2">
+                           <input
+                             type="radio"
+                             name="contamination_removed"
+                             checked={contaminationRemoved === true}
+                             onChange={() => setContaminationRemoved(true)}
+                             className="text-green-600 focus:ring-green-500"
+                           />
+                           <span className="text-sm text-green-800 font-medium">Yes - Contamination has been removed</span>
+                         </label>
+                         <label className="flex items-center space-x-2 mt-1">
+                           <input
+                             type="radio"
+                             name="contamination_removed"
+                             checked={contaminationRemoved === false}
+                             onChange={() => setContaminationRemoved(false)}
+                             className="text-red-600 focus:ring-red-500"
+                           />
+                           <span className="text-sm text-red-800 font-medium">No - Contamination still present</span>
+                         </label>
+                       </div>
+                     </div>
+                   </div>
+                   {contaminationToResolve.other_trash && (
+                     <div className="mt-4 bg-yellow-50 p-3 rounded border border-yellow-200">
+                       <p className="text-sm font-medium text-gray-700">Other Trash Details</p>
+                       <p className="text-black">{contaminationToResolve.other_trash}</p>
+                     </div>
+                   )}
+                 </div>
+
+                 {/* Action Buttons */}
+                 <div className="flex justify-end space-x-3 pt-4 border-t">
+                   <button
+                     onClick={() => {
+                       setShowResolveModal(false);
+                       setContaminationToResolve(null);
+                     }}
+                     className="px-4 py-2 bg-gray-300 text-gray-700 rounded hover:bg-gray-400 transition-colors"
+                   >
+                     Cancel
+                   </button>
+                   <button
+                     onClick={confirmResolve}
+                     disabled={toggling === contaminationToResolve.litter_id || !contaminationRemoved}
+                     className={`px-4 py-2 rounded transition-colors ${
+                       toggling === contaminationToResolve.litter_id || !contaminationRemoved
+                         ? 'bg-gray-400 text-gray-200 cursor-not-allowed'
+                         : 'bg-green-600 text-white hover:bg-green-700'
+                     }`}
+                   >
+                     {toggling === contaminationToResolve.litter_id 
+                       ? 'Resolving...' 
+                       : !contaminationRemoved
+                         ? 'Mark Contamination as Removed First'
+                         : 'Confirm Resolution'
+                     }
+                   </button>
+                 </div>
+               </div>
+             </div>
+           </div>
+         </div>
+       )}
+     </div>
+   );
+ }

@@ -33,10 +33,48 @@ export function IssuesTable() {
   const [error, setError] = useState<string | null>(null);
   const [selectedIssue, setSelectedIssue] = useState<IssueRecord | null>(null);
   const [toggling, setToggling] = useState<number | null>(null);
+  const [showResolveModal, setShowResolveModal] = useState(false);
+  const [issueToResolve, setIssueToResolve] = useState<IssueRecord | null>(null);
 
   useEffect(() => {
     fetchData();
   }, []);
+
+  const showResolveConfirmation = (issue: IssueRecord) => {
+    setIssueToResolve(issue);
+    setShowResolveModal(true);
+  };
+
+  const confirmResolve = async () => {
+    if (!issueToResolve) return;
+    
+    try {
+      setToggling(issueToResolve.issue_id);
+      const supabase = createClient();
+      
+      const { error } = await supabase
+        .from('Issues')
+        .update({ resolved: true })
+        .eq('issue_id', issueToResolve.issue_id);
+      
+      if (error) throw error;
+      
+      // Update local state
+      setIssues(prev => prev.map(issue => 
+        issue.issue_id === issueToResolve.issue_id 
+          ? { ...issue, resolved: true }
+          : issue
+      ));
+      
+      // Close modal
+      setShowResolveModal(false);
+      setIssueToResolve(null);
+    } catch (err) {
+      console.error('Error resolving issue:', err);
+    } finally {
+      setToggling(null);
+    }
+  };
 
   const toggleResolved = async (issueId: number, currentStatus: boolean) => {
     try {
@@ -211,17 +249,19 @@ export function IssuesTable() {
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      <button
-                        onClick={() => toggleResolved(issue.issue_id, issue.resolved || false)}
-                        disabled={toggling === issue.issue_id}
-                        className={`px-2 py-1 rounded-full text-xs font-medium transition-colors ${
-                          issue.resolved
-                            ? 'bg-green-100 text-green-800 hover:bg-green-200'
-                            : 'bg-red-100 text-red-800 hover:bg-red-200'
-                        } disabled:opacity-50 disabled:cursor-not-allowed`}
-                      >
-                        {toggling === issue.issue_id ? 'Updating...' : (issue.resolved ? 'Resolved' : 'Unresolved')}
-                      </button>
+                      {issue.resolved ? (
+                        <span className="px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                          Resolved
+                        </span>
+                      ) : (
+                        <button
+                          onClick={() => showResolveConfirmation(issue)}
+                          disabled={toggling === issue.issue_id}
+                          className="px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800 hover:bg-red-200 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                        >
+                          {toggling === issue.issue_id ? 'Resolving...' : 'Resolve'}
+                        </button>
+                      )}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                       <button
@@ -345,8 +385,124 @@ export function IssuesTable() {
               </div>
             </div>
           </div>
-        </div>
-      )}
-    </div>
-  );
-}
+         </div>
+       )}
+
+       {/* Resolve Confirmation Modal */}
+       {showResolveModal && issueToResolve && (
+         <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+           <div className="relative top-20 mx-auto p-5 border w-11/12 max-w-4xl shadow-lg rounded-md bg-white">
+             <div className="mt-3">
+               <div className="flex justify-between items-center mb-4">
+                 <div>
+                   <h3 className="text-lg font-medium text-gray-900">
+                     Confirm Issue Resolution
+                   </h3>
+                   <p className="text-sm text-gray-600 mt-1">
+                     Please review the issue details below before marking as resolved
+                   </p>
+                 </div>
+                 <button
+                   onClick={() => {
+                     setShowResolveModal(false);
+                     setIssueToResolve(null);
+                   }}
+                   className="text-gray-400 hover:text-gray-600"
+                   aria-label="Close modal"
+                   title="Close modal"
+                 >
+                   <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                   </svg>
+                 </button>
+               </div>
+
+               <div className="space-y-4 text-black">
+                 {/* Basic Info */}
+                 <div className="grid grid-cols-2 gap-4">
+                   <div>
+                     <label className="block text-sm font-medium text-gray-700">Submission ID</label>
+                     <p className="mt-1 text-sm text-black">{issueToResolve.submission_id}</p>
+                   </div>
+                   <div>
+                     <label className="block text-sm font-medium text-gray-700">Issue ID</label>
+                     <p className="mt-1 text-sm text-black">{issueToResolve.issue_id}</p>
+                   </div>
+                 </div>
+
+                 {/* Issue Details */}
+                 <div>
+                   <h4 className="text-md font-medium text-black mb-2">Issue Details</h4>
+                   <div className="grid grid-cols-2 gap-4">
+                     <div className={`p-3 rounded border ${issueToResolve.broken_tools ? 'bg-red-50 border-red-200' : 'bg-gray-50 border-gray-200'}`}>
+                       <p className="text-sm font-medium text-gray-700">Broken Tools</p>
+                       <p className={`font-semibold ${issueToResolve.broken_tools ? 'text-red-800' : 'text-gray-500'}`}>
+                         {issueToResolve.broken_tools ? 'Reported' : 'Not reported'}
+                       </p>
+                     </div>
+                     <div className={`p-3 rounded border ${issueToResolve.bin_holes ? 'bg-red-50 border-red-200' : 'bg-gray-50 border-gray-200'}`}>
+                       <p className="text-sm font-medium text-gray-700">Bin Holes</p>
+                       <p className={`font-semibold ${issueToResolve.bin_holes ? 'text-red-800' : 'text-gray-500'}`}>
+                         {issueToResolve.bin_holes ? 'Reported' : 'Not reported'}
+                       </p>
+                     </div>
+                     <div className={`p-3 rounded border ${issueToResolve.bad_odors ? 'bg-red-50 border-red-200' : 'bg-gray-50 border-gray-200'}`}>
+                       <p className="text-sm font-medium text-gray-700">Bad Odors</p>
+                       <p className={`font-semibold ${issueToResolve.bad_odors ? 'text-red-800' : 'text-gray-500'}`}>
+                         {issueToResolve.bad_odors ? 'Reported' : 'Not reported'}
+                       </p>
+                     </div>
+                     <div className={`p-3 rounded border ${issueToResolve.fruit_flies_mice_other_vectors ? 'bg-red-50 border-red-200' : 'bg-gray-50 border-gray-200'}`}>
+                       <p className="text-sm font-medium text-gray-700">Fruit Flies/Mice/Vectors</p>
+                       <p className={`font-semibold ${issueToResolve.fruit_flies_mice_other_vectors ? 'text-red-800' : 'text-gray-500'}`}>
+                         {issueToResolve.fruit_flies_mice_other_vectors ? 'Reported' : 'Not reported'}
+                       </p>
+                     </div>
+                   </div>
+                   {issueToResolve.litter && (
+                     <div className="mt-4 bg-orange-50 p-3 rounded border border-orange-200">
+                       <p className="text-sm font-medium text-gray-700">Litter Present</p>
+                       <p className="font-semibold text-orange-800">Yes</p>
+                       {issueToResolve.litter_desc && (
+                         <div className="mt-2">
+                           <p className="text-sm font-medium text-gray-700">Description</p>
+                           <p className="text-black">{issueToResolve.litter_desc}</p>
+                         </div>
+                       )}
+                     </div>
+                   )}
+                   {issueToResolve.other && (
+                     <div className="mt-4 bg-yellow-50 p-3 rounded border border-yellow-200">
+                       <p className="text-sm font-medium text-gray-700">Additional Notes</p>
+                       <p className="text-black">{issueToResolve.other}</p>
+                     </div>
+                   )}
+                 </div>
+
+                 {/* Action Buttons */}
+                 <div className="flex justify-end space-x-3 pt-4 border-t">
+                   <button
+                     onClick={() => {
+                       setShowResolveModal(false);
+                       setIssueToResolve(null);
+                     }}
+                     className="px-4 py-2 bg-gray-300 text-gray-700 rounded hover:bg-gray-400 transition-colors"
+                   >
+                     Cancel
+                   </button>
+                   <button
+                     onClick={confirmResolve}
+                     disabled={toggling === issueToResolve.issue_id}
+                     className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                   >
+                     {toggling === issueToResolve.issue_id ? 'Resolving...' : 'Confirm Resolution'}
+                   </button>
+                 </div>
+               </div>
+             </div>
+           </div>
+         </div>
+       )}
+     </div>
+   );
+ }
