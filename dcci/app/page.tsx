@@ -34,6 +34,12 @@ export default function Home() {
             >
               Compost Records Form
             </Link>
+            <Link
+              href="/dashboard"
+              className="inline-block bg-green-600 text-white px-4 py-2 rounded font-semibold mb-4 hover:bg-green-700 w-fit ml-4"
+            >
+              Staff Dashboard
+            </Link>
             <DnrecReportButton /> {/* DNREC Report Button */}
             {hasEnvVars ? <SignUpUserSteps /> : <ConnectSupabaseSteps />}
           </main>
@@ -46,7 +52,7 @@ export default function Home() {
               href="https://supabase.com/?utm_source=create-next-app&utm_medium=template&utm_term=nextjs"
               target="_blank"
               className="font-bold hover:underline"
-              rel="noreferrer"
+              rel="noreferrer noopener"
             >
               Supabase
             </a>

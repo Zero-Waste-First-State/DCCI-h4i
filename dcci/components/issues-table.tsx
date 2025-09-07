@@ -1,0 +1,628 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { createClient } from "@/lib/supabase/client";
+
+interface IssueRecord {
+  issue_id: number;
+  submission_id: number;
+  broken_tools?: boolean;
+  bin_holes?: boolean;
+  bad_odors?: boolean;
+  fruit_flies_mice_other_vectors?: boolean;
+  other?: string;
+  litter?: boolean;
+  litter_desc?: string;
+  resolved?: boolean;
+}
+
+interface FormSubmission {
+  submission_id: number;
+  timestamp: string;
+  site_id: number;
+  first_name: string;
+  last_name: string;
+  user_email: string;
+  site_name?: string;
+}
+
+export function IssuesTable() {
+  const [issues, setIssues] = useState<IssueRecord[]>([]);
+  const [submissions, setSubmissions] = useState<FormSubmission[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [selectedIssue, setSelectedIssue] = useState<IssueRecord | null>(null);
+  const [toggling, setToggling] = useState<number | null>(null);
+  const [showResolveModal, setShowResolveModal] = useState(false);
+  const [issueToResolve, setIssueToResolve] = useState<IssueRecord | null>(null);
+  const [showToggleModal, setShowToggleModal] = useState(false);
+  const [issueToToggle, setIssueToToggle] = useState<IssueRecord | null>(null);
+  const [toggleToResolved, setToggleToResolved] = useState<boolean>(false);
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const showResolveConfirmation = (issue: IssueRecord) => {
+    setIssueToResolve(issue);
+    setShowResolveModal(true);
+  };
+
+  const confirmResolve = async () => {
+    if (!issueToResolve) return;
+    
+    try {
+      setToggling(issueToResolve.issue_id);
+      const supabase = createClient();
+      
+      const { error } = await supabase
+        .from('Issues')
+        .update({ resolved: true })
+        .eq('issue_id', issueToResolve.issue_id);
+      
+      if (error) throw error;
+      
+      // Update local state
+      setIssues(prev => prev.map(issue => 
+        issue.issue_id === issueToResolve.issue_id 
+          ? { ...issue, resolved: true }
+          : issue
+      ));
+      
+      // Close modal
+      setShowResolveModal(false);
+      setIssueToResolve(null);
+    } catch (err) {
+      console.error('Error resolving issue:', err);
+    } finally {
+      setToggling(null);
+    }
+  };
+
+  const showToggleConfirmation = (issue: IssueRecord) => {
+    setIssueToToggle(issue);
+    setToggleToResolved(!issue.resolved);
+    setShowToggleModal(true);
+  };
+
+  const confirmToggle = async () => {
+    if (!issueToToggle) return;
+    
+    try {
+      setToggling(issueToToggle.issue_id);
+      const supabase = createClient();
+      
+      const { error } = await supabase
+        .from('Issues')
+        .update({ resolved: toggleToResolved })
+        .eq('issue_id', issueToToggle.issue_id);
+      
+      if (error) throw error;
+      
+      // Update local state
+      setIssues(prev => prev.map(issue => 
+        issue.issue_id === issueToToggle.issue_id 
+          ? { ...issue, resolved: toggleToResolved }
+          : issue
+      ));
+      
+      // Close modal
+      setShowToggleModal(false);
+      setIssueToToggle(null);
+    } catch (err) {
+      console.error('Error toggling resolved status:', err);
+    } finally {
+      setToggling(null);
+    }
+  };
+
+  const fetchData = async () => {
+    try {
+      setLoading(true);
+      const supabase = createClient();
+
+      // Fetch all issue records
+      const { data: issuesData, error: issuesError } = await supabase
+        .from('Issues')
+        .select('*')
+        .order('issue_id', { ascending: false });
+
+      if (issuesError) throw issuesError;
+
+      // Fetch form submissions for context
+      const { data: submissionsData, error: submissionsError } = await supabase
+        .from('Form Submission')
+        .select(`
+          submission_id,
+          timestamp,
+          site_id,
+          first_name,
+          last_name,
+          user_email,
+          Site(site_name)
+        `)
+        .order('timestamp', { ascending: false });
+
+      if (submissionsError) throw submissionsError;
+
+      setIssues(issuesData || []);
+      setSubmissions(submissionsData || []);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'An error occurred');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const getSubmissionInfo = (submissionId: number) => {
+    const submission = submissions.find(s => s.submission_id === submissionId);
+    return submission;
+  };
+
+  const formatDate = (timestamp: string) => {
+    return new Date(timestamp).toLocaleString();
+  };
+
+  const getIssuesSummary = (issue: IssueRecord) => {
+    const issues = [];
+    if (issue.broken_tools) issues.push('Broken Tools');
+    if (issue.bin_holes) issues.push('Bin Holes');
+    if (issue.bad_odors) issues.push('Bad Odors');
+    if (issue.fruit_flies_mice_other_vectors) issues.push('Fruit Flies/Mice/Vectors');
+    if (issue.litter) issues.push('Litter');
+    if (issue.other) issues.push('Other');
+    return issues.length > 0 ? issues.join(', ') : 'No issues recorded';
+  };
+
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center h-64">
+        <div className="text-lg">Loading issues data...</div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="bg-red-50 border border-red-200 rounded-md p-4">
+        <div className="text-red-800">Error: {error}</div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="bg-white shadow rounded-lg overflow-hidden">
+        <div className="px-6 py-4 border-b border-gray-200">
+          <div className="flex justify-between items-center">
+            <div>
+              <h2 className="text-xl font-semibold text-gray-900">Issues Records</h2>
+              <p className="text-sm text-gray-600 mt-1">
+                Total Records: {issues.length}
+              </p>
+            </div>
+            <button
+              onClick={() => window.history.back()}
+              className="px-4 py-2 bg-gray-500 text-white rounded hover:bg-gray-600 transition-colors"
+            >
+              Back to Dashboard
+            </button>
+          </div>
+        </div>
+
+        {/* Table */}
+        <div className="overflow-x-auto">
+          <table className="min-w-full divide-y divide-gray-200" style={{ minWidth: '1000px' }}>
+            <thead className="bg-gray-50">
+              <tr>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Date/Time
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Volunteer
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Site
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Submission ID
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Issues Summary
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Status
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Actions
+                </th>
+              </tr>
+            </thead>
+            <tbody className="bg-white divide-y divide-gray-200">
+              {issues.map((issue) => {
+                const submission = getSubmissionInfo(issue.submission_id);
+                return (
+                  <tr key={issue.issue_id} className="hover:bg-gray-50">
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                      {submission ? formatDate(submission.timestamp) : 'N/A'}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                      {submission ? `${submission.first_name} ${submission.last_name}` : 'N/A'}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                      {submission ? (submission.site_name || `Site ${submission.site_id}`) : 'N/A'}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                      {issue.submission_id}
+                    </td>
+                    <td className="px-6 py-4 text-sm text-gray-900">
+                      <div className="max-w-xs">
+                        <div className="truncate" title={getIssuesSummary(issue)}>
+                          {getIssuesSummary(issue)}
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                      {issue.resolved ? (
+                        <button
+                          onClick={() => showToggleConfirmation(issue)}
+                          disabled={toggling === issue.issue_id}
+                          className="px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 hover:bg-green-200 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                        >
+                          {toggling === issue.issue_id ? 'Updating...' : 'Resolved'}
+                        </button>
+                      ) : (
+                        <button
+                          onClick={() => showResolveConfirmation(issue)}
+                          disabled={toggling === issue.issue_id}
+                          className="px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800 hover:bg-red-200 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                        >
+                          {toggling === issue.issue_id ? 'Resolving...' : 'Resolve'}
+                        </button>
+                      )}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                      <button
+                        onClick={() => setSelectedIssue(issue)}
+                        className="text-blue-600 hover:text-blue-900"
+                      >
+                        View Details
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Issue Details Modal */}
+      {selectedIssue && (
+        <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+          <div className="relative top-20 mx-auto p-5 border w-11/12 max-w-4xl shadow-lg rounded-md bg-white">
+            <div className="mt-3">
+              <div className="flex justify-between items-center mb-4">
+                <div>
+                  <h3 className="text-lg font-medium text-gray-900">
+                    Issue Details
+                  </h3>
+                  <p className="text-sm text-gray-600 mt-1">
+                    Issue ID: {selectedIssue.issue_id} | Submission ID: {selectedIssue.submission_id}
+                  </p>
+                </div>
+                <button
+                  onClick={() => setSelectedIssue(null)}
+                  className="text-gray-400 hover:text-gray-600"
+                  aria-label="Close modal"
+                  title="Close modal"
+                >
+                  <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+
+              <div className="space-y-4 text-black">
+                {/* Issue Types */}
+                <div>
+                  <h4 className="text-md font-medium text-black mb-2">Issue Types</h4>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className={`p-3 rounded border ${selectedIssue.broken_tools ? 'bg-red-50 border-red-200' : 'bg-gray-50 border-gray-200'}`}>
+                      <p className="text-sm font-medium text-gray-700">Broken Tools</p>
+                      <p className={`font-semibold ${selectedIssue.broken_tools ? 'text-red-800' : 'text-gray-500'}`}>
+                        {selectedIssue.broken_tools ? 'Reported' : 'Not reported'}
+                      </p>
+                    </div>
+                    <div className={`p-3 rounded border ${selectedIssue.bin_holes ? 'bg-red-50 border-red-200' : 'bg-gray-50 border-gray-200'}`}>
+                      <p className="text-sm font-medium text-gray-700">Bin Holes</p>
+                      <p className={`font-semibold ${selectedIssue.bin_holes ? 'text-red-800' : 'text-gray-500'}`}>
+                        {selectedIssue.bin_holes ? 'Reported' : 'Not reported'}
+                      </p>
+                    </div>
+                    <div className={`p-3 rounded border ${selectedIssue.bad_odors ? 'bg-red-50 border-red-200' : 'bg-gray-50 border-gray-200'}`}>
+                      <p className="text-sm font-medium text-gray-700">Bad Odors</p>
+                      <p className={`font-semibold ${selectedIssue.bad_odors ? 'text-red-800' : 'text-gray-500'}`}>
+                        {selectedIssue.bad_odors ? 'Reported' : 'Not reported'}
+                      </p>
+                    </div>
+                    <div className={`p-3 rounded border ${selectedIssue.fruit_flies_mice_other_vectors ? 'bg-red-50 border-red-200' : 'bg-gray-50 border-gray-200'}`}>
+                      <p className="text-sm font-medium text-gray-700">Fruit Flies/Mice/Vectors</p>
+                      <p className={`font-semibold ${selectedIssue.fruit_flies_mice_other_vectors ? 'text-red-800' : 'text-gray-500'}`}>
+                        {selectedIssue.fruit_flies_mice_other_vectors ? 'Reported' : 'Not reported'}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Litter Issues */}
+                {selectedIssue.litter && (
+                  <div>
+                    <h4 className="text-md font-medium text-black mb-2">Litter Issues</h4>
+                    <div className="bg-orange-50 p-3 rounded border border-orange-200">
+                      <p className="text-sm font-medium text-gray-700">Litter Present</p>
+                      <p className="font-semibold text-orange-800">Yes</p>
+                      {selectedIssue.litter_desc && (
+                        <div className="mt-2">
+                          <p className="text-sm font-medium text-gray-700">Description</p>
+                          <p className="text-black">{selectedIssue.litter_desc}</p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Other Issues */}
+                {selectedIssue.other && (
+                  <div>
+                    <h4 className="text-md font-medium text-black mb-2">Other Issues</h4>
+                    <div className="bg-yellow-50 p-3 rounded border border-yellow-200">
+                      <p className="text-sm font-medium text-gray-700">Additional Notes</p>
+                      <p className="text-black">{selectedIssue.other}</p>
+                    </div>
+                  </div>
+                )}
+
+                {/* Summary */}
+                <div>
+                  <h4 className="text-md font-medium text-black mb-2">Summary</h4>
+                  <div className="bg-blue-50 p-3 rounded border border-blue-200">
+                    <p className="text-sm font-medium text-gray-700">Total Issues Reported</p>
+                    <p className="text-lg font-semibold text-blue-800">
+                      {[
+                        selectedIssue.broken_tools,
+                        selectedIssue.bin_holes,
+                        selectedIssue.bad_odors,
+                        selectedIssue.fruit_flies_mice_other_vectors,
+                        selectedIssue.litter,
+                        selectedIssue.other
+                      ].filter(Boolean).length} issues
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+         </div>
+       )}
+
+       {/* Resolve Confirmation Modal */}
+       {showResolveModal && issueToResolve && (
+         <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+           <div className="relative top-20 mx-auto p-5 border w-11/12 max-w-4xl shadow-lg rounded-md bg-white">
+             <div className="mt-3">
+               <div className="flex justify-between items-center mb-4">
+                 <div>
+                   <h3 className="text-lg font-medium text-gray-900">
+                     Confirm Issue Resolution
+                   </h3>
+                   <p className="text-sm text-gray-600 mt-1">
+                     Please review the issue details below before marking as resolved
+                   </p>
+                 </div>
+                 <button
+                   onClick={() => {
+                     setShowResolveModal(false);
+                     setIssueToResolve(null);
+                   }}
+                   className="text-gray-400 hover:text-gray-600"
+                   aria-label="Close modal"
+                   title="Close modal"
+                 >
+                   <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                   </svg>
+                 </button>
+               </div>
+
+               <div className="space-y-4 text-black">
+                 {/* Basic Info */}
+                 <div className="grid grid-cols-2 gap-4">
+                   <div>
+                     <label className="block text-sm font-medium text-gray-700">Submission ID</label>
+                     <p className="mt-1 text-sm text-black">{issueToResolve.submission_id}</p>
+                   </div>
+                   <div>
+                     <label className="block text-sm font-medium text-gray-700">Issue ID</label>
+                     <p className="mt-1 text-sm text-black">{issueToResolve.issue_id}</p>
+                   </div>
+                 </div>
+
+                 {/* Issue Details */}
+                 <div>
+                   <h4 className="text-md font-medium text-black mb-2">Issue Details</h4>
+                   <div className="grid grid-cols-2 gap-4">
+                     <div className={`p-3 rounded border ${issueToResolve.broken_tools ? 'bg-red-50 border-red-200' : 'bg-gray-50 border-gray-200'}`}>
+                       <p className="text-sm font-medium text-gray-700">Broken Tools</p>
+                       <p className={`font-semibold ${issueToResolve.broken_tools ? 'text-red-800' : 'text-gray-500'}`}>
+                         {issueToResolve.broken_tools ? 'Reported' : 'Not reported'}
+                       </p>
+                     </div>
+                     <div className={`p-3 rounded border ${issueToResolve.bin_holes ? 'bg-red-50 border-red-200' : 'bg-gray-50 border-gray-200'}`}>
+                       <p className="text-sm font-medium text-gray-700">Bin Holes</p>
+                       <p className={`font-semibold ${issueToResolve.bin_holes ? 'text-red-800' : 'text-gray-500'}`}>
+                         {issueToResolve.bin_holes ? 'Reported' : 'Not reported'}
+                       </p>
+                     </div>
+                     <div className={`p-3 rounded border ${issueToResolve.bad_odors ? 'bg-red-50 border-red-200' : 'bg-gray-50 border-gray-200'}`}>
+                       <p className="text-sm font-medium text-gray-700">Bad Odors</p>
+                       <p className={`font-semibold ${issueToResolve.bad_odors ? 'text-red-800' : 'text-gray-500'}`}>
+                         {issueToResolve.bad_odors ? 'Reported' : 'Not reported'}
+                       </p>
+                     </div>
+                     <div className={`p-3 rounded border ${issueToResolve.fruit_flies_mice_other_vectors ? 'bg-red-50 border-red-200' : 'bg-gray-50 border-gray-200'}`}>
+                       <p className="text-sm font-medium text-gray-700">Fruit Flies/Mice/Vectors</p>
+                       <p className={`font-semibold ${issueToResolve.fruit_flies_mice_other_vectors ? 'text-red-800' : 'text-gray-500'}`}>
+                         {issueToResolve.fruit_flies_mice_other_vectors ? 'Reported' : 'Not reported'}
+                       </p>
+                     </div>
+                   </div>
+                   {issueToResolve.litter && (
+                     <div className="mt-4 bg-orange-50 p-3 rounded border border-orange-200">
+                       <p className="text-sm font-medium text-gray-700">Litter Present</p>
+                       <p className="font-semibold text-orange-800">Yes</p>
+                       {issueToResolve.litter_desc && (
+                         <div className="mt-2">
+                           <p className="text-sm font-medium text-gray-700">Description</p>
+                           <p className="text-black">{issueToResolve.litter_desc}</p>
+                         </div>
+                       )}
+                     </div>
+                   )}
+                   {issueToResolve.other && (
+                     <div className="mt-4 bg-yellow-50 p-3 rounded border border-yellow-200">
+                       <p className="text-sm font-medium text-gray-700">Additional Notes</p>
+                       <p className="text-black">{issueToResolve.other}</p>
+                     </div>
+                   )}
+                 </div>
+
+                 {/* Action Buttons */}
+                 <div className="flex justify-end space-x-3 pt-4 border-t">
+                   <button
+                     onClick={() => {
+                       setShowResolveModal(false);
+                       setIssueToResolve(null);
+                     }}
+                     className="px-4 py-2 bg-gray-300 text-gray-700 rounded hover:bg-gray-400 transition-colors"
+                   >
+                     Cancel
+                   </button>
+                   <button
+                     onClick={confirmResolve}
+                     disabled={toggling === issueToResolve.issue_id}
+                     className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                   >
+                     {toggling === issueToResolve.issue_id ? 'Resolving...' : 'Confirm Resolution'}
+                   </button>
+                 </div>
+               </div>
+             </div>
+           </div>
+         </div>
+       )}
+
+       {/* Toggle Status Confirmation Modal */}
+       {showToggleModal && issueToToggle && (
+         <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+           <div className="relative top-20 mx-auto p-5 border w-11/12 max-w-2xl shadow-lg rounded-md bg-white">
+             <div className="mt-3">
+               <div className="flex justify-between items-center mb-4">
+                 <div>
+                   <h3 className="text-lg font-medium text-gray-900">
+                     {toggleToResolved ? 'Mark as Resolved' : 'Mark as Unresolved'}
+                   </h3>
+                   <p className="text-sm text-gray-600 mt-1">
+                     {toggleToResolved 
+                       ? 'Are you sure you want to mark this issue as resolved?'
+                       : 'Are you sure you want to mark this issue as unresolved?'
+                     }
+                   </p>
+                 </div>
+                 <button
+                   onClick={() => {
+                     setShowToggleModal(false);
+                     setIssueToToggle(null);
+                   }}
+                   className="text-gray-400 hover:text-gray-600"
+                   aria-label="Close modal"
+                   title="Close modal"
+                 >
+                   <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                   </svg>
+                 </button>
+               </div>
+
+               <div className="space-y-4 text-black">
+                 {/* Basic Info */}
+                 <div className="grid grid-cols-2 gap-4">
+                   <div>
+                     <label className="block text-sm font-medium text-gray-700">Submission ID</label>
+                     <p className="mt-1 text-sm text-black">{issueToToggle.submission_id}</p>
+                   </div>
+                   <div>
+                     <label className="block text-sm font-medium text-gray-700">Issue ID</label>
+                     <p className="mt-1 text-sm text-black">{issueToToggle.issue_id}</p>
+                   </div>
+                 </div>
+
+                 {/* Current Status */}
+                 <div>
+                   <label className="block text-sm font-medium text-gray-700">Current Status</label>
+                   <div className={`mt-1 p-3 rounded border ${issueToToggle.resolved ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
+                     <p className={`font-semibold ${issueToToggle.resolved ? 'text-green-800' : 'text-red-800'}`}>
+                       {issueToToggle.resolved ? 'Resolved' : 'Unresolved'}
+                     </p>
+                   </div>
+                 </div>
+
+                 {/* New Status */}
+                 <div>
+                   <label className="block text-sm font-medium text-gray-700">New Status</label>
+                   <div className={`mt-1 p-3 rounded border ${toggleToResolved ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
+                     <p className={`font-semibold ${toggleToResolved ? 'text-green-800' : 'text-red-800'}`}>
+                       {toggleToResolved ? 'Resolved' : 'Unresolved'}
+                     </p>
+                   </div>
+                 </div>
+
+                 {/* Action Buttons */}
+                 <div className="flex justify-end space-x-3 pt-4 border-t">
+                   <button
+                     onClick={() => {
+                       setShowToggleModal(false);
+                       setIssueToToggle(null);
+                     }}
+                     className="px-4 py-2 bg-gray-300 text-gray-700 rounded hover:bg-gray-400 transition-colors"
+                   >
+                     Cancel
+                   </button>
+                   <button
+                     onClick={confirmToggle}
+                     disabled={toggling === issueToToggle.issue_id}
+                     className={`px-4 py-2 rounded transition-colors ${
+                       toggling === issueToToggle.issue_id
+                         ? 'bg-gray-400 text-gray-200 cursor-not-allowed'
+                         : toggleToResolved
+                           ? 'bg-green-600 text-white hover:bg-green-700'
+                           : 'bg-red-600 text-white hover:bg-red-700'
+                     }`}
+                   >
+                     {toggling === issueToToggle.issue_id 
+                       ? 'Updating...' 
+                       : toggleToResolved
+                         ? 'Mark as Resolved'
+                         : 'Mark as Unresolved'
+                     }
+                   </button>
+                 </div>
+               </div>
+             </div>
+           </div>
+         </div>
+       )}
+     </div>
+   );
+ }
