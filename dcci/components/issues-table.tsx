@@ -35,6 +35,9 @@ export function IssuesTable() {
   const [toggling, setToggling] = useState<number | null>(null);
   const [showResolveModal, setShowResolveModal] = useState(false);
   const [issueToResolve, setIssueToResolve] = useState<IssueRecord | null>(null);
+  const [showToggleModal, setShowToggleModal] = useState(false);
+  const [issueToToggle, setIssueToToggle] = useState<IssueRecord | null>(null);
+  const [toggleToResolved, setToggleToResolved] = useState<boolean>(false);
 
   useEffect(() => {
     fetchData();
@@ -76,24 +79,36 @@ export function IssuesTable() {
     }
   };
 
-  const toggleResolved = async (issueId: number, currentStatus: boolean) => {
+  const showToggleConfirmation = (issue: IssueRecord) => {
+    setIssueToToggle(issue);
+    setToggleToResolved(!issue.resolved);
+    setShowToggleModal(true);
+  };
+
+  const confirmToggle = async () => {
+    if (!issueToToggle) return;
+    
     try {
-      setToggling(issueId);
+      setToggling(issueToToggle.issue_id);
       const supabase = createClient();
       
       const { error } = await supabase
         .from('Issues')
-        .update({ resolved: !currentStatus })
-        .eq('issue_id', issueId);
+        .update({ resolved: toggleToResolved })
+        .eq('issue_id', issueToToggle.issue_id);
       
       if (error) throw error;
       
       // Update local state
       setIssues(prev => prev.map(issue => 
-        issue.issue_id === issueId 
-          ? { ...issue, resolved: !currentStatus }
+        issue.issue_id === issueToToggle.issue_id 
+          ? { ...issue, resolved: toggleToResolved }
           : issue
       ));
+      
+      // Close modal
+      setShowToggleModal(false);
+      setIssueToToggle(null);
     } catch (err) {
       console.error('Error toggling resolved status:', err);
     } finally {
@@ -250,9 +265,13 @@ export function IssuesTable() {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                       {issue.resolved ? (
-                        <span className="px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                          Resolved
-                        </span>
+                        <button
+                          onClick={() => showToggleConfirmation(issue)}
+                          disabled={toggling === issue.issue_id}
+                          className="px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 hover:bg-green-200 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                        >
+                          {toggling === issue.issue_id ? 'Updating...' : 'Resolved'}
+                        </button>
                       ) : (
                         <button
                           onClick={() => showResolveConfirmation(issue)}
@@ -496,6 +515,107 @@ export function IssuesTable() {
                      className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                    >
                      {toggling === issueToResolve.issue_id ? 'Resolving...' : 'Confirm Resolution'}
+                   </button>
+                 </div>
+               </div>
+             </div>
+           </div>
+         </div>
+       )}
+
+       {/* Toggle Status Confirmation Modal */}
+       {showToggleModal && issueToToggle && (
+         <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+           <div className="relative top-20 mx-auto p-5 border w-11/12 max-w-2xl shadow-lg rounded-md bg-white">
+             <div className="mt-3">
+               <div className="flex justify-between items-center mb-4">
+                 <div>
+                   <h3 className="text-lg font-medium text-gray-900">
+                     {toggleToResolved ? 'Mark as Resolved' : 'Mark as Unresolved'}
+                   </h3>
+                   <p className="text-sm text-gray-600 mt-1">
+                     {toggleToResolved 
+                       ? 'Are you sure you want to mark this issue as resolved?'
+                       : 'Are you sure you want to mark this issue as unresolved?'
+                     }
+                   </p>
+                 </div>
+                 <button
+                   onClick={() => {
+                     setShowToggleModal(false);
+                     setIssueToToggle(null);
+                   }}
+                   className="text-gray-400 hover:text-gray-600"
+                   aria-label="Close modal"
+                   title="Close modal"
+                 >
+                   <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                   </svg>
+                 </button>
+               </div>
+
+               <div className="space-y-4 text-black">
+                 {/* Basic Info */}
+                 <div className="grid grid-cols-2 gap-4">
+                   <div>
+                     <label className="block text-sm font-medium text-gray-700">Submission ID</label>
+                     <p className="mt-1 text-sm text-black">{issueToToggle.submission_id}</p>
+                   </div>
+                   <div>
+                     <label className="block text-sm font-medium text-gray-700">Issue ID</label>
+                     <p className="mt-1 text-sm text-black">{issueToToggle.issue_id}</p>
+                   </div>
+                 </div>
+
+                 {/* Current Status */}
+                 <div>
+                   <label className="block text-sm font-medium text-gray-700">Current Status</label>
+                   <div className={`mt-1 p-3 rounded border ${issueToToggle.resolved ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
+                     <p className={`font-semibold ${issueToToggle.resolved ? 'text-green-800' : 'text-red-800'}`}>
+                       {issueToToggle.resolved ? 'Resolved' : 'Unresolved'}
+                     </p>
+                   </div>
+                 </div>
+
+                 {/* New Status */}
+                 <div>
+                   <label className="block text-sm font-medium text-gray-700">New Status</label>
+                   <div className={`mt-1 p-3 rounded border ${toggleToResolved ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
+                     <p className={`font-semibold ${toggleToResolved ? 'text-green-800' : 'text-red-800'}`}>
+                       {toggleToResolved ? 'Resolved' : 'Unresolved'}
+                     </p>
+                   </div>
+                 </div>
+
+                 {/* Action Buttons */}
+                 <div className="flex justify-end space-x-3 pt-4 border-t">
+                   <button
+                     onClick={() => {
+                       setShowToggleModal(false);
+                       setIssueToToggle(null);
+                     }}
+                     className="px-4 py-2 bg-gray-300 text-gray-700 rounded hover:bg-gray-400 transition-colors"
+                   >
+                     Cancel
+                   </button>
+                   <button
+                     onClick={confirmToggle}
+                     disabled={toggling === issueToToggle.issue_id}
+                     className={`px-4 py-2 rounded transition-colors ${
+                       toggling === issueToToggle.issue_id
+                         ? 'bg-gray-400 text-gray-200 cursor-not-allowed'
+                         : toggleToResolved
+                           ? 'bg-green-600 text-white hover:bg-green-700'
+                           : 'bg-red-600 text-white hover:bg-red-700'
+                     }`}
+                   >
+                     {toggling === issueToToggle.issue_id 
+                       ? 'Updating...' 
+                       : toggleToResolved
+                         ? 'Mark as Resolved'
+                         : 'Mark as Unresolved'
+                     }
                    </button>
                  </div>
                </div>
