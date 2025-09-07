@@ -7,6 +7,7 @@ import { ConnectSupabaseSteps } from "@/components/tutorial/connect-supabase-ste
 import { SignUpUserSteps } from "@/components/tutorial/sign-up-user-steps";
 import { hasEnvVars } from "@/lib/utils";
 import Link from "next/link";
+import DnrecReportButton from "@/components/dnrec-report-button";  // imported for DNREC report button
 
 export default function Home() {
   return (
@@ -29,7 +30,7 @@ export default function Home() {
             <h2 className="font-medium text-xl mb-4">Next steps</h2>
             <Link
               href="/compost-form"
-              className="inline-block bg-blue-600 text-white px-4 py-2 rounded font-semibold mb-4 hover:bg-blue-700 w-fit"
+              className="inline-block bg-earthyBlue text-white px-4 py-2 rounded font-semibold mb-4 w-fit hover:bg-earthyBlue/90"
             >
               Compost Records Form
             </Link>
@@ -39,6 +40,7 @@ export default function Home() {
             >
               Staff Dashboard
             </Link>
+            <DnrecReportButton /> {/* DNREC Report Button */}
             {hasEnvVars ? <SignUpUserSteps /> : <ConnectSupabaseSteps />}
           </main>
         </div>

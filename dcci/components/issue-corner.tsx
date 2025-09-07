@@ -3,6 +3,8 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { parseFormDataFromURL, type FormData } from "@/lib/utils";
 
+import { FaArrowRight } from "react-icons/fa";
+
 interface IssueCornerProps {
   searchParams: URLSearchParams;
 }
@@ -61,7 +63,14 @@ export default function IssueCorner({ searchParams }: IssueCornerProps) {
     }
   }, [issueData, formData]);
 
-  const handleSubmit = () => {
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!formData) {
+      setMessage("Error: Missing form data. Please start over.");
+      return;
+    }
+
     // If "Other" is selected but no comment provided
     if (issueData.other && !issueData.otherComment.trim()) {
       setMessage("Please provide details for the 'Other' issue");
@@ -70,176 +79,303 @@ export default function IssueCorner({ searchParams }: IssueCornerProps) {
 
     setMessage("");
     // Navigate to final submission
-            router.push(`/compost-form/submit?${searchParams.toString()}`);
-  };
-
-  const handleBack = () => {
-    if (!formData) return;
-    
-    // Check if there's litter data to determine if we should go back to litter page
-    const savedLitterData = localStorage.getItem(`litter_${formData.submissionId}`);
-    if (savedLitterData) {
-      try {
-        // Always go back to litter page if litter data exists, regardless of contamination value
-        // This allows users to correct their contamination assessment
-        router.push(`/compost-form/litter-page?${searchParams.toString()}`);
-        return;
-      } catch (error) {
-        console.error("Error parsing litter data:", error);
-      }
-    }
-    
-    // If no litter data exists, go back to the previous task
-    const params = new URLSearchParams({
-      site: formData.site.toString(),
-      firstName: formData.firstName,
-      lastName: formData.lastName,
-      tasks: formData.tasks,
-      submissionId: formData.submissionId
-    });
-    
-    // Navigate back to the task that was just completed
-    const taskPathMap: Record<string, string> = {
-      'add_material': 'adding-material',
-      'measure_bin': 'measuring-bin',
-      'move_bins': 'moving-bins',
-      'finished_compost': 'finished-compost'
-    };
-    
-    const taskPath = taskPathMap[formData.tasks];
-    if (taskPath) {
-      router.push(`/compost-form/task-selection/${taskPath}?${params.toString()}`);
-    } else {
-      router.push(`/compost-form/task-selection?${params.toString()}`);
-    }
+    router.push(`/compost-form/submit?${searchParams.toString()}`);
   };
 
   const updateIssueData = (field: keyof IssueData, value: boolean | string) => {
     console.log(`Updating ${field} to: ${value}`);
     setIssueData(prev => ({ ...prev, [field]: value }));
+    setMessage("");
   };
 
-  const handleCheckboxChange = (field: keyof IssueData, checked: boolean) => {
-    updateIssueData(field, checked);
+  const isFormValid = () => {
+    // If "Other" is selected, require comment
+    if (issueData.other && !issueData.otherComment.trim()) {
+      return false;
+    }
+    return true;
   };
 
   if (!formData) {
     return (
-      <div className="w-full max-w-md bg-grey rounded shadow p-6">
-        <h1 className="text-2xl font-bold mb-4">Error</h1>
-        <p className="text-red-600">{message}</p>
+      <div style={{ textAlign: "center", padding: "20px" }}>
+        <p style={{ color: "#FB3939", fontFamily: "PT Sans, sans-serif" }}>{message}</p>
       </div>
     );
   }
 
   return (
-    <div className="w-full max-w-md bg-grey rounded shadow p-6">
-      <h1 className="text-2xl font-bold mb-4">Issue Corner</h1>
-      
-      <div className="mb-4 text-sm text-gray-600 bg-yellow-50 p-3 rounded">
-        <p className="font-medium mb-2">⚠️ Important:</p>
-        <p>If you notice any of these issues, please immediately notify the site manager:</p>
-        <p className="font-medium mt-2">Elisa King</p>
-        <p>Email: DCCI@PlasticFreeDelaware.org</p>
-      </div>
-
-             <div className="mb-6">
-         <p className="mb-4 font-medium">
-           Did you observe any of the following at/near the site?
-         </p>
-         <p className="text-sm text-gray-600 mb-4">
-           If you didn&apos;t notice any issues, you can continue to submission below.
-         </p>
-        
-        <div className="space-y-3">
-          <label className="flex items-center">
-            <input
-              type="checkbox"
-              checked={issueData.brokenTools}
-              onChange={(e) => handleCheckboxChange('brokenTools', e.target.checked)}
-              className="mr-3"
-            />
-            Broken tools
-          </label>
-
-          <label className="flex items-center">
-            <input
-              type="checkbox"
-              checked={issueData.holesInBin}
-              onChange={(e) => handleCheckboxChange('holesInBin', e.target.checked)}
-              className="mr-3"
-            />
-            Holes in a bin
-          </label>
-
-          <label className="flex items-center">
-            <input
-              type="checkbox"
-              checked={issueData.badOdors}
-              onChange={(e) => handleCheckboxChange('badOdors', e.target.checked)}
-              className="mr-3"
-            />
-            Bad odors
-          </label>
-
-          <label className="flex items-center">
-            <input
-              type="checkbox"
-              checked={issueData.unwantedVectors}
-              onChange={(e) => handleCheckboxChange('unwantedVectors', e.target.checked)}
-              className="mr-3"
-            />
-            Fruit flies, mice, or other unwanted vectors
-          </label>
-
-          <label className="flex items-center">
-            <input
-              type="checkbox"
-              checked={issueData.other}
-              onChange={(e) => handleCheckboxChange('other', e.target.checked)}
-              className="mr-3"
-            />
-            Other
-          </label>
-
-          {issueData.other && (
-            <div className="ml-6 mt-2">
-              <textarea
-                value={issueData.otherComment}
-                onChange={(e) => updateIssueData('otherComment', e.target.value)}
-                placeholder="Please describe the issue..."
-                className="w-full border rounded px-3 py-2 text-sm"
-                rows={3}
-              />
-            </div>
-          )}
-
+    <div style={{ width: "100%" }}>
+      <form onSubmit={handleSubmit}>
+        <div style={{ marginBottom: "30px" }}>
           
-        </div>
-      </div>
+          <div
+            style={{
+              marginBottom: "20px",
+              padding: "16px",
+              backgroundColor: "#FFF3CD",
+              borderRadius: "16px",
+              border: "1px solid #FFE69C",
+            }}
+          >
+            <p
+              style={{
+                fontSize: "18px",
+                fontWeight: "bold",
+                marginBottom: "8px",
+                fontFamily: "PT Sans, sans-serif",
+                color: "#856404",
+              }}
+            >
+              ⚠️ Important:
+            </p>
+            <p
+              style={{
+                fontSize: "16px",
+                marginBottom: "8px",
+                fontFamily: "PT Sans, sans-serif",
+                color: "#856404",
+              }}
+            >
+              If you notice any of these issues, please immediately notify the site manager:
+            </p>
+            <p
+              style={{
+                fontSize: "16px",
+                fontWeight: "bold",
+                marginBottom: "4px",
+                fontFamily: "PT Sans, sans-serif",
+                color: "#856404",
+              }}
+            >
+              Elisa King
+            </p>
+            <p
+              style={{
+                fontSize: "16px",
+                fontFamily: "PT Sans, sans-serif",
+                color: "#856404",
+              }}
+            >
+              Email: DCCI@PlasticFreeDelaware.org
+            </p>
+          </div>
 
-      <div className="flex space-x-2">
-        <button
-          type="button"
-          onClick={handleBack}
-          className="flex-1 bg-gray-500 text-white py-2 rounded font-semibold hover:bg-gray-600"
+          <div style={{ marginBottom: "30px" }}>
+            <p
+              style={{
+                fontSize: "20px",
+                fontWeight: "bold",
+                marginBottom: "10px",
+                fontFamily: "PT Sans, sans-serif",
+                color: "#758A48",
+              }}
+            >
+              Did you observe any of the following at/near the site?
+            </p>
+            <p
+              style={{
+                fontSize: "16px",
+                marginBottom: "20px",
+                fontFamily: "PT Sans, sans-serif",
+                color: "#8F8F8F",
+              }}
+            >
+              If you did not notice any issues, you can continue to submission below.
+            </p>
+            
+            <div style={{ display: "flex", flexDirection: "column", gap: "15px" }}>
+              <button
+                type="button"
+                onClick={() => updateIssueData('brokenTools', !issueData.brokenTools)}
+                style={{
+                  width: "100%",
+                  height: "57px",
+                  borderRadius: "16px",
+                  backgroundColor: issueData.brokenTools ? "#758A48" : "#FFFFFF",
+                  border: "1px solid #758A48",
+                  boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
+                  fontSize: "20px",
+                  fontWeight: "bold",
+                  fontFamily: "PT Sans, sans-serif",
+                  color: issueData.brokenTools ? "#FFFFFF" : "#758A48", // white text if selected, green if not
+                  cursor: "pointer",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                Broken tools
+              </button>
+
+              <button
+                type="button"
+                onClick={() => updateIssueData('holesInBin', !issueData.holesInBin)}
+                style={{
+                  width: "100%",
+                  height: "57px",
+                  borderRadius: "16px",
+                  backgroundColor: issueData.holesInBin ? "#758A48" : "#FFFFFF",
+                  border: "1px solid #758A48",
+                  boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
+                  fontSize: "20px",
+                  fontWeight: "bold",
+                  fontFamily: "PT Sans, sans-serif",
+                  color: issueData.holesInBin ? "#FFFFFF" : "#758A48",
+                  cursor: "pointer",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                Holes in a bin
+              </button>
+
+              <button
+                type="button"
+                onClick={() => updateIssueData('badOdors', !issueData.badOdors)}
+                style={{
+                  width: "100%",
+                  height: "57px",
+                  borderRadius: "16px",
+                  backgroundColor: issueData.badOdors ? "#758A48" : "#FFFFFF",
+                  border: "1px solid #758A48",
+                  boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
+                  fontSize: "20px",
+                  fontWeight: "bold",
+                  fontFamily: "PT Sans, sans-serif",
+                  color: issueData.badOdors ? "#FFFFFF" : "#758A48",
+                  cursor: "pointer",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                Bad odors
+              </button>
+
+              <button
+                type="button"
+                onClick={() => updateIssueData('unwantedVectors', !issueData.unwantedVectors)}
+                style={{
+                  width: "100%",
+                  height: "57px",
+                  borderRadius: "16px",
+                  backgroundColor: issueData.unwantedVectors ? "#758A48" : "#FFFFFF",
+                  border: "1px solid #758A48",
+                  boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
+                  fontSize: "20px",
+                  fontWeight: "bold",
+                  fontFamily: "PT Sans, sans-serif",
+                  color: issueData.unwantedVectors ? "#FFFFFF" : "#758A48",
+                  cursor: "pointer",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                Fruit flies, mice, or other unwanted vectors
+              </button>
+
+              <button
+                type="button"
+                onClick={() => updateIssueData('other', !issueData.other)}
+                style={{
+                  width: "100%",
+                  height: "57px",
+                  borderRadius: "16px",
+                  backgroundColor: issueData.other ? "#758A48" : "#FFFFFF",
+                  border: "1px solid #758A48",
+                  boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
+                  fontSize: "20px",
+                  fontWeight: "bold",
+                  fontFamily: "PT Sans, sans-serif",
+                  color: issueData.other ? "#FFFFFF" : "#758A48",
+                  cursor: "pointer",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                Other
+              </button>
+
+              {issueData.other && (
+                <div style={{ marginTop: "10px" }}>
+                  <textarea
+                    value={issueData.otherComment}
+                    onChange={(e) => updateIssueData('otherComment', e.target.value)}
+                    placeholder="Please describe the issue..."
+                    style={{
+                      width: "100%",
+                      height: "80px",
+                      borderRadius: "16px",
+                      backgroundColor: "#EEEEEE",
+                      border: "1px solid #ACACAC",
+                      fontSize: "16px",
+                      padding: "12px",
+                      fontFamily: "PT Sans, sans-serif",
+                      color: "#8F8F8F",
+                      resize: "none",
+                    }}
+                  />
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {message && (
+          <div
+            style={{
+              marginBottom: "20px",
+              textAlign: "center",
+              color: "#FB3939",
+              fontFamily: "PT Sans, sans-serif",
+              fontSize: "16px",
+            }}
+          >
+            {message}
+          </div>
+        )}
+      </form>
+
+      {/* Submit Button */}
+      <button
+        onClick={handleSubmit}
+        disabled={!isFormValid()}
+        style={{
+          width: "100%",
+          height: "57px",
+          backgroundColor: "#FFFFFF",
+          border: "2px solid #758A48",
+          borderRadius: "69px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: "16px",
+          cursor: isFormValid() ? "pointer" : "not-allowed",
+          opacity: isFormValid() ? 1 : 0.6,
+          marginTop: "20px",
+        }}
+      >
+        <span
+          style={{
+            fontSize: "32px",
+            fontFamily: "Lalezar, sans-serif",
+            color: "#758A48",
+          }}
         >
-          Back
-        </button>
-                 <button
-           type="button"
-           onClick={handleSubmit}
-           className="flex-1 bg-green-600 text-white py-2 rounded font-semibold hover:bg-green-700"
-         >
-           Continue to Submit
-         </button>
-      </div>
-
-      {message && (
-        <div className="mt-4 text-center text-red-600">
-          {message}
-        </div>
-      )}
+          NEXT
+        </span>
+        <FaArrowRight
+          style={{
+            width: "30px",
+            height: "30px",
+            color: "#758A48",
+          }}
+        />
+      </button>
     </div>
   );
 } 

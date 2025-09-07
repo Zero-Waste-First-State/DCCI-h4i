@@ -51,11 +51,46 @@ export default {
           "4": "hsl(var(--chart-4))",
           "5": "hsl(var(--chart-5))",
         },
+
+        // Add custom DCCI colors here
+        dcciPrettyPink: {
+          50: "#ffe5e2",
+          100: "#ffc6bb",
+          200: "#fbb1a4",
+          300: "#f8998d",
+          400: "#f27f76",
+          500: "#eb6760",
+          600: "#e05549", // <- this is what you can use as bg-dcciPrettyPink-600
+          700: "#c84332",
+          800: "#a83220",
+          900: "#0e0908ff",
+        },
+        dcciGreen: "#b8e6baff",
+        dcciBrown: "#bb9182ff",
+        dcciYellow: "#faf3b4ff",
+        dcciBlueGray: "#9fcde4ff",
+        dcciLightGray: "#abababff",
+        PrettyPink: "#FCC6BB",
+        earthyLightBrown: '#916A4F', // not using?
+        earthyTan: '#E1CAB2',
+        earthyBrown: '#76583F',
+        earthyGreen: '#758A48',
+        earthyLightGreen: '#899D5E', // not using?
+        earthyBlue: '#2B7180',
+        grayText: "#8F8F8F",
+        headerDark: "#58412F", // don't use
+        errorRed: "#FB3939",
+        white: "#FFFFFF",
+        inputBg: "#EEEEEE",
+        inputBorder: "#ACACAC",
       },
       borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
+      },
+      fontFamily: {
+        lalezar: ['"Lalezar"', 'cursive'],
       },
     },
   },
