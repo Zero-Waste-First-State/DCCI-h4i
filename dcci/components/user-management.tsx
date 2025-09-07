@@ -61,14 +61,14 @@ export function UserManagement({ className }: UserManagementProps) {
   };
 
   return (
-    <Card className={className}>
-      <CardHeader>
-        <CardTitle>Create New User Account</CardTitle>
-        <p className="text-sm text-gray-600">
+    <div className={`bg-white border border-gray-200 rounded-xl shadow-sm p-6 ${className}`}>
+      <div className="mb-6">
+        <h3 className="text-xl font-semibold text-gray-900 mb-2">Create New User Account</h3>
+        <p className="text-gray-600">
           Create a new user account for staff members to access the dashboard
         </p>
-      </CardHeader>
-      <CardContent>
+      </div>
+      <div>
         <form onSubmit={handleCreateUser}>
           <div className="space-y-4">
             <div>
@@ -148,7 +148,7 @@ export function UserManagement({ className }: UserManagementProps) {
             <li>• Make sure to share the login credentials securely with the new user</li>
           </ul>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }

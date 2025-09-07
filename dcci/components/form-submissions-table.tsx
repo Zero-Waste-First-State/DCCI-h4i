@@ -257,8 +257,49 @@ export function FormSubmissionsTable() {
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center h-64">
-        <div className="text-lg">Loading submissions...</div>
+      <div className="space-y-8">
+        {/* Loading Header */}
+        <div className="bg-white border border-gray-200 rounded-xl shadow-sm p-6">
+          <div className="flex items-center space-x-4">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+            <div>
+              <h3 className="text-xl font-semibold text-gray-900">Loading Form Submissions</h3>
+              <p className="text-gray-600">Please wait while we fetch your data...</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Loading Stats Placeholder */}
+        <div className="grid grid-cols-1 md:grid-cols-8 gap-4">
+          {[...Array(8)].map((_, i) => (
+            <div key={i} className="bg-white p-4 rounded-lg shadow animate-pulse">
+              <div className="h-8 bg-gray-200 rounded mb-2"></div>
+              <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+            </div>
+          ))}
+        </div>
+
+        {/* Loading Table Placeholder */}
+        <div className="bg-white shadow rounded-lg overflow-hidden">
+          <div className="px-6 py-4 border-b border-gray-200">
+            <div className="h-6 bg-gray-200 rounded w-48 animate-pulse"></div>
+          </div>
+          <div className="p-6">
+            <div className="space-y-4">
+              {[...Array(5)].map((_, i) => (
+                <div key={i} className="flex items-center space-x-4 animate-pulse">
+                  <div className="h-4 bg-gray-200 rounded w-32"></div>
+                  <div className="h-4 bg-gray-200 rounded w-20"></div>
+                  <div className="h-4 bg-gray-200 rounded w-24"></div>
+                  <div className="h-4 bg-gray-200 rounded w-40"></div>
+                  <div className="h-4 bg-gray-200 rounded w-28"></div>
+                  <div className="h-4 bg-gray-200 rounded w-36"></div>
+                  <div className="h-4 bg-gray-200 rounded w-20"></div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
     );
   }

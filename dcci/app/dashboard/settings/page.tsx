@@ -13,14 +13,15 @@ export default async function SettingsPage() {
   }
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
+    <div className="flex min-h-screen bg-white">
       <DashboardSidebar user={{ name: user.user_metadata?.full_name, email: user.email }} />
       
-      <div className="flex-1 p-6">
-        <div className="max-w-7xl mx-auto">
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold text-gray-900">Settings</h1>
-            <p className="text-gray-600 mt-2">Manage working sites and system configuration</p>
+      <div className="flex-1 p-8">
+        <div className="max-w-6xl mx-auto">
+          <div className="mb-12">
+            <h1 className="text-4xl font-bold text-gray-900 mb-3">Settings</h1>
+            <p className="text-lg text-gray-600">Manage working sites and system configuration</p>
+            <div className="w-full h-px bg-gradient-to-r from-transparent via-gray-200 to-transparent my-8" />
           </div>
           
           <SiteManager />
