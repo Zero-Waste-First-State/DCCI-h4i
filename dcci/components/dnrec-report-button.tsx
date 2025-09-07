@@ -2,14 +2,33 @@
 
 "use client";
 import { useState } from "react";
+import { createClient } from "@/lib/supabase/client";
 
 export default function DnrecReportButton() {
   const [year, setYear] = useState("");
 
-  const handleClick = () => {
+  const handleClick = async () => {
     if (!year) return; // optional: prevents opening without a year
     const url = `/api/dnrec/pdf?year=${year}`;
-    window.open(url, "_blank"); // opens PDF in new tab
+    window.open(url, "_blank"); // Open PDF in new tab
+    
+    // Silently save to DNREC bucket in background
+    try {
+      const response = await fetch(url);
+      if (response.ok) {
+        const pdfBlob = await response.blob();
+        const fileName = `DNREC_Report_${year}.pdf`;
+        const file = new File([pdfBlob], fileName, { type: 'application/pdf' });
+        
+        const supabase = createClient();
+        await supabase.storage
+          .from('DNREC')
+          .upload(fileName, file, { upsert: true });
+      }
+    } catch (error) {
+      // Error saving DNREC report
+      console.error('Error saving DNREC report:', error);
+    }
   };
 
   return (

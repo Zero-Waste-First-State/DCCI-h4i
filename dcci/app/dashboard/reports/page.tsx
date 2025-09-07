@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { DashboardSidebar } from "@/components/dashboard-sidebar";
 import { PDFManager } from "@/components/pdf-manager";
+import DnrecReportButton from "@/components/dnrec-report-button";
 
 export default async function ReportsPage() {
   const supabase = await createClient();
@@ -22,6 +23,15 @@ export default async function ReportsPage() {
             <h1 className="text-4xl font-bold text-gray-900 mb-3">Reports</h1>
             <p className="text-lg text-gray-600">Manage PDF documents and generate reports</p>
             <div className="w-full h-px bg-gradient-to-r from-transparent via-gray-200 to-transparent my-8" />
+          </div>
+
+          {/* DNREC Report Generator */}
+          <div className="bg-white border border-gray-200 rounded-xl shadow-sm p-6 mb-8">
+            <div className="mb-4">
+              <h3 className="text-xl font-semibold text-gray-900 mb-2">Generate DNREC Report</h3>
+              <p className="text-gray-600">Generate official DNREC compliance reports by year</p>
+            </div>
+            <DnrecReportButton />
           </div>
           
           <PDFManager />
