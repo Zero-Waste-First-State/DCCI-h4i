@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { DashboardSidebar } from "@/components/dashboard-sidebar";
+import { SiteManager } from "@/components/site-manager";
 
 export default async function SettingsPage() {
   const supabase = await createClient();
@@ -19,17 +20,10 @@ export default async function SettingsPage() {
         <div className="max-w-7xl mx-auto">
           <div className="mb-8">
             <h1 className="text-3xl font-bold text-gray-900">Settings</h1>
-            <p className="text-gray-600 mt-2">Manage your account and preferences</p>
+            <p className="text-gray-600 mt-2">Manage working sites and system configuration</p>
           </div>
           
-          <div className="bg-white shadow rounded-lg p-8">
-            <div className="text-center">
-              <h3 className="text-lg font-medium text-gray-900 mb-2">Settings Coming Soon</h3>
-              <p className="text-gray-600">
-                This section will contain account settings, preferences, and system configuration options.
-              </p>
-            </div>
-          </div>
+          <SiteManager />
         </div>
       </div>
     </div>
