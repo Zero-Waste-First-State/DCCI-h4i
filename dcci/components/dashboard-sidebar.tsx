@@ -21,6 +21,10 @@ export function DashboardSidebar({ user }: SidebarProps) {
     { name: "Settings", href: "/dashboard/settings", icon: "⚙️" },
   ];
 
+  const externalLinks = [
+    { name: "Back to Website", href: "/", icon: "🌐" },
+  ];
+
   return (
     <div className="w-64 bg-gray-800 border-r border-blue-500 min-h-screen">
       {/* Logo/Header */}
@@ -49,6 +53,23 @@ export function DashboardSidebar({ user }: SidebarProps) {
           );
         })}
       </nav>
+
+      {/* External Links */}
+      <div className="mt-8 border-t border-gray-700 pt-4">
+        <div className="px-4 mb-2">
+          <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider">External</h3>
+        </div>
+        {externalLinks.map((item) => (
+          <Link
+            key={item.name}
+            href={item.href}
+            className="flex items-center px-4 py-3 text-sm font-medium text-gray-300 hover:bg-gray-700 hover:text-white transition-colors"
+          >
+            <span className="mr-3 text-lg">{item.icon}</span>
+            {item.name}
+          </Link>
+        ))}
+      </div>
 
     </div>
   );

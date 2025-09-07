@@ -4,6 +4,7 @@ import { DashboardSidebar } from "@/components/dashboard-sidebar";
 import { RecentActivity } from "@/components/recent-activity";
 import { AlertsPanel } from "@/components/alerts-panel";
 import { WeightDistributionGraph } from "@/components/weight-distribution-graph";
+import Link from "next/link";
 
 export default async function DashboardPage() {
   const supabase = await createClient();
@@ -28,6 +29,13 @@ export default async function DashboardPage() {
                 <p className="text-gray-600 mt-2">Welcome back, {user.user_metadata?.full_name || 'Staff'}</p>
               </div>
               <div className="flex items-center space-x-4">
+                <Link
+                  href="/"
+                  className="inline-flex items-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700 transition-colors"
+                >
+                  <span className="mr-2">🌐</span>
+                  Back to Website
+                </Link>
                 <div className="text-sm text-gray-500">
                   {user.email}
                 </div>
