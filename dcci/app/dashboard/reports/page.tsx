@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { DashboardSidebar } from "@/components/dashboard-sidebar";
+import { PDFManager } from "@/components/pdf-manager";
 
 export default async function ReportsPage() {
   const supabase = await createClient();
@@ -19,17 +20,10 @@ export default async function ReportsPage() {
         <div className="max-w-7xl mx-auto">
           <div className="mb-8">
             <h1 className="text-3xl font-bold text-gray-900">Reports</h1>
-            <p className="text-gray-600 mt-2">Generate and view reports</p>
+            <p className="text-gray-600 mt-2">Manage PDF documents and generate reports</p>
           </div>
           
-          <div className="bg-white shadow rounded-lg p-8">
-            <div className="text-center">
-              <h3 className="text-lg font-medium text-gray-900 mb-2">Reports Coming Soon</h3>
-              <p className="text-gray-600">
-                This section will contain various reports and analytics for your composting operations.
-              </p>
-            </div>
-          </div>
+          <PDFManager />
         </div>
       </div>
     </div>
