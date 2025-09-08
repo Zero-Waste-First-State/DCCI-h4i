@@ -20,7 +20,7 @@ export default async function LogPage() {
         <div className="max-w-6xl mx-auto">
           <div className="mb-12">
             <h1 className="text-4xl font-bold text-gray-900 mb-3">Logs</h1>
-            <p className="text-lg text-gray-600">View and manage form submissions</p>
+            <p className="text-lg text-gray-600">View and manage form submissions - double-click on summary cards to view detailed tables</p>
             <div className="w-full h-px bg-gradient-to-r from-transparent via-gray-200 to-transparent my-8" />
           </div>
           

@@ -73,7 +73,14 @@ export function FinishedCompostTable() {
   };
 
   const formatDate = (timestamp: string) => {
-    return new Date(timestamp).toLocaleString();
+    return new Date(timestamp).toLocaleString('en-US', {
+      year: 'numeric',
+      month: 'numeric',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true
+    });
   };
 
   if (loading) {
@@ -104,12 +111,6 @@ export function FinishedCompostTable() {
                 Total Records: {finishedCompost.length}
               </p>
             </div>
-            <button
-              onClick={() => window.history.back()}
-              className="px-4 py-2 bg-gray-500 text-white rounded hover:bg-gray-600 transition-colors"
-            >
-              Back to Dashboard
-            </button>
           </div>
         </div>
 
@@ -126,9 +127,6 @@ export function FinishedCompostTable() {
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Site
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Submission ID
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Gallons Taken
@@ -153,9 +151,6 @@ export function FinishedCompostTable() {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                       {submission ? (submission.site_name || `Site ${submission.site_id}`) : 'N/A'}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      {compost.submission_id}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                       {compost.gallons_compost_taken || 'N/A'}

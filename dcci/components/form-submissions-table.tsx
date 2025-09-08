@@ -2,6 +2,13 @@
 
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { AddingMaterialTable } from "@/components/adding-material-table";
+import { MeasurementsTable } from "@/components/measurements-table";
+import { IssuesTable } from "@/components/issues-table";
+import { MovingBinsTable } from "@/components/moving-bins-table";
+import { FinishedCompostTable } from "@/components/finished-compost-table";
+import { BrownsBinTable } from "@/components/browns-bin-table";
+import { ContaminationTable } from "@/components/contamination-table";
 
 interface FormSubmission {
   submission_id: number;
@@ -105,6 +112,7 @@ export function FormSubmissionsTable() {
   const [error, setError] = useState<string | null>(null);
   const [selectedSubmission, setSelectedSubmission] = useState<SubmissionWithDetails | null>(null);
   const [activeFilter, setActiveFilter] = useState<string | null>(null);
+  const [dynamicTable, setDynamicTable] = useState<string | null>(null);
 
   useEffect(() => {
     fetchSubmissions();
@@ -216,7 +224,14 @@ export function FormSubmissionsTable() {
   };
 
   const formatDate = (timestamp: string) => {
-    return new Date(timestamp).toLocaleString();
+    return new Date(timestamp).toLocaleString('en-US', {
+      year: 'numeric',
+      month: 'numeric',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true
+    });
   };
 
   const getTaskTypes = (submission: SubmissionWithDetails) => {
@@ -253,6 +268,32 @@ export function FormSubmissionsTable() {
 
   const handleFilterClick = (filter: string | null) => {
     setActiveFilter(activeFilter === filter ? null : filter);
+  };
+
+  const handleDoubleClick = (tableType: string) => {
+    setDynamicTable(tableType);
+    // Keep the active filter highlighted when showing dynamic table
+  };
+
+  const renderDynamicTable = () => {
+    switch (dynamicTable) {
+      case 'adding_material':
+        return <AddingMaterialTable />;
+      case 'measurements':
+        return <MeasurementsTable />;
+      case 'issues':
+        return <IssuesTable />;
+      case 'moving_day':
+        return <MovingBinsTable />;
+      case 'finished_compost':
+        return <FinishedCompostTable />;
+      case 'browns_bin':
+        return <BrownsBinTable />;
+      case 'contamination':
+        return <ContaminationTable />;
+      default:
+        return null;
+    }
   };
 
   if (loading) {
@@ -317,9 +358,12 @@ export function FormSubmissionsTable() {
                     {/* Summary Stats */}
         <div className="grid grid-cols-1 md:grid-cols-8 gap-4">
           <button 
-            onClick={() => handleFilterClick(null)}
+            onClick={() => {
+              setDynamicTable(null); // Clear dynamic table
+              handleFilterClick(null);
+            }}
             className={`bg-white p-4 rounded-lg shadow transition-all duration-200 hover:shadow-lg ${
-              activeFilter === null ? 'ring-2 ring-blue-500' : ''
+              activeFilter === null && !dynamicTable ? 'ring-2 ring-blue-500' : ''
             }`}
           >
             <div className="text-2xl font-bold text-blue-600">{submissions.length}</div>
@@ -328,8 +372,8 @@ export function FormSubmissionsTable() {
           <button 
             onClick={() => {
               if (activeFilter === 'measurements') {
-                // Second click - navigate to dedicated table
-                window.location.href = '/dashboard/measurements';
+                // Second click - show dynamic table
+                handleDoubleClick('measurements');
               } else {
                 // First click - apply filter
                 handleFilterClick('measurements');
@@ -346,16 +390,16 @@ export function FormSubmissionsTable() {
               {activeFilter === 'measurements' ? 'Measurements (Click again for table)' : 'Measurements'}
             </div>
           </button>
-                     <button 
-             onClick={() => {
-               if (activeFilter === 'adding_material') {
-                 // Second click - navigate to dedicated table
-                 window.location.href = '/dashboard/adding-material';
-               } else {
-                 // First click - apply filter
-                 handleFilterClick('adding_material');
-               }
-             }}
+          <button 
+            onClick={() => {
+              if (activeFilter === 'adding_material') {
+                // Second click - show dynamic table
+                handleDoubleClick('adding_material');
+              } else {
+                // First click - apply filter
+                handleFilterClick('adding_material');
+              }
+            }}
              className={`bg-white p-4 rounded-lg shadow transition-all duration-200 hover:shadow-lg ${
                activeFilter === 'adding_material' ? 'ring-2 ring-purple-500 hover:bg-purple-50' : 'hover:bg-purple-50'
              }`}
@@ -370,8 +414,8 @@ export function FormSubmissionsTable() {
           <button 
             onClick={() => {
               if (activeFilter === 'moving_day') {
-                // Second click - navigate to dedicated table
-                window.location.href = '/dashboard/moving-bins';
+                // Second click - show dynamic table
+                handleDoubleClick('moving_day');
               } else {
                 // First click - apply filter
                 handleFilterClick('moving_day');
@@ -391,8 +435,8 @@ export function FormSubmissionsTable() {
           <button 
             onClick={() => {
               if (activeFilter === 'finished_compost') {
-                // Second click - navigate to dedicated table
-                window.location.href = '/dashboard/finished-compost';
+                // Second click - show dynamic table
+                handleDoubleClick('finished_compost');
               } else {
                 // First click - apply filter
                 handleFilterClick('finished_compost');
@@ -412,8 +456,8 @@ export function FormSubmissionsTable() {
           <button 
             onClick={() => {
               if (activeFilter === 'browns_bin') {
-                // Second click - navigate to dedicated table
-                window.location.href = '/dashboard/browns-bin';
+                // Second click - show dynamic table
+                handleDoubleClick('browns_bin');
               } else {
                 // First click - apply filter
                 handleFilterClick('browns_bin');
@@ -433,8 +477,8 @@ export function FormSubmissionsTable() {
           <button 
             onClick={() => {
               if (activeFilter === 'contamination') {
-                // Second click - navigate to dedicated table
-                window.location.href = '/dashboard/contamination';
+                // Second click - show dynamic table
+                handleDoubleClick('contamination');
               } else {
                 // First click - apply filter
                 handleFilterClick('contamination');
@@ -454,8 +498,8 @@ export function FormSubmissionsTable() {
           <button 
             onClick={() => {
               if (activeFilter === 'issues') {
-                // Second click - navigate to dedicated table
-                window.location.href = '/dashboard/issues';
+                // Second click - show dynamic table
+                handleDoubleClick('issues');
               } else {
                 // First click - apply filter
                 handleFilterClick('issues');
@@ -474,6 +518,27 @@ export function FormSubmissionsTable() {
           </button>
         </div>
 
+        {/* Dynamic Table or Submissions Table */}
+        {dynamicTable ? (
+          <div className="bg-white shadow rounded-lg overflow-hidden">
+            <div className="px-6 py-4 border-b border-gray-200">
+              <div className="flex justify-between items-center">
+                <div>
+                  <h2 className="text-xl font-semibold text-gray-900">
+                    {dynamicTable.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())} Table
+                  </h2>
+                  <p className="text-sm text-gray-600 mt-1">
+                    Detailed view of specific data
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div className="p-0">
+              {renderDynamicTable()}
+            </div>
+          </div>
+        ) : (
+          <>
              {/* Submissions Table */}
        <div className="bg-white shadow rounded-lg overflow-hidden">
          <div className="px-6 py-4 border-b border-gray-200">
@@ -507,9 +572,6 @@ export function FormSubmissionsTable() {
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Date/Time
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Submission ID
-                </th>
                                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                    User
                  </th>
@@ -532,9 +594,6 @@ export function FormSubmissionsTable() {
                 <tr key={submission.submission_id} className="hover:bg-gray-50">
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                     {formatDate(submission.timestamp)}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                    {submission.submission_id}
                   </td>
                                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                      {submission.first_name} {submission.last_name}
@@ -735,6 +794,8 @@ export function FormSubmissionsTable() {
           </div>
         </div>
       )}
+          </>
+        )}
     </div>
   );
 }

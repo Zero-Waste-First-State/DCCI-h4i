@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
 interface AutoLogoutProps {
@@ -11,9 +11,23 @@ interface AutoLogoutProps {
 
 export function AutoLogout({ timeoutMinutes = 30, onLogout }: AutoLogoutProps) {
   const router = useRouter();
+  const pathname = usePathname();
   const supabase = createClient();
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const lastActivityRef = useRef<number>(Date.now());
+
+  // Check if current page is a task-specific table or dashboard page
+  const isTaskTable = pathname.includes('/dashboard/') && 
+    (pathname.includes('/adding-material') ||
+     pathname.includes('/measurements') ||
+     pathname.includes('/issues') ||
+     pathname.includes('/moving-bins') ||
+     pathname.includes('/finished-compost') ||
+     pathname.includes('/browns-bin') ||
+     pathname.includes('/contamination'));
+  
+  // Check if we're on any dashboard page (including main dashboard)
+  const isDashboardPage = pathname.startsWith('/dashboard');
 
   const resetTimeout = () => {
     lastActivityRef.current = Date.now();
@@ -34,9 +48,14 @@ export function AutoLogout({ timeoutMinutes = 30, onLogout }: AutoLogoutProps) {
   };
 
   useEffect(() => {
-    // Reset timeout on user activity
+    // For dashboard pages, be much more lenient with activity detection
     const handleActivity = () => {
-      resetTimeout();
+      // For dashboard pages, reset timeout more frequently to prevent logout
+      const timeThreshold = isDashboardPage ? 1 * 60 * 1000 : 5 * 60 * 1000; // 1 minute for dashboard, 5 minutes for others
+      const timeSinceLastActivity = Date.now() - lastActivityRef.current;
+      if (timeSinceLastActivity > timeThreshold) {
+        resetTimeout();
+      }
     };
 
     // Handle page visibility changes
@@ -50,25 +69,29 @@ export function AutoLogout({ timeoutMinutes = 30, onLogout }: AutoLogoutProps) {
       }
     };
 
-    // Handle beforeunload (browser/tab close)
-    const handleBeforeUnload = () => {
-      // Send logout request via sendBeacon for reliability
-      const data = JSON.stringify({ logout: true });
-      navigator.sendBeacon("/api/auth/logout", data);
+    // Only handle beforeunload for actual browser close, not navigation
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      // Only logout if it's a real browser close (not navigation)
+      if (event.type === 'beforeunload') {
+        const data = JSON.stringify({ logout: true });
+        navigator.sendBeacon("/api/auth/logout", data);
+      }
     };
 
-    // Add event listeners for user activity
-    const events = [
-      "mousedown",
-      "mousemove",
-      "keypress",
+    // For dashboard pages, be more responsive to user activity
+    const events = isDashboardPage ? [
+      "click",
+      "keydown",
       "scroll",
-      "touchstart",
-      "click"
+      "mousemove" // Add mousemove back for dashboard pages
+    ] : [
+      "click",
+      "keydown",
+      "scroll"
     ];
 
     events.forEach(event => {
-      document.addEventListener(event, handleActivity, true);
+      document.addEventListener(event, handleActivity, { passive: true });
     });
 
     document.addEventListener("visibilitychange", handleVisibilityChange);
@@ -80,8 +103,9 @@ export function AutoLogout({ timeoutMinutes = 30, onLogout }: AutoLogoutProps) {
     // Cleanup
     return () => {
       events.forEach(event => {
-        document.removeEventListener(event, handleActivity, true);
+        document.removeEventListener(event, handleActivity);
       });
+      
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       window.removeEventListener("beforeunload", handleBeforeUnload);
       
@@ -89,7 +113,7 @@ export function AutoLogout({ timeoutMinutes = 30, onLogout }: AutoLogoutProps) {
         clearTimeout(timeoutRef.current);
       }
     };
-  }, [timeoutMinutes, router, supabase, onLogout]);
+  }, [timeoutMinutes, router, supabase, onLogout, isDashboardPage]);
 
   return null; // This component doesn't render anything
 }
