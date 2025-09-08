@@ -24,6 +24,11 @@ export function SiteManager() {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [siteToDelete, setSiteToDelete] = useState<Site | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [siteToEdit, setSiteToEdit] = useState<Site | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [editSiteName, setEditSiteName] = useState("");
+  const [editSitePassword, setEditSitePassword] = useState("");
   const supabase = createClient();
 
   // Fetch sites from database
@@ -78,10 +83,51 @@ export function SiteManager() {
     }
   };
 
+  // Show edit modal
+  const handleEditModal = (site: Site) => {
+    setSiteToEdit(site);
+    setEditSiteName(site.site_name);
+    setEditSitePassword(site.password || ""); // Handle null/undefined passcodes
+    setShowEditModal(true);
+  };
+
   // Show delete confirmation
   const showDeleteConfirmation = (site: Site) => {
     setSiteToDelete(site);
     setShowDeleteModal(true);
+  };
+
+  // Update site
+  const updateSite = async () => {
+    if (!siteToEdit || !editSiteName.trim()) {
+      alert('Please fill in the site name');
+      return;
+    }
+
+    try {
+      setEditing(true);
+      const { error } = await supabase
+        .from('Site')
+        .update({
+          site_name: editSiteName.trim(),
+          password: editSitePassword.trim() || null // Allow empty passcodes
+        })
+        .eq('site_id', siteToEdit.site_id);
+
+      if (error) throw error;
+      
+      // Close modal and refresh list
+      setShowEditModal(false);
+      setSiteToEdit(null);
+      setEditSiteName("");
+      setEditSitePassword("");
+      await fetchSites();
+    } catch (error) {
+      console.error('Error updating site:', error);
+      alert('Error updating site. Please try again.');
+    } finally {
+      setEditing(false);
+    }
   };
 
   // Delete site
@@ -172,15 +218,26 @@ export function SiteManager() {
                 </div>
                 <div className="flex items-center space-x-4">
                   <div className="text-right">
-                    <p className="text-sm font-mono text-gray-700 bg-gray-100 px-3 py-1 rounded">Passcode: {site.password}</p>
+                    <p className="text-sm font-mono text-gray-700 bg-gray-100 px-3 py-1 rounded">
+                      Passcode: {site.password || "None"}
+                    </p>
                   </div>
-                  <Button
-                    variant="destructive"
-                    size="sm"
-                    onClick={() => showDeleteConfirmation(site)}
-                  >
-                    Delete
-                  </Button>
+                  <div className="flex space-x-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleEditModal(site)}
+                    >
+                      Edit
+                    </Button>
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      onClick={() => showDeleteConfirmation(site)}
+                    >
+                      Delete
+                    </Button>
+                  </div>
                 </div>
               </div>
             ))}
@@ -266,6 +323,94 @@ export function SiteManager() {
                     disabled={adding || !newSiteName.trim() || !newSitePassword.trim()}
                   >
                     {adding ? 'Adding...' : 'Add Site'}
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Site Modal */}
+      {showEditModal && siteToEdit && (
+        <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+          <div className="relative top-20 mx-auto p-5 border w-11/12 max-w-2xl shadow-lg rounded-md bg-white">
+            <div className="mt-3">
+              <div className="flex justify-between items-center mb-4">
+                <div>
+                  <h3 className="text-lg font-medium text-gray-900">
+                    Edit Site
+                  </h3>
+                  <p className="text-sm text-gray-600 mt-1">
+                    Update the site name and passcode
+                  </p>
+                </div>
+                <button
+                  onClick={() => {
+                    setShowEditModal(false);
+                    setSiteToEdit(null);
+                    setEditSiteName("");
+                    setEditSitePassword("");
+                  }}
+                  className="text-gray-400 hover:text-gray-600"
+                  aria-label="Close modal"
+                  title="Close modal"
+                >
+                  <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+
+              <div className="space-y-4">
+                <div>
+                  <Label htmlFor="editSiteName">Site Name</Label>
+                  <Input
+                    id="editSiteName"
+                    type="text"
+                    placeholder="e.g., Dalley Park, Chicago, Downtown"
+                    value={editSiteName}
+                    onChange={(e) => setEditSiteName(e.target.value)}
+                    className="mt-1"
+                  />
+                  <p className="text-xs text-gray-500 mt-1">
+                    Enter a descriptive name for the working site
+                  </p>
+                </div>
+
+                <div>
+                  <Label htmlFor="editSitePassword">Passcode (Optional)</Label>
+                  <Input
+                    id="editSitePassword"
+                    type="text"
+                    placeholder="e.g., 1234, SITE2024, PARK001 (leave empty for no passcode)"
+                    value={editSitePassword}
+                    onChange={(e) => setEditSitePassword(e.target.value)}
+                    className="mt-1"
+                  />
+                  <p className="text-xs text-gray-500 mt-1">
+                    Create a passcode for site access (can be numbers, letters, or both). Leave empty for no passcode.
+                  </p>
+                </div>
+
+                {/* Action Buttons */}
+                <div className="flex justify-end space-x-3 pt-4 border-t">
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      setShowEditModal(false);
+                      setSiteToEdit(null);
+                      setEditSiteName("");
+                      setEditSitePassword("");
+                    }}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    onClick={updateSite}
+                    disabled={editing || !editSiteName.trim()}
+                  >
+                    {editing ? 'Updating...' : 'Update Site'}
                   </Button>
                 </div>
               </div>
