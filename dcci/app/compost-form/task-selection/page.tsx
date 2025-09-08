@@ -15,7 +15,7 @@ export default function TaskSelectionPage() {
 
   const cardStyles = {
     width: "428px",
-    height: "1132px",
+    minHeight: "1132px",
     margin: "0 auto",
     padding: "24px",
     fontFamily: "PT Sans, sans-serif",
@@ -85,14 +85,20 @@ export default function TaskSelectionPage() {
 
   // Task selection page if site selected
   return (
-    <motion.main
-      initial={{ x: 300, opacity: 0 }}
-      animate={{ x: 0, opacity: 1 }}
-      exit={{ x: -300, opacity: 0 }}
-      transition={{ duration: 0.4, ease: "easeInOut" }}
-      className="relative bg-earthyTan rounded-[21px] border-4 border-earthyBrown"
-      style={cardStyles}
-    >
+    <>
+      <style jsx>{`
+        .scrollable-content::-webkit-scrollbar {
+          display: none;
+        }
+      `}</style>
+      <motion.main
+        initial={{ x: 300, opacity: 0 }}
+        animate={{ x: 0, opacity: 1 }}
+        exit={{ x: -300, opacity: 0 }}
+        transition={{ duration: 0.4, ease: "easeInOut" }}
+        className="relative bg-earthyTan rounded-[21px] border-4 border-earthyBrown"
+        style={cardStyles}
+      >
       <button
         onClick={handleBack}
         aria-label="Go back"
@@ -127,17 +133,23 @@ export default function TaskSelectionPage() {
         Task Selection
       </h2>
 
-      <div
+      <div 
+        className="scrollable-content"
         style={{
           position: "absolute",
           top: "150px",
           left: "0px",
           width: "100%",
           padding: "0 24px",
+          maxHeight: "calc(100% - 150px)",
+          overflowY: "auto",
+          scrollbarWidth: "none", // Firefox
+          msOverflowStyle: "none", // IE/Edge
         }}
       >
         <TaskSelection siteId={Number(siteId)} />
       </div>
     </motion.main>
+    </>
   );
 }

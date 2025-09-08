@@ -179,13 +179,7 @@ export default function AddingMaterial({ searchParams }: AddingMaterialProps) {
   }
 
   return (
-    <div
-    className="bg-[#ffffff] rounded-[21px] border-[2px] border-[#758A48]"
-    style={{
-      width: "100%",
-      padding: "24px",
-     }}
-    >
+    <div style={{ width: "100%" }}>
       <form onSubmit={handleSubmit}>
         <div style={{ marginBottom: "30px" }}>
           <label
@@ -208,12 +202,12 @@ export default function AddingMaterial({ searchParams }: AddingMaterialProps) {
               width: "100%",
               height: "57px",
               borderRadius: "16px",
-              backgroundColor: "#FFFFFF",
-              border: "1px solid #ACACAC",
+              backgroundColor: "#ffffff",
+              border: "2px solid #758A48",
               fontSize: "20px",
               padding: "0 12px",
               fontFamily: "PT Sans, sans-serif",
-              color: "#8F8F8F",
+              color: "#758A48",
             }}
           >
             <option value="">Select a bin type</option>
@@ -233,7 +227,7 @@ export default function AddingMaterial({ searchParams }: AddingMaterialProps) {
                 fontWeight: "bold",
                 marginBottom: "20px",
                 fontFamily: "PT Sans, sans-serif",
-                color: "#000000",
+                color: "#758A48",
               }}
             >
               {`Adding Material to ${taskData.binType.replace('bin', 'Bin ')}`}
@@ -249,7 +243,7 @@ export default function AddingMaterial({ searchParams }: AddingMaterialProps) {
                   color: "#758A48",
                 }}
               >
-                Greens (Pounds) <span style={{ color: "#FB3939" }}>*</span>
+                Greens (Pounds)
               </label>
               <input
                 type="number"
@@ -261,12 +255,12 @@ export default function AddingMaterial({ searchParams }: AddingMaterialProps) {
                   width: "100%",
                   height: "57px",
                   borderRadius: "16px",
-                  backgroundColor: "#EEEEEE",
-                  border: "1px solid #ACACAC",
+                  backgroundColor: "#ffffff",
+                  border: "2px solid #758A48",
                   fontSize: "20px",
                   padding: "0 12px",
                   fontFamily: "PT Sans, sans-serif",
-                  color: "#8F8F8F",
+                  color: "#758A48",
                 }}
                 required
               />
@@ -282,7 +276,7 @@ export default function AddingMaterial({ searchParams }: AddingMaterialProps) {
                   color: "#758A48",
                 }}
               >
-                Greens (Gallons) <span style={{ color: "#FB3939" }}>*</span>
+                Greens (Gallons)
               </label>
               <input
                 type="number"
@@ -294,12 +288,12 @@ export default function AddingMaterial({ searchParams }: AddingMaterialProps) {
                   width: "100%",
                   height: "57px",
                   borderRadius: "16px",
-                  backgroundColor: "#EEEEEE",
-                  border: "1px solid #ACACAC",
+                  backgroundColor: "#ffffff",
+                  border: "2px solid #758A48",
                   fontSize: "20px",
                   padding: "0 12px",
                   fontFamily: "PT Sans, sans-serif",
-                  color: "#8F8F8F",
+                  color: "#758A48",
                 }}
                 required
               />
@@ -315,7 +309,7 @@ export default function AddingMaterial({ searchParams }: AddingMaterialProps) {
                   color: "#758A48",
                 }}
               >
-                Browns (Gallons) <span style={{ color: "#FB3939" }}>*</span>
+                Browns (Gallons)
               </label>
               <input
                 type="number"
@@ -327,12 +321,12 @@ export default function AddingMaterial({ searchParams }: AddingMaterialProps) {
                   width: "100%",
                   height: "57px",
                   borderRadius: "16px",
-                  backgroundColor: "#EEEEEE",
-                  border: "1px solid #ACACAC",
+                  backgroundColor: "#ffffff",
+                  border: "2px solid #758A48",
                   fontSize: "20px",
                   padding: "0 12px",
                   fontFamily: "PT Sans, sans-serif",
-                  color: "#8F8F8F",
+                  color: "#758A48",
                 }}
                 required
               />
@@ -402,7 +396,7 @@ export default function AddingMaterial({ searchParams }: AddingMaterialProps) {
                 fontWeight: "bold",
                 marginBottom: "20px",
                 fontFamily: "PT Sans, sans-serif",
-                color: "#000000",
+                color: "#758A48",
               }}
             >
               Browns Bin
@@ -430,12 +424,12 @@ export default function AddingMaterial({ searchParams }: AddingMaterialProps) {
                   width: "100%",
                   height: "57px",
                   borderRadius: "16px",
-                  backgroundColor: "#EEEEEE",
-                  border: "1px solid #ACACAC",
+                  backgroundColor: "#ffffff",
+                  border: "2px solid #758A48",
                   fontSize: "20px",
                   padding: "0 12px",
                   fontFamily: "PT Sans, sans-serif",
-                  color: "#8F8F8F",
+                  color: "#758A48",
                 }}
               />
             </div>
@@ -462,12 +456,12 @@ export default function AddingMaterial({ searchParams }: AddingMaterialProps) {
                   width: "100%",
                   height: "57px",
                   borderRadius: "16px",
-                  backgroundColor: "#EEEEEE",
-                  border: "1px solid #ACACAC",
+                  backgroundColor: "#ffffff",
+                  border: "2px solid #758A48",
                   fontSize: "20px",
                   padding: "0 12px",
                   fontFamily: "PT Sans, sans-serif",
-                  color: "#8F8F8F",
+                  color: "#758A48",
                 }}
               />
             </div>
