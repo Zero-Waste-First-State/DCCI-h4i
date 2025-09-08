@@ -48,46 +48,45 @@ export function AutoLogout({ timeoutMinutes = 30, onLogout }: AutoLogoutProps) {
   };
 
   useEffect(() => {
-    // For dashboard pages, be much more lenient with activity detection
+    // Much more conservative activity detection - only reset on meaningful interactions
     const handleActivity = () => {
-      // For dashboard pages, reset timeout more frequently to prevent logout
-      const timeThreshold = isDashboardPage ? 1 * 60 * 1000 : 5 * 60 * 1000; // 1 minute for dashboard, 5 minutes for others
+      // Only reset timeout if it's been at least 10 minutes since last reset
+      const timeThreshold = 10 * 60 * 1000; // 10 minutes
       const timeSinceLastActivity = Date.now() - lastActivityRef.current;
       if (timeSinceLastActivity > timeThreshold) {
         resetTimeout();
       }
     };
 
-    // Handle page visibility changes
+    // Handle page visibility changes - be more conservative
     const handleVisibilityChange = () => {
       if (document.hidden) {
-        // Page is hidden, start timeout
-        resetTimeout();
+        // Page is hidden, don't reset timeout immediately
+        // Let the existing timeout continue
       } else {
-        // Page is visible, reset timeout
+        // Page is visible again, reset timeout
         resetTimeout();
       }
     };
 
-    // Only handle beforeunload for actual browser close, not navigation
+    // Handle page unload - logout when tab/window is closed
     const handleBeforeUnload = (event: BeforeUnloadEvent) => {
-      // Only logout if it's a real browser close (not navigation)
-      if (event.type === 'beforeunload') {
-        const data = JSON.stringify({ logout: true });
-        navigator.sendBeacon("/api/auth/logout", data);
+      try {
+        // Use sendBeacon for reliable delivery even when page is closing
+        const logoutData = new FormData();
+        logoutData.append('action', 'logout');
+        
+        // Send logout request
+        navigator.sendBeacon('/api/auth/logout', logoutData);
+      } catch (error) {
+        console.error('Logout beacon failed:', error);
       }
     };
 
-    // For dashboard pages, be more responsive to user activity
-    const events = isDashboardPage ? [
+    // Only listen to meaningful user interactions, not every mousemove
+    const events = [
       "click",
-      "keydown",
-      "scroll",
-      "mousemove" // Add mousemove back for dashboard pages
-    ] : [
-      "click",
-      "keydown",
-      "scroll"
+      "keydown"
     ];
 
     events.forEach(event => {
@@ -113,7 +112,7 @@ export function AutoLogout({ timeoutMinutes = 30, onLogout }: AutoLogoutProps) {
         clearTimeout(timeoutRef.current);
       }
     };
-  }, [timeoutMinutes, router, supabase, onLogout, isDashboardPage]);
+  }, [timeoutMinutes, router, supabase, onLogout]);
 
   return null; // This component doesn't render anything
 }

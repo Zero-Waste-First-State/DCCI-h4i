@@ -1,27 +1,22 @@
 import { createClient } from "@/lib/supabase/server";
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 
-export async function POST() {
+export async function POST(request: NextRequest) {
   try {
     const supabase = await createClient();
-    await supabase.auth.signOut();
+    
+    // Check if user is authenticated before attempting logout
+    const { data: { user } } = await supabase.auth.getUser();
+    
+    if (user) {
+      // Only sign out if user is actually authenticated
+      await supabase.auth.signOut();
+      console.log("User logged out due to tab/window close");
+    }
     
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("Logout error:", error);
-    return NextResponse.json({ error: "Logout failed" }, { status: 500 });
-  }
-}
-
-// Handle sendBeacon requests (which send data as text/plain)
-export async function GET() {
-  try {
-    const supabase = await createClient();
-    await supabase.auth.signOut();
-    
-    return NextResponse.json({ success: true });
-  } catch (error) {
-    console.error("Logout error:", error);
-    return NextResponse.json({ error: "Logout failed" }, { status: 500 });
+    console.error("Logout API error:", error);
+    return NextResponse.json({ success: false, error: "Logout failed" }, { status: 500 });
   }
 }

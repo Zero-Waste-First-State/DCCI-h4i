@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
 
 interface SidebarProps {
   user?: {
@@ -13,6 +14,19 @@ interface SidebarProps {
 
 export function DashboardSidebar({ user }: SidebarProps) {
   const pathname = usePathname();
+  const router = useRouter();
+  const supabase = createClient();
+
+  const handleBackToWebsite = async () => {
+    try {
+      await supabase.auth.signOut();
+      router.push("/");
+    } catch (error) {
+      console.error("Logout error:", error);
+      // Still navigate even if logout fails
+      router.push("/");
+    }
+  };
   
   const navigation = [
     { name: "Home", href: "/dashboard", icon: "🏠" },
@@ -60,14 +74,25 @@ export function DashboardSidebar({ user }: SidebarProps) {
           <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider">External</h3>
         </div>
         {externalLinks.map((item) => (
-          <Link
-            key={item.name}
-            href={item.href}
-            className="flex items-center px-4 py-3 text-sm font-medium text-gray-300 hover:bg-gray-700 hover:text-white transition-colors"
-          >
-            <span className="mr-3 text-lg">{item.icon}</span>
-            {item.name}
-          </Link>
+          item.name === "Back to Website" ? (
+            <button
+              key={item.name}
+              onClick={handleBackToWebsite}
+              className="flex items-center px-4 py-3 text-sm font-medium text-gray-300 hover:bg-gray-700 hover:text-white transition-colors w-full text-left"
+            >
+              <span className="mr-3 text-lg">{item.icon}</span>
+              {item.name}
+            </button>
+          ) : (
+            <Link
+              key={item.name}
+              href={item.href}
+              className="flex items-center px-4 py-3 text-sm font-medium text-gray-300 hover:bg-gray-700 hover:text-white transition-colors"
+            >
+              <span className="mr-3 text-lg">{item.icon}</span>
+              {item.name}
+            </Link>
+          )
         ))}
       </div>
 
