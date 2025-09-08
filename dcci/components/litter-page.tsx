@@ -227,7 +227,7 @@ export default function LitterPage({ searchParams }: LitterPageProps) {
                                 justifyContent: "center",
                             }}
                         >
-                            Yes, I found contamination
+                            Contamination found
                         </button>
                         
                         <button
@@ -250,7 +250,7 @@ export default function LitterPage({ searchParams }: LitterPageProps) {
                                 justifyContent: "center",
                             }}
                         >
-                            No, no contamination found
+                            No contamination found
                         </button>
                     </div>
                 </div>

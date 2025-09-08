@@ -370,18 +370,59 @@ export default function SubmitForm({ searchParams }: SubmitFormProps) {
     }
   };
 
+  const formatTaskName = (taskId: string) => {
+    switch (taskId) {
+      case 'add_material':
+        return 'Add Material';
+      case 'measure_bin':
+        return 'Measure Bin';
+      case 'move_bins':
+        return 'Move Bins';
+      case 'finished_compost':
+        return 'Taking Compost';
+      default:
+        return taskId.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase());
+    }
+  };
+
+  const formatBinType = (binType: string) => {
+    if (!binType) return 'Not specified';
+    
+    // Handle special cases
+    if (binType === 'browns') return 'Browns Bins';
+    if (binType === 'steel_bins') return 'Steel Bins';
+    
+    // Handle bin_1, bin_2, etc. -> Bin 1, Bin 2, etc.
+    if (binType.startsWith('bin_')) {
+      const number = binType.split('_')[1];
+      return `Bin ${number}`;
+    }
+    
+    // Handle bin1, bin2, etc. -> Bin 1, Bin 2, etc.
+    if (binType.startsWith('bin') && binType.length === 4) {
+      const number = binType.slice(3);
+      return `Bin ${number}`;
+    }
+    
+    // Default: capitalize and replace underscores
+    return binType.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+  };
+
   const renderTaskData = (taskId: string, taskData: TaskData) => {
     switch (taskId) {
       case 'measure_bin':
         return (
           <div style={{ fontSize: "14px", color: "#000000", lineHeight: "1.4" }}>
-            <p><strong>Bin Type:</strong> {taskData.binType || 'Not specified'}</p>
+            <p><strong>Bin Type:</strong> {formatBinType(taskData.binType || '')}</p>
             {taskData.tempLeft && <p><strong>Left Temp:</strong> {taskData.tempLeft}°F</p>}
             {taskData.tempMiddle && <p><strong>Middle Temp:</strong> {taskData.tempMiddle}°F</p>}
             {taskData.tempRight && <p><strong>Right Temp:</strong> {taskData.tempRight}°F</p>}
             {taskData.leftSqueeze && <p><strong>Left Squeeze:</strong> {taskData.leftSqueeze}</p>}
             {taskData.middleSqueeze && <p><strong>Middle Squeeze:</strong> {taskData.middleSqueeze}</p>}
             {taskData.rightSqueeze && <p><strong>Right Squeeze:</strong> {taskData.rightSqueeze}</p>}
+            {taskData.leftCorrectiveActions && <p><strong>Left Corrective Actions:</strong> {taskData.leftCorrectiveActions}</p>}
+            {taskData.middleCorrectiveActions && <p><strong>Middle Corrective Actions:</strong> {taskData.middleCorrectiveActions}</p>}
+            {taskData.rightCorrectiveActions && <p><strong>Right Corrective Actions:</strong> {taskData.rightCorrectiveActions}</p>}
             {taskData.mix && <p><strong>Mix:</strong> {taskData.mix}</p>}
           </div>
         );
@@ -400,7 +441,7 @@ export default function SubmitForm({ searchParams }: SubmitFormProps) {
         } else {
           return (
             <div style={{ fontSize: "14px", color: "#000000", lineHeight: "1.4" }}>
-              <p><strong>Bin Type:</strong> {taskData.binType || 'Not specified'}</p>
+              <p><strong>Bin Type:</strong> {formatBinType(taskData.binType || '')}</p>
               {taskData.greensPounds && <p><strong>Greens:</strong> {taskData.greensPounds} pounds</p>}
               {taskData.greensGallons && <p><strong>Greens:</strong> {taskData.greensGallons} gallons</p>}
               {taskData.brownsGallons && <p><strong>Browns:</strong> {taskData.brownsGallons} gallons</p>}
@@ -530,10 +571,9 @@ export default function SubmitForm({ searchParams }: SubmitFormProps) {
                         marginBottom: "8px",
                         fontFamily: "PT Sans, sans-serif",
                         color: "#000000",
-                        textTransform: "capitalize",
                       }}
                     >
-                      {taskId.replace('_', ' ')}
+                      {formatTaskName(taskId)}
                     </p>
                     {Array.isArray(data) ? (
                       <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>

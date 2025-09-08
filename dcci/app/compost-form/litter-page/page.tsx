@@ -12,23 +12,29 @@ export default function LitterPagePage() {
   };
 
   return (
-    <motion.main
-      initial={{ x: 300, opacity: 0 }}
-      animate={{ x: 0, opacity: 1 }}
-      exit={{ x: -300, opacity: 0 }}
-      transition={{ duration: 0.4, ease: "easeInOut" }}
-      className="relative"
-      style={{
-        width: "428px",
-        height: "1132px",
-        margin: "0 auto",
-        backgroundColor: "#E1CAB2",
-        border: "4px solid #76583F",
-        borderRadius: "21px",
-        padding: "24px",
-        fontFamily: "PT Sans, sans-serif",
-      }}
-    >
+    <>
+      <style jsx>{`
+        .scrollable-content::-webkit-scrollbar {
+          display: none;
+        }
+      `}</style>
+      <motion.main
+        initial={{ x: 300, opacity: 0 }}
+        animate={{ x: 0, opacity: 1 }}
+        exit={{ x: -300, opacity: 0 }}
+        transition={{ duration: 0.4, ease: "easeInOut" }}
+        className="relative"
+        style={{
+          width: "428px",
+          minHeight: "1132px",
+          margin: "0 auto",
+          backgroundColor: "#E1CAB2",
+          border: "4px solid #76583F",
+          borderRadius: "21px",
+          padding: "24px",
+          fontFamily: "PT Sans, sans-serif",
+        }}
+      >
       <button
         onClick={handleBack}
         aria-label="Go back"
@@ -84,17 +90,23 @@ export default function LitterPagePage() {
         Litter Assessment
       </h2>
 
-      <div
+      <div 
+        className="scrollable-content"
         style={{
           position: "absolute",
           top: "151px",
           left: "50%",
           transform: "translateX(-50%)", // center horizontally
           width: "396px",
+          maxHeight: "calc(100% - 150px)",
+          overflowY: "auto",
+          scrollbarWidth: "none", // Firefox
+          msOverflowStyle: "none", // IE/Edge
         }}
       >
         <LitterPage searchParams={searchParams} />
       </div>
     </motion.main>
+    </>
   );
 }

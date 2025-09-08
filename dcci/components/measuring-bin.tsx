@@ -686,7 +686,7 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
               Did you mix the material?
             </h3>
             <div>
-              {["Yes, mixed while adding", "Yes, mixed within bin", "No"].map(option => (
+              {["Mixed while adding", "Mixed within bin", "No mixing"].map(option => (
                 <button
                   key={option}
                   type="button"
