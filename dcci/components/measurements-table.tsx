@@ -38,6 +38,9 @@ export function MeasurementsTable() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedMeasurement, setSelectedMeasurement] = useState<MeasurementRecord | null>(null);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editData, setEditData] = useState<MeasurementRecord | null>(null);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     fetchData();
@@ -115,6 +118,89 @@ export function MeasurementsTable() {
       .split('_')
       .map(word => word.charAt(0).toUpperCase() + word.slice(1))
       .join(' ');
+  };
+
+  const handleEdit = () => {
+    if (selectedMeasurement) {
+      setEditData({ ...selectedMeasurement });
+      setIsEditing(true);
+    }
+  };
+
+  const handleCancelEdit = () => {
+    setIsEditing(false);
+    setEditData(null);
+  };
+
+  const handleSaveEdit = async () => {
+    if (!editData) return;
+
+    try {
+      setSaving(true);
+      const supabase = createClient();
+
+      const { error } = await supabase
+        .from('Measurements')
+        .update({
+          bin_type: editData.bin_type,
+          temp_left: editData.temp_left,
+          temp_middle: editData.temp_middle,
+          temp_right: editData.temp_right,
+          left_squeeze: editData.left_squeeze,
+          middle_squeeze: editData.middle_squeeze,
+          right_squeeze: editData.right_squeeze,
+          left_corrective_actions: editData.left_corrective_actions,
+          middle_corrective_actions: editData.middle_corrective_actions,
+          right_corrective_actions: editData.right_corrective_actions,
+          mix: editData.mix
+        })
+        .eq('measurement_id', editData.measurement_id);
+
+      if (error) throw error;
+
+      // Update local state
+      setMeasurements(prev => prev.map(measurement => 
+        measurement.measurement_id === editData.measurement_id 
+          ? editData 
+          : measurement
+      ));
+
+      // Update selected measurement
+      setSelectedMeasurement(editData);
+
+      setIsEditing(false);
+      setEditData(null);
+    } catch (err) {
+      console.error('Error updating measurement:', err);
+      setError(err instanceof Error ? err.message : 'An error occurred while saving');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleInputChange = (field: keyof MeasurementRecord, value: string | number | undefined) => {
+    if (editData) {
+      setEditData(prev => prev ? { ...prev, [field]: value } : null);
+    }
+  };
+
+  const isFieldEditable = (field: string) => {
+    if (!editData) return false;
+    
+    const binType = editData.bin_type;
+    
+    // Bin 4: Only middle temp, middle squeeze, and middle corrective actions
+    if (binType === 'bin_4') {
+      return ['temp_middle', 'middle_squeeze', 'middle_corrective_actions'].includes(field);
+    }
+    
+    // Steel bins: Only middle squeeze and middle corrective actions
+    if (binType === 'steel_bins') {
+      return ['middle_squeeze', 'middle_corrective_actions'].includes(field);
+    }
+    
+    // All other bin types: All fields are editable
+    return true;
   };
 
   if (loading) {
@@ -226,106 +312,389 @@ export function MeasurementsTable() {
          <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
            <div className="relative top-20 mx-auto p-5 border w-11/12 max-w-4xl shadow-lg rounded-md bg-white">
              <div className="mt-3">
-               <div className="flex justify-between items-center mb-4">
-                 <div>
-                   <h3 className="text-lg font-medium text-gray-900">
-                     Measurement Details
-                   </h3>
-                   <p className="text-sm text-gray-600 mt-1">
-                     Measurement ID: {selectedMeasurement.measurement_id} | Submission ID: {selectedMeasurement.submission_id}
-                   </p>
-                 </div>
-                 <button
-                   onClick={() => setSelectedMeasurement(null)}
-                   className="text-gray-400 hover:text-gray-600"
-                   aria-label="Close modal"
-                   title="Close modal"
-                 >
-                   <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                   </svg>
-                 </button>
-               </div>
+              <div className="flex justify-between items-center mb-4">
+                <div>
+                  <h3 className="text-lg font-medium text-gray-900">
+                    Measurement Details
+                  </h3>
+                  <p className="text-sm text-gray-600 mt-1">
+                    Measurement ID: {selectedMeasurement.measurement_id} | Submission ID: {selectedMeasurement.submission_id}
+                  </p>
+                </div>
+                <div className="flex items-center space-x-2">
+                  {!isEditing && (
+                    <button
+                      onClick={handleEdit}
+                      className="px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 transition-colors"
+                    >
+                      Edit
+                    </button>
+                  )}
+                  <button
+                    onClick={() => {
+                      setSelectedMeasurement(null);
+                      setIsEditing(false);
+                      setEditData(null);
+                    }}
+                    className="text-gray-400 hover:text-gray-600"
+                    aria-label="Close modal"
+                    title="Close modal"
+                  >
+                    <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
 
-                               <div className="space-y-4 text-black">
-                  {/* Basic Info */}
-                  <div>
-                    <h4 className="text-md font-medium text-black mb-2">Basic Information</h4>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="bg-green-50 p-3 rounded border border-green-200">
-                        <p className="text-sm font-medium text-gray-700">Bin Type</p>
-                        <p className="text-black font-semibold">{formatBinType(selectedMeasurement.bin_type)}</p>
+              <div className="space-y-4">
+                {isEditing && editData ? (
+                  // Edit Mode
+                  <div className="space-y-6">
+                    {/* Basic Info */}
+                    <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                      <h4 className="text-lg font-semibold text-blue-900 mb-4">Basic Information</h4>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <label className="block text-sm font-semibold text-gray-700 mb-2">Bin Type</label>
+                          <select
+                            value={editData.bin_type}
+                            onChange={(e) => handleInputChange('bin_type', e.target.value)}
+                            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                          >
+                            <option value="bin_1">Bin 1</option>
+                            <option value="bin_2">Bin 2</option>
+                            <option value="bin_3">Bin 3</option>
+                            <option value="bin_4">Bin 4</option>
+                            <option value="steel_bins">Steel Bins</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-sm font-semibold text-gray-700 mb-2">Mix</label>
+                          <select
+                            value={editData.mix || ''}
+                            onChange={(e) => handleInputChange('mix', e.target.value)}
+                            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                          >
+                            <option value="Mixed while adding">Mixed while adding</option>
+                            <option value="Mixed within Bin">Mixed within Bin</option>
+                            <option value="No mixing">No mixing</option>
+                          </select>
+                        </div>
                       </div>
-                      <div className="bg-green-50 p-3 rounded border border-green-200">
-                        <p className="text-sm font-medium text-gray-700">Mix</p>
-                        <p className="text-black font-semibold">{selectedMeasurement.mix || 'N/A'}</p>
+                      
+                      {/* Field Availability Info */}
+                      <div className="mt-4 p-3 bg-blue-100 rounded border border-blue-300">
+                        <p className="text-sm text-blue-800 font-medium mb-2">Field Availability by Bin Type:</p>
+                        <div className="text-xs text-blue-700 space-y-1">
+                          <p><strong>Bin 1, 2, 3:</strong> All fields editable</p>
+                          <p><strong>Bin 4:</strong> Only middle temperature, middle squeeze, and middle corrective actions</p>
+                          <p><strong>Steel Bins:</strong> Only middle squeeze and middle corrective actions</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Temperature Readings */}
+                    <div className="bg-red-50 p-4 rounded-lg border border-red-200">
+                      <h4 className="text-lg font-semibold text-red-900 mb-4">Temperature Readings (°F)</h4>
+                      <div className="grid grid-cols-3 gap-4">
+                        <div>
+                          <label className="block text-sm font-semibold text-gray-700 mb-2">
+                            Left Temperature
+                            {!isFieldEditable('temp_left') && <span className="text-xs text-gray-500 ml-1">(Not applicable)</span>}
+                          </label>
+                          <input
+                            type="number"
+                            value={editData.temp_left || ''}
+                            onChange={(e) => handleInputChange('temp_left', e.target.value ? parseFloat(e.target.value) : undefined)}
+                            disabled={!isFieldEditable('temp_left')}
+                            className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 ${
+                              isFieldEditable('temp_left') 
+                                ? 'border-gray-300 focus:ring-red-500 bg-white' 
+                                : 'border-gray-200 bg-gray-100 text-gray-500 cursor-not-allowed'
+                            }`}
+                            placeholder={isFieldEditable('temp_left') ? "Enter temperature" : "Not applicable"}
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-sm font-semibold text-gray-700 mb-2">Middle Temperature</label>
+                          <input
+                            type="number"
+                            value={editData.temp_middle || ''}
+                            onChange={(e) => handleInputChange('temp_middle', e.target.value ? parseFloat(e.target.value) : undefined)}
+                            disabled={!isFieldEditable('temp_middle')}
+                            className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 ${
+                              isFieldEditable('temp_middle') 
+                                ? 'border-gray-300 focus:ring-red-500 bg-white' 
+                                : 'border-gray-200 bg-gray-100 text-gray-500 cursor-not-allowed'
+                            }`}
+                            placeholder={isFieldEditable('temp_middle') ? "Enter temperature" : "Not applicable"}
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-sm font-semibold text-gray-700 mb-2">
+                            Right Temperature
+                            {!isFieldEditable('temp_right') && <span className="text-xs text-gray-500 ml-1">(Not applicable)</span>}
+                          </label>
+                          <input
+                            type="number"
+                            value={editData.temp_right || ''}
+                            onChange={(e) => handleInputChange('temp_right', e.target.value ? parseFloat(e.target.value) : undefined)}
+                            disabled={!isFieldEditable('temp_right')}
+                            className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 ${
+                              isFieldEditable('temp_right') 
+                                ? 'border-gray-300 focus:ring-red-500 bg-white' 
+                                : 'border-gray-200 bg-gray-100 text-gray-500 cursor-not-allowed'
+                            }`}
+                            placeholder={isFieldEditable('temp_right') ? "Enter temperature" : "Not applicable"}
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Squeeze Tests */}
+                    <div className="bg-green-50 p-4 rounded-lg border border-green-200">
+                      <h4 className="text-lg font-semibold text-green-900 mb-4">Squeeze Tests</h4>
+                      <div className="grid grid-cols-3 gap-4">
+                        <div>
+                          <label className="block text-sm font-semibold text-gray-700 mb-2">
+                            Left Squeeze
+                            {!isFieldEditable('left_squeeze') && <span className="text-xs text-gray-500 ml-1">(Not applicable)</span>}
+                          </label>
+                          <select
+                            value={editData.left_squeeze || ''}
+                            onChange={(e) => handleInputChange('left_squeeze', e.target.value)}
+                            disabled={!isFieldEditable('left_squeeze')}
+                            className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 ${
+                              isFieldEditable('left_squeeze') 
+                                ? 'border-gray-300 focus:ring-green-500 bg-white' 
+                                : 'border-gray-200 bg-gray-100 text-gray-500 cursor-not-allowed'
+                            }`}
+                          >
+                            <option value="">{isFieldEditable('left_squeeze') ? 'Select squeeze test' : 'Not applicable'}</option>
+                            <option value="Good">Good</option>
+                            <option value="Fair">Fair</option>
+                            <option value="Poor">Poor</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-sm font-semibold text-gray-700 mb-2">Middle Squeeze</label>
+                          <select
+                            value={editData.middle_squeeze || ''}
+                            onChange={(e) => handleInputChange('middle_squeeze', e.target.value)}
+                            disabled={!isFieldEditable('middle_squeeze')}
+                            className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 ${
+                              isFieldEditable('middle_squeeze') 
+                                ? 'border-gray-300 focus:ring-green-500 bg-white' 
+                                : 'border-gray-200 bg-gray-100 text-gray-500 cursor-not-allowed'
+                            }`}
+                          >
+                            <option value="">{isFieldEditable('middle_squeeze') ? 'Select squeeze test' : 'Not applicable'}</option>
+                            <option value="Good">Good</option>
+                            <option value="Fair">Fair</option>
+                            <option value="Poor">Poor</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-sm font-semibold text-gray-700 mb-2">
+                            Right Squeeze
+                            {!isFieldEditable('right_squeeze') && <span className="text-xs text-gray-500 ml-1">(Not applicable)</span>}
+                          </label>
+                          <select
+                            value={editData.right_squeeze || ''}
+                            onChange={(e) => handleInputChange('right_squeeze', e.target.value)}
+                            disabled={!isFieldEditable('right_squeeze')}
+                            className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 ${
+                              isFieldEditable('right_squeeze') 
+                                ? 'border-gray-300 focus:ring-green-500 bg-white' 
+                                : 'border-gray-200 bg-gray-100 text-gray-500 cursor-not-allowed'
+                            }`}
+                          >
+                            <option value="">{isFieldEditable('right_squeeze') ? 'Select squeeze test' : 'Not applicable'}</option>
+                            <option value="Good">Good</option>
+                            <option value="Fair">Fair</option>
+                            <option value="Poor">Poor</option>
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Corrective Actions */}
+                    <div className="bg-amber-50 p-4 rounded-lg border border-amber-200">
+                      <h4 className="text-lg font-semibold text-amber-900 mb-4">Corrective Actions</h4>
+                      <div className="grid grid-cols-3 gap-4">
+                        <div>
+                          <label className="block text-sm font-semibold text-gray-700 mb-2">
+                            Left Corrective Actions
+                            {!isFieldEditable('left_corrective_actions') && <span className="text-xs text-gray-500 ml-1">(Not applicable)</span>}
+                          </label>
+                          <textarea
+                            value={editData.left_corrective_actions || ''}
+                            onChange={(e) => handleInputChange('left_corrective_actions', e.target.value)}
+                            disabled={!isFieldEditable('left_corrective_actions')}
+                            className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 ${
+                              isFieldEditable('left_corrective_actions') 
+                                ? 'border-gray-300 focus:ring-amber-500 bg-white' 
+                                : 'border-gray-200 bg-gray-100 text-gray-500 cursor-not-allowed'
+                            }`}
+                            rows={3}
+                            placeholder={isFieldEditable('left_corrective_actions') ? "Enter corrective actions" : "Not applicable"}
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-sm font-semibold text-gray-700 mb-2">Middle Corrective Actions</label>
+                          <textarea
+                            value={editData.middle_corrective_actions || ''}
+                            onChange={(e) => handleInputChange('middle_corrective_actions', e.target.value)}
+                            disabled={!isFieldEditable('middle_corrective_actions')}
+                            className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 ${
+                              isFieldEditable('middle_corrective_actions') 
+                                ? 'border-gray-300 focus:ring-amber-500 bg-white' 
+                                : 'border-gray-200 bg-gray-100 text-gray-500 cursor-not-allowed'
+                            }`}
+                            rows={3}
+                            placeholder={isFieldEditable('middle_corrective_actions') ? "Enter corrective actions" : "Not applicable"}
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-sm font-semibold text-gray-700 mb-2">
+                            Right Corrective Actions
+                            {!isFieldEditable('right_corrective_actions') && <span className="text-xs text-gray-500 ml-1">(Not applicable)</span>}
+                          </label>
+                          <textarea
+                            value={editData.right_corrective_actions || ''}
+                            onChange={(e) => handleInputChange('right_corrective_actions', e.target.value)}
+                            disabled={!isFieldEditable('right_corrective_actions')}
+                            className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 ${
+                              isFieldEditable('right_corrective_actions') 
+                                ? 'border-gray-300 focus:ring-amber-500 bg-white' 
+                                : 'border-gray-200 bg-gray-100 text-gray-500 cursor-not-allowed'
+                            }`}
+                            rows={3}
+                            placeholder={isFieldEditable('right_corrective_actions') ? "Enter corrective actions" : "Not applicable"}
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Action Buttons */}
+                    <div className="flex justify-end space-x-4 pt-6 border-t border-gray-200">
+                      <button
+                        onClick={handleCancelEdit}
+                        className="px-6 py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors font-medium flex items-center"
+                      >
+                        <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                        Cancel
+                      </button>
+                      <button
+                        onClick={handleSaveEdit}
+                        disabled={saving}
+                        className="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium flex items-center"
+                      >
+                        {saving ? (
+                          <>
+                            <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
+                              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            Saving...
+                          </>
+                        ) : (
+                          <>
+                            <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                            </svg>
+                            Save Changes
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  // View Mode
+                  <div className="space-y-4">
+                    {/* Basic Info */}
+                    <div>
+                      <h4 className="text-md font-medium text-black mb-2">Basic Information</h4>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="bg-green-50 p-3 rounded border border-green-200">
+                          <p className="text-sm font-medium text-gray-700">Bin Type</p>
+                          <p className="text-black font-semibold">{formatBinType(selectedMeasurement.bin_type)}</p>
+                        </div>
+                        <div className="bg-green-50 p-3 rounded border border-green-200">
+                          <p className="text-sm font-medium text-gray-700">Mix</p>
+                          <p className="text-black font-semibold">{selectedMeasurement.mix || 'N/A'}</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Temperature Readings */}
+                    <div>
+                      <h4 className="text-md font-medium text-black mb-2">Temperature Readings</h4>
+                      <div className="grid grid-cols-3 gap-4">
+                        <div className="bg-gray-50 p-3 rounded">
+                          <p className="text-sm font-medium text-gray-700">Left Temperature</p>
+                          <p className="text-lg font-semibold text-black">
+                            {selectedMeasurement.temp_left ? `${selectedMeasurement.temp_left}°F` : 'N/A'}
+                          </p>
+                        </div>
+                        <div className="bg-gray-50 p-3 rounded">
+                          <p className="text-sm font-medium text-gray-700">Middle Temperature</p>
+                          <p className="text-lg font-semibold text-black">
+                            {selectedMeasurement.temp_middle ? `${selectedMeasurement.temp_middle}°F` : 'N/A'}
+                          </p>
+                        </div>
+                        <div className="bg-gray-50 p-3 rounded">
+                          <p className="text-sm font-medium text-gray-700">Right Temperature</p>
+                          <p className="text-lg font-semibold text-black">
+                            {selectedMeasurement.temp_right ? `${selectedMeasurement.temp_right}°F` : 'N/A'}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Squeeze Tests */}
+                    <div>
+                      <h4 className="text-md font-medium text-black mb-2">Squeeze Tests</h4>
+                      <div className="grid grid-cols-3 gap-4">
+                        <div className="bg-blue-50 p-3 rounded border border-blue-200">
+                          <p className="text-sm font-medium text-gray-700">Left Squeeze</p>
+                          <p className="text-black">{selectedMeasurement.left_squeeze || 'N/A'}</p>
+                        </div>
+                        <div className="bg-blue-50 p-3 rounded border border-blue-200">
+                          <p className="text-sm font-medium text-gray-700">Middle Squeeze</p>
+                          <p className="text-black">{selectedMeasurement.middle_squeeze || 'N/A'}</p>
+                        </div>
+                        <div className="bg-blue-50 p-3 rounded border border-blue-200">
+                          <p className="text-sm font-medium text-gray-700">Right Squeeze</p>
+                          <p className="text-black">{selectedMeasurement.right_squeeze || 'N/A'}</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Corrective Actions */}
+                    <div>
+                      <h4 className="text-md font-medium text-black mb-2">Corrective Actions</h4>
+                      <div className="grid grid-cols-3 gap-4">
+                        <div className="bg-amber-50 p-3 rounded border border-amber-200">
+                          <p className="text-sm font-medium text-gray-700">Left Corrective Actions</p>
+                          <p className="text-black">{selectedMeasurement.left_corrective_actions || 'None recorded'}</p>
+                        </div>
+                        <div className="bg-amber-50 p-3 rounded border border-amber-200">
+                          <p className="text-sm font-medium text-gray-700">Middle Corrective Actions</p>
+                          <p className="text-black">{selectedMeasurement.middle_corrective_actions || 'None recorded'}</p>
+                        </div>
+                        <div className="bg-amber-50 p-3 rounded border border-amber-200">
+                          <p className="text-sm font-medium text-gray-700">Right Corrective Actions</p>
+                          <p className="text-black">{selectedMeasurement.right_corrective_actions || 'None recorded'}</p>
+                        </div>
                       </div>
                     </div>
                   </div>
-
-                 {/* Temperature Readings */}
-                 <div>
-                   <h4 className="text-md font-medium text-black mb-2">Temperature Readings</h4>
-                   <div className="grid grid-cols-3 gap-4">
-                     <div className="bg-gray-50 p-3 rounded">
-                       <p className="text-sm font-medium text-gray-700">Left Temperature</p>
-                       <p className="text-lg font-semibold text-black">
-                         {selectedMeasurement.temp_left ? `${selectedMeasurement.temp_left}°F` : 'N/A'}
-                       </p>
-                     </div>
-                     <div className="bg-gray-50 p-3 rounded">
-                       <p className="text-sm font-medium text-gray-700">Middle Temperature</p>
-                       <p className="text-lg font-semibold text-black">
-                         {selectedMeasurement.temp_middle ? `${selectedMeasurement.temp_middle}°F` : 'N/A'}
-                       </p>
-                     </div>
-                     <div className="bg-gray-50 p-3 rounded">
-                       <p className="text-sm font-medium text-gray-700">Right Temperature</p>
-                       <p className="text-lg font-semibold text-black">
-                         {selectedMeasurement.temp_right ? `${selectedMeasurement.temp_right}°F` : 'N/A'}
-                       </p>
-                     </div>
-                   </div>
-                 </div>
-
-                 {/* Squeeze Tests */}
-                 <div>
-                   <h4 className="text-md font-medium text-black mb-2">Squeeze Tests</h4>
-                   <div className="grid grid-cols-3 gap-4">
-                     <div className="bg-blue-50 p-3 rounded border border-blue-200">
-                       <p className="text-sm font-medium text-gray-700">Left Squeeze</p>
-                       <p className="text-black">{selectedMeasurement.left_squeeze || 'N/A'}</p>
-                     </div>
-                     <div className="bg-blue-50 p-3 rounded border border-blue-200">
-                       <p className="text-sm font-medium text-gray-700">Middle Squeeze</p>
-                       <p className="text-black">{selectedMeasurement.middle_squeeze || 'N/A'}</p>
-                     </div>
-                     <div className="bg-blue-50 p-3 rounded border border-blue-200">
-                       <p className="text-sm font-medium text-gray-700">Right Squeeze</p>
-                       <p className="text-black">{selectedMeasurement.right_squeeze || 'N/A'}</p>
-                     </div>
-                   </div>
-                 </div>
-
-                 {/* Corrective Actions */}
-                 <div>
-                   <h4 className="text-md font-medium text-black mb-2">Corrective Actions</h4>
-                   <div className="grid grid-cols-3 gap-4">
-                     <div className="bg-amber-50 p-3 rounded border border-amber-200">
-                       <p className="text-sm font-medium text-gray-700">Left Corrective Actions</p>
-                       <p className="text-black">{selectedMeasurement.left_corrective_actions || 'None recorded'}</p>
-                     </div>
-                     <div className="bg-amber-50 p-3 rounded border border-amber-200">
-                       <p className="text-sm font-medium text-gray-700">Middle Corrective Actions</p>
-                       <p className="text-black">{selectedMeasurement.middle_corrective_actions || 'None recorded'}</p>
-                     </div>
-                     <div className="bg-amber-50 p-3 rounded border border-amber-200">
-                       <p className="text-sm font-medium text-gray-700">Right Corrective Actions</p>
-                       <p className="text-black">{selectedMeasurement.right_corrective_actions || 'None recorded'}</p>
-                     </div>
-                   </div>
-                 </div>
-               </div>
+                )}
+              </div>
              </div>
            </div>
          </div>
