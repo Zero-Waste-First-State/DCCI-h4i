@@ -31,6 +31,9 @@ export function MovingBinsTable() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedMovingBin, setSelectedMovingBin] = useState<MovingBinRecord | null>(null);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editData, setEditData] = useState<MovingBinRecord | null>(null);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     fetchData();
@@ -98,6 +101,63 @@ export function MovingBinsTable() {
     if (movingBin.move_bin3_bin4) moves.push('Bin 3 → Bin 4');
     if (movingBin.move_bin4_steel_bins) moves.push('Bin 4 → Steel Bins');
     return moves.length > 0 ? moves.join(', ') : 'No moves recorded';
+  };
+
+  const handleEdit = () => {
+    if (selectedMovingBin) {
+      setEditData({ ...selectedMovingBin });
+      setIsEditing(true);
+    }
+  };
+
+  const handleCancelEdit = () => {
+    setIsEditing(false);
+    setEditData(null);
+  };
+
+  const handleSaveEdit = async () => {
+    if (!editData) return;
+
+    try {
+      setSaving(true);
+      const supabase = createClient();
+
+      const { error } = await supabase
+        .from('Moving Day')
+        .update({
+          move_bin1_bin2: editData.move_bin1_bin2,
+          move_bin2_bin3: editData.move_bin2_bin3,
+          move_bin3_bin4: editData.move_bin3_bin4,
+          move_bin4_steel_bins: editData.move_bin4_steel_bins
+        })
+        .eq('moving_id', editData.moving_id);
+
+      if (error) throw error;
+
+      // Update local state
+      setMovingBins(prev => prev.map(movingBin => 
+        movingBin.moving_id === editData.moving_id 
+          ? editData 
+          : movingBin
+      ));
+
+      // Update selected moving bin
+      setSelectedMovingBin(editData);
+
+      setIsEditing(false);
+      setEditData(null);
+    } catch (err) {
+      console.error('Error updating moving bin:', err);
+      setError(err instanceof Error ? err.message : 'An error occurred while saving');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleInputChange = (field: keyof MovingBinRecord, value: boolean | undefined) => {
+    if (editData) {
+      setEditData(prev => prev ? { ...prev, [field]: value } : null);
+    }
   };
 
   if (loading) {
@@ -204,65 +264,177 @@ export function MovingBinsTable() {
                     Moving ID: {selectedMovingBin.moving_id} | Submission ID: {selectedMovingBin.submission_id}
                   </p>
                 </div>
-                <button
-                  onClick={() => setSelectedMovingBin(null)}
-                  className="text-gray-400 hover:text-gray-600"
-                  aria-label="Close modal"
-                  title="Close modal"
-                >
-                  <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
+                <div className="flex items-center space-x-2">
+                  {!isEditing && (
+                    <button
+                      onClick={handleEdit}
+                      className="px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 transition-colors"
+                    >
+                      Edit
+                    </button>
+                  )}
+                  <button
+                    onClick={() => {
+                      setSelectedMovingBin(null);
+                      setIsEditing(false);
+                      setEditData(null);
+                    }}
+                    className="text-gray-400 hover:text-gray-600"
+                    aria-label="Close modal"
+                    title="Close modal"
+                  >
+                    <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
               </div>
 
-              <div className="space-y-4 text-black">
-                {/* Bin Moves */}
-                <div>
-                  <h4 className="text-md font-medium text-black mb-2">Bin Movements</h4>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className={`p-3 rounded border ${selectedMovingBin.move_bin1_bin2 ? 'bg-blue-50 border-blue-200' : 'bg-gray-50 border-gray-200'}`}>
-                      <p className="text-sm font-medium text-gray-700">Bin 1 → Bin 2</p>
-                      <p className={`font-semibold ${selectedMovingBin.move_bin1_bin2 ? 'text-blue-800' : 'text-gray-500'}`}>
-                        {selectedMovingBin.move_bin1_bin2 ? 'Completed' : 'Not performed'}
-                      </p>
+              <div className="space-y-4">
+                {isEditing && editData ? (
+                  // Edit Mode
+                  <div className="space-y-6">
+                    {/* Bin Movements */}
+                    <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                      <h4 className="text-lg font-semibold text-blue-900 mb-4">Bin Movements</h4>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="flex items-center space-x-3">
+                          <input
+                            type="checkbox"
+                            id="move_bin1_bin2"
+                            checked={editData.move_bin1_bin2 || false}
+                            onChange={(e) => handleInputChange('move_bin1_bin2', e.target.checked)}
+                            className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                          />
+                          <label htmlFor="move_bin1_bin2" className="text-sm font-medium text-gray-700">
+                            Bin 1 → Bin 2
+                          </label>
+                        </div>
+                        <div className="flex items-center space-x-3">
+                          <input
+                            type="checkbox"
+                            id="move_bin2_bin3"
+                            checked={editData.move_bin2_bin3 || false}
+                            onChange={(e) => handleInputChange('move_bin2_bin3', e.target.checked)}
+                            className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                          />
+                          <label htmlFor="move_bin2_bin3" className="text-sm font-medium text-gray-700">
+                            Bin 2 → Bin 3
+                          </label>
+                        </div>
+                        <div className="flex items-center space-x-3">
+                          <input
+                            type="checkbox"
+                            id="move_bin3_bin4"
+                            checked={editData.move_bin3_bin4 || false}
+                            onChange={(e) => handleInputChange('move_bin3_bin4', e.target.checked)}
+                            className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                          />
+                          <label htmlFor="move_bin3_bin4" className="text-sm font-medium text-gray-700">
+                            Bin 3 → Bin 4
+                          </label>
+                        </div>
+                        <div className="flex items-center space-x-3">
+                          <input
+                            type="checkbox"
+                            id="move_bin4_steel_bins"
+                            checked={editData.move_bin4_steel_bins || false}
+                            onChange={(e) => handleInputChange('move_bin4_steel_bins', e.target.checked)}
+                            className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                          />
+                          <label htmlFor="move_bin4_steel_bins" className="text-sm font-medium text-gray-700">
+                            Bin 4 → Steel Bins
+                          </label>
+                        </div>
+                      </div>
                     </div>
-                    <div className={`p-3 rounded border ${selectedMovingBin.move_bin2_bin3 ? 'bg-blue-50 border-blue-200' : 'bg-gray-50 border-gray-200'}`}>
-                      <p className="text-sm font-medium text-gray-700">Bin 2 → Bin 3</p>
-                      <p className={`font-semibold ${selectedMovingBin.move_bin2_bin3 ? 'text-blue-800' : 'text-gray-500'}`}>
-                        {selectedMovingBin.move_bin2_bin3 ? 'Completed' : 'Not performed'}
-                      </p>
-                    </div>
-                    <div className={`p-3 rounded border ${selectedMovingBin.move_bin3_bin4 ? 'bg-blue-50 border-blue-200' : 'bg-gray-50 border-gray-200'}`}>
-                      <p className="text-sm font-medium text-gray-700">Bin 3 → Bin 4</p>
-                      <p className={`font-semibold ${selectedMovingBin.move_bin3_bin4 ? 'text-blue-800' : 'text-gray-500'}`}>
-                        {selectedMovingBin.move_bin3_bin4 ? 'Completed' : 'Not performed'}
-                      </p>
-                    </div>
-                    <div className={`p-3 rounded border ${selectedMovingBin.move_bin4_steel_bins ? 'bg-blue-50 border-blue-200' : 'bg-gray-50 border-gray-200'}`}>
-                      <p className="text-sm font-medium text-gray-700">Bin 4 → Steel Bins</p>
-                      <p className={`font-semibold ${selectedMovingBin.move_bin4_steel_bins ? 'text-blue-800' : 'text-gray-500'}`}>
-                        {selectedMovingBin.move_bin4_steel_bins ? 'Completed' : 'Not performed'}
-                      </p>
-                    </div>
-                  </div>
-                </div>
 
-                {/* Summary */}
-                <div>
-                  <h4 className="text-md font-medium text-black mb-2">Summary</h4>
-                  <div className="bg-green-50 p-3 rounded border border-green-200">
-                    <p className="text-sm font-medium text-gray-700">Total Movements</p>
-                    <p className="text-lg font-semibold text-green-800">
-                      {[
-                        selectedMovingBin.move_bin1_bin2,
-                        selectedMovingBin.move_bin2_bin3,
-                        selectedMovingBin.move_bin3_bin4,
-                        selectedMovingBin.move_bin4_steel_bins
-                      ].filter(Boolean).length} completed
-                    </p>
+                    {/* Action Buttons */}
+                    <div className="flex justify-end space-x-4 pt-6 border-t border-gray-200">
+                      <button
+                        onClick={handleCancelEdit}
+                        className="px-6 py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors font-medium flex items-center"
+                      >
+                        <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                        Cancel
+                      </button>
+                      <button
+                        onClick={handleSaveEdit}
+                        disabled={saving}
+                        className="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium flex items-center"
+                      >
+                        {saving ? (
+                          <>
+                            <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
+                              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            Saving...
+                          </>
+                        ) : (
+                          <>
+                            <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                            </svg>
+                            Save Changes
+                          </>
+                        )}
+                      </button>
+                    </div>
                   </div>
-                </div>
+                ) : (
+                  // View Mode
+                  <div className="space-y-4 text-black">
+                    {/* Bin Moves */}
+                    <div>
+                      <h4 className="text-md font-medium text-black mb-2">Bin Movements</h4>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className={`p-3 rounded border ${selectedMovingBin.move_bin1_bin2 ? 'bg-blue-50 border-blue-200' : 'bg-gray-50 border-gray-200'}`}>
+                          <p className="text-sm font-medium text-gray-700">Bin 1 → Bin 2</p>
+                          <p className={`font-semibold ${selectedMovingBin.move_bin1_bin2 ? 'text-blue-800' : 'text-gray-500'}`}>
+                            {selectedMovingBin.move_bin1_bin2 ? 'Completed' : 'Not performed'}
+                          </p>
+                        </div>
+                        <div className={`p-3 rounded border ${selectedMovingBin.move_bin2_bin3 ? 'bg-blue-50 border-blue-200' : 'bg-gray-50 border-gray-200'}`}>
+                          <p className="text-sm font-medium text-gray-700">Bin 2 → Bin 3</p>
+                          <p className={`font-semibold ${selectedMovingBin.move_bin2_bin3 ? 'text-blue-800' : 'text-gray-500'}`}>
+                            {selectedMovingBin.move_bin2_bin3 ? 'Completed' : 'Not performed'}
+                          </p>
+                        </div>
+                        <div className={`p-3 rounded border ${selectedMovingBin.move_bin3_bin4 ? 'bg-blue-50 border-blue-200' : 'bg-gray-50 border-gray-200'}`}>
+                          <p className="text-sm font-medium text-gray-700">Bin 3 → Bin 4</p>
+                          <p className={`font-semibold ${selectedMovingBin.move_bin3_bin4 ? 'text-blue-800' : 'text-gray-500'}`}>
+                            {selectedMovingBin.move_bin3_bin4 ? 'Completed' : 'Not performed'}
+                          </p>
+                        </div>
+                        <div className={`p-3 rounded border ${selectedMovingBin.move_bin4_steel_bins ? 'bg-blue-50 border-blue-200' : 'bg-gray-50 border-gray-200'}`}>
+                          <p className="text-sm font-medium text-gray-700">Bin 4 → Steel Bins</p>
+                          <p className={`font-semibold ${selectedMovingBin.move_bin4_steel_bins ? 'text-blue-800' : 'text-gray-500'}`}>
+                            {selectedMovingBin.move_bin4_steel_bins ? 'Completed' : 'Not performed'}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Summary */}
+                    <div>
+                      <h4 className="text-md font-medium text-black mb-2">Summary</h4>
+                      <div className="bg-green-50 p-3 rounded border border-green-200">
+                        <p className="text-sm font-medium text-gray-700">Total Movements</p>
+                        <p className="text-lg font-semibold text-green-800">
+                          {[
+                            selectedMovingBin.move_bin1_bin2,
+                            selectedMovingBin.move_bin2_bin3,
+                            selectedMovingBin.move_bin3_bin4,
+                            selectedMovingBin.move_bin4_steel_bins
+                          ].filter(Boolean).length} completed
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>
