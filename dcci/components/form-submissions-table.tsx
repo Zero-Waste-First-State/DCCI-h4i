@@ -236,6 +236,25 @@ export function FormSubmissionsTable() {
     });
   };
 
+  const formatBinType = (binType: string) => {
+    if (!binType) return 'N/A';
+    
+    // Handle special cases
+    if (binType === 'steel_bins') return 'Steel Bins';
+    
+    // For bin_1, bin_2, etc., convert to "Bin 1", "Bin 2", etc.
+    if (binType.startsWith('bin_')) {
+      const binNumber = binType.replace('bin_', '');
+      return `Bin ${binNumber}`;
+    }
+    
+    // For any other cases, capitalize first letter of each word
+    return binType
+      .split('_')
+      .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(' ');
+  };
+
   const getTaskTypes = (submission: SubmissionWithDetails) => {
     const tasks = [];
     if (submission.measurements?.length) tasks.push('Measurements');
@@ -675,7 +694,7 @@ export function FormSubmissionsTable() {
                      <h4 className="text-md font-medium text-black mb-2">Measurements</h4>
                      {selectedSubmission.measurements.map((measurement) => (
                        <div key={measurement.measurement_id} className="bg-gray-50 p-3 rounded text-black">
-                         <p><strong>Bin Type:</strong> {measurement.bin_type}</p>
+                         <p><strong>Bin Type:</strong> {formatBinType(measurement.bin_type)}</p>
                          {measurement.temp_left && <p><strong>Left Temp:</strong> {measurement.temp_left}°F</p>}
                          {measurement.temp_middle && <p><strong>Middle Temp:</strong> {measurement.temp_middle}°F</p>}
                          {measurement.temp_right && <p><strong>Right Temp:</strong> {measurement.temp_right}°F</p>}

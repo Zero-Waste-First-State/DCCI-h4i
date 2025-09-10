@@ -30,6 +30,7 @@ export function BrownsBinTable() {
   const [submissions, setSubmissions] = useState<FormSubmission[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [selectedBrownsBin, setSelectedBrownsBin] = useState<BrownsBinRecord | null>(null);
 
   useEffect(() => {
     fetchData();
@@ -147,6 +148,9 @@ export function BrownsBinTable() {
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Bin B Red Line
                 </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Actions
+                </th>
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
@@ -187,6 +191,14 @@ export function BrownsBinTable() {
                         {brownsBin.bin_b_red_line ? 'Yes' : 'No'}
                       </span>
                     </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                      <button
+                        onClick={() => setSelectedBrownsBin(brownsBin)}
+                        className="text-blue-600 hover:text-blue-900"
+                      >
+                        View Details
+                      </button>
+                    </td>
                   </tr>
                 );
               })}
@@ -194,6 +206,111 @@ export function BrownsBinTable() {
           </table>
         </div>
       </div>
+
+      {/* Browns Bin Details Modal */}
+      {selectedBrownsBin && (
+        <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+          <div className="relative top-20 mx-auto p-5 border w-11/12 max-w-4xl shadow-lg rounded-md bg-white">
+            <div className="mt-3">
+              <div className="flex justify-between items-center mb-4">
+                <div>
+                  <h3 className="text-lg font-medium text-gray-900">
+                    Browns Bin Details
+                  </h3>
+                  <p className="text-sm text-gray-600 mt-1">
+                    Browns ID: {selectedBrownsBin.browns_id} | Submission ID: {selectedBrownsBin.submission_id}
+                  </p>
+                </div>
+                <button
+                  onClick={() => setSelectedBrownsBin(null)}
+                  className="text-gray-400 hover:text-gray-600"
+                  aria-label="Close modal"
+                  title="Close modal"
+                >
+                  <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+
+              <div className="space-y-4 text-black">
+                {/* Bin A Information */}
+                <div>
+                  <h4 className="text-md font-medium text-black mb-2">Bin A</h4>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="bg-amber-50 p-3 rounded border border-amber-200">
+                      <p className="text-sm font-medium text-gray-700">Browns (gallons)</p>
+                      <p className="text-lg font-semibold text-amber-800">
+                        {selectedBrownsBin.bin_a_browns_gallons ? `${selectedBrownsBin.bin_a_browns_gallons} gal` : 'N/A'}
+                      </p>
+                    </div>
+                    <div className={`p-3 rounded border ${selectedBrownsBin.bin_a_red_line ? 'bg-red-50 border-red-200' : 'bg-green-50 border-green-200'}`}>
+                      <p className="text-sm font-medium text-gray-700">At Red Line</p>
+                      <p className={`font-semibold ${selectedBrownsBin.bin_a_red_line ? 'text-red-800' : 'text-green-800'}`}>
+                        {selectedBrownsBin.bin_a_red_line ? 'Yes' : 'No'}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Bin B Information */}
+                <div>
+                  <h4 className="text-md font-medium text-black mb-2">Bin B</h4>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="bg-amber-50 p-3 rounded border border-amber-200">
+                      <p className="text-sm font-medium text-gray-700">Browns (gallons)</p>
+                      <p className="text-lg font-semibold text-amber-800">
+                        {selectedBrownsBin.bin_b_browns_gallons ? `${selectedBrownsBin.bin_b_browns_gallons} gal` : 'N/A'}
+                      </p>
+                    </div>
+                    <div className={`p-3 rounded border ${selectedBrownsBin.bin_b_red_line ? 'bg-red-50 border-red-200' : 'bg-green-50 border-green-200'}`}>
+                      <p className="text-sm font-medium text-gray-700">At Red Line</p>
+                      <p className={`font-semibold ${selectedBrownsBin.bin_b_red_line ? 'text-red-800' : 'text-green-800'}`}>
+                        {selectedBrownsBin.bin_b_red_line ? 'Yes' : 'No'}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Summary */}
+                <div>
+                  <h4 className="text-md font-medium text-black mb-2">Summary</h4>
+                  <div className="bg-gray-50 p-3 rounded border border-gray-200">
+                    <p className="text-sm font-medium text-gray-700">Total Browns Added</p>
+                    <p className="text-lg font-semibold text-gray-800">
+                      {(() => {
+                        const binA = selectedBrownsBin.bin_a_browns_gallons || 0;
+                        const binB = selectedBrownsBin.bin_b_browns_gallons || 0;
+                        const total = binA + binB;
+                        return total > 0 ? `${total} gallons` : 'No quantities recorded';
+                      })()}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Status Overview */}
+                <div>
+                  <h4 className="text-md font-medium text-black mb-2">Status Overview</h4>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className={`p-3 rounded border ${selectedBrownsBin.bin_a_red_line || selectedBrownsBin.bin_b_red_line ? 'bg-orange-50 border-orange-200' : 'bg-green-50 border-green-200'}`}>
+                      <p className="text-sm font-medium text-gray-700">Overall Status</p>
+                      <p className={`font-semibold ${selectedBrownsBin.bin_a_red_line || selectedBrownsBin.bin_b_red_line ? 'text-orange-800' : 'text-green-800'}`}>
+                        {selectedBrownsBin.bin_a_red_line || selectedBrownsBin.bin_b_red_line ? 'At Capacity' : 'Normal'}
+                      </p>
+                    </div>
+                    <div className="bg-blue-50 p-3 rounded border border-blue-200">
+                      <p className="text-sm font-medium text-gray-700">Bins at Red Line</p>
+                      <p className="text-lg font-semibold text-blue-800">
+                        {[selectedBrownsBin.bin_a_red_line, selectedBrownsBin.bin_b_red_line].filter(Boolean).length} of 2
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

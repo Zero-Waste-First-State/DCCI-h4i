@@ -31,6 +31,7 @@ export function AddingMaterialTable() {
   const [submissions, setSubmissions] = useState<FormSubmission[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [selectedMaterial, setSelectedMaterial] = useState<AddingMaterialRecord | null>(null);
 
   useEffect(() => {
     fetchData();
@@ -91,6 +92,11 @@ export function AddingMaterialTable() {
     });
   };
 
+  const formatBinType = (binType: number | undefined) => {
+    if (!binType) return 'N/A';
+    return `Bin ${binType}`;
+  };
+
   if (loading) {
     return (
       <div className="flex justify-center items-center h-64">
@@ -137,9 +143,6 @@ export function AddingMaterialTable() {
                   Site
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Bin ID
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Bin Type
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -153,6 +156,9 @@ export function AddingMaterialTable() {
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   At Red Line
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Actions
                 </th>
               </tr>
             </thead>
@@ -171,10 +177,7 @@ export function AddingMaterialTable() {
                        {submission ? (submission.site_name || `Site ${submission.site_id}`) : 'N/A'}
                      </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      {material.bin_id}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      {material.bin_type || 'N/A'}
+                      {formatBinType(material.bin_type)}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                       {material.greens_pounds || 'N/A'}
@@ -194,6 +197,14 @@ export function AddingMaterialTable() {
                         {material.red_line ? 'Yes' : 'No'}
                       </span>
                     </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                      <button
+                        onClick={() => setSelectedMaterial(material)}
+                        className="text-blue-600 hover:text-blue-900"
+                      >
+                        View Details
+                      </button>
+                    </td>
                   </tr>
                 );
               })}
@@ -201,6 +212,100 @@ export function AddingMaterialTable() {
           </table>
         </div>
       </div>
+
+      {/* Adding Material Details Modal */}
+      {selectedMaterial && (
+        <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+          <div className="relative top-20 mx-auto p-5 border w-11/12 max-w-4xl shadow-lg rounded-md bg-white">
+            <div className="mt-3">
+              <div className="flex justify-between items-center mb-4">
+                <div>
+                  <h3 className="text-lg font-medium text-gray-900">
+                    Adding Material Details
+                  </h3>
+                  <p className="text-sm text-gray-600 mt-1">
+                    Bin ID: {selectedMaterial.bin_id} | Submission ID: {selectedMaterial.submission_id}
+                  </p>
+                </div>
+                <button
+                  onClick={() => setSelectedMaterial(null)}
+                  className="text-gray-400 hover:text-gray-600"
+                  aria-label="Close modal"
+                  title="Close modal"
+                >
+                  <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+
+              <div className="space-y-4 text-black">
+                {/* Basic Info */}
+                <div>
+                  <h4 className="text-md font-medium text-black mb-2">Basic Information</h4>
+                  <div className="grid grid-cols-1 gap-4">
+                    <div className="bg-green-50 p-3 rounded border border-green-200">
+                      <p className="text-sm font-medium text-gray-700">Bin Type</p>
+                      <p className="text-black font-semibold">{formatBinType(selectedMaterial.bin_type)}</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Material Quantities */}
+                <div>
+                  <h4 className="text-md font-medium text-black mb-2">Material Quantities</h4>
+                  <div className="grid grid-cols-3 gap-4">
+                    <div className="bg-blue-50 p-3 rounded border border-blue-200">
+                      <p className="text-sm font-medium text-gray-700">Greens (pounds)</p>
+                      <p className="text-lg font-semibold text-blue-800">
+                        {selectedMaterial.greens_pounds ? `${selectedMaterial.greens_pounds} lbs` : 'N/A'}
+                      </p>
+                    </div>
+                    <div className="bg-blue-50 p-3 rounded border border-blue-200">
+                      <p className="text-sm font-medium text-gray-700">Greens (gallons)</p>
+                      <p className="text-lg font-semibold text-blue-800">
+                        {selectedMaterial.greens_gallons ? `${selectedMaterial.greens_gallons} gal` : 'N/A'}
+                      </p>
+                    </div>
+                    <div className="bg-amber-50 p-3 rounded border border-amber-200">
+                      <p className="text-sm font-medium text-gray-700">Browns (gallons)</p>
+                      <p className="text-lg font-semibold text-amber-800">
+                        {selectedMaterial.browns_gallons ? `${selectedMaterial.browns_gallons} gal` : 'N/A'}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Status */}
+                <div>
+                  <h4 className="text-md font-medium text-black mb-2">Status</h4>
+                  <div className={`p-3 rounded border ${selectedMaterial.red_line ? 'bg-red-50 border-red-200' : 'bg-green-50 border-green-200'}`}>
+                    <p className="text-sm font-medium text-gray-700">At Red Line</p>
+                    <p className={`font-semibold ${selectedMaterial.red_line ? 'text-red-800' : 'text-green-800'}`}>
+                      {selectedMaterial.red_line ? 'Yes' : 'No'}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Summary */}
+                <div>
+                  <h4 className="text-md font-medium text-black mb-2">Summary</h4>
+                  <div className="bg-gray-50 p-3 rounded border border-gray-200">
+                    <p className="text-sm font-medium text-gray-700">Total Material Added</p>
+                    <p className="text-lg font-semibold text-gray-800">
+                      {[
+                        selectedMaterial.greens_pounds ? `${selectedMaterial.greens_pounds} lbs greens` : null,
+                        selectedMaterial.greens_gallons ? `${selectedMaterial.greens_gallons} gal greens` : null,
+                        selectedMaterial.browns_gallons ? `${selectedMaterial.browns_gallons} gal browns` : null
+                      ].filter(Boolean).join(', ') || 'No quantities recorded'}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

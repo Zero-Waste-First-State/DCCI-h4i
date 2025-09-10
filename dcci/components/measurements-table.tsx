@@ -98,6 +98,25 @@ export function MeasurementsTable() {
     });
   };
 
+  const formatBinType = (binType: string) => {
+    if (!binType) return 'N/A';
+    
+    // Handle special cases
+    if (binType === 'steel_bins') return 'Steel Bins';
+    
+    // For bin_1, bin_2, etc., convert to "Bin 1", "Bin 2", etc.
+    if (binType.startsWith('bin_')) {
+      const binNumber = binType.replace('bin_', '');
+      return `Bin ${binNumber}`;
+    }
+    
+    // For any other cases, capitalize first letter of each word
+    return binType
+      .split('_')
+      .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(' ');
+  };
+
   if (loading) {
     return (
       <div className="flex justify-center items-center h-64">
@@ -175,7 +194,7 @@ export function MeasurementsTable() {
                       {submission ? (submission.site_name || `Site ${submission.site_id}`) : 'N/A'}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      {measurement.bin_type || 'N/A'}
+                      {formatBinType(measurement.bin_type)}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                       {measurement.temp_left ? `${measurement.temp_left}°F` : 'N/A'}
@@ -235,7 +254,7 @@ export function MeasurementsTable() {
                     <div className="grid grid-cols-2 gap-4">
                       <div className="bg-green-50 p-3 rounded border border-green-200">
                         <p className="text-sm font-medium text-gray-700">Bin Type</p>
-                        <p className="text-black font-semibold">{selectedMeasurement.bin_type}</p>
+                        <p className="text-black font-semibold">{formatBinType(selectedMeasurement.bin_type)}</p>
                       </div>
                       <div className="bg-green-50 p-3 rounded border border-green-200">
                         <p className="text-sm font-medium text-gray-700">Mix</p>
