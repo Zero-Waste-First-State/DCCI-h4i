@@ -44,6 +44,9 @@ export function ContaminationTable() {
   const [showToggleModal, setShowToggleModal] = useState(false);
   const [contaminationToToggle, setContaminationToToggle] = useState<ContaminationRecord | null>(null);
   const [toggleToResolved, setToggleToResolved] = useState<boolean>(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editData, setEditData] = useState<ContaminationRecord | null>(null);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     fetchData();
@@ -201,6 +204,67 @@ export function ContaminationTable() {
     return summary.length > 0 ? summary.join('; ') : 'No contamination recorded';
   };
 
+  const handleEdit = () => {
+    if (selectedContamination) {
+      setEditData({ ...selectedContamination });
+      setIsEditing(true);
+    }
+  };
+
+  const handleCancelEdit = () => {
+    setIsEditing(false);
+    setEditData(null);
+  };
+
+  const handleSaveEdit = async () => {
+    if (!editData) return;
+
+    try {
+      setSaving(true);
+      const supabase = createClient();
+
+      const { error } = await supabase
+        .from('Litter')
+        .update({
+          bin_1_contaminated: editData.bin_1_contaminated,
+          bin_2_contaminated: editData.bin_2_contaminated,
+          bin_3_contaminated: editData.bin_3_contaminated,
+          bin_4_contaminated: editData.bin_4_contaminated,
+          plastic_trash: editData.plastic_trash,
+          food_stickers: editData.food_stickers,
+          prohibited_organics: editData.prohibited_organics,
+          other_trash: editData.other_trash
+        })
+        .eq('litter_id', editData.litter_id);
+
+      if (error) throw error;
+
+      // Update local state
+      setContaminations(prev => prev.map(contamination => 
+        contamination.litter_id === editData.litter_id 
+          ? editData 
+          : contamination
+      ));
+
+      // Update selected contamination
+      setSelectedContamination(editData);
+
+      setIsEditing(false);
+      setEditData(null);
+    } catch (err) {
+      console.error('Error updating contamination:', err);
+      setError(err instanceof Error ? err.message : 'An error occurred while saving');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleInputChange = (field: keyof ContaminationRecord, value: string | boolean | undefined) => {
+    if (editData) {
+      setEditData(prev => prev ? { ...prev, [field]: value } : null);
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex justify-center items-center h-64">
@@ -327,118 +391,295 @@ export function ContaminationTable() {
                     Contamination ID: {selectedContamination.litter_id} | Submission ID: {selectedContamination.submission_id}
                   </p>
                 </div>
-                <button
-                  onClick={() => setSelectedContamination(null)}
-                  className="text-gray-400 hover:text-gray-600"
-                  aria-label="Close modal"
-                  title="Close modal"
-                >
-                  <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
+                <div className="flex items-center space-x-2">
+                  {!isEditing && (
+                    <button
+                      onClick={handleEdit}
+                      className="px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 transition-colors"
+                    >
+                      Edit
+                    </button>
+                  )}
+                  <button
+                    onClick={() => {
+                      setSelectedContamination(null);
+                      setIsEditing(false);
+                      setEditData(null);
+                    }}
+                    className="text-gray-400 hover:text-gray-600"
+                    aria-label="Close modal"
+                    title="Close modal"
+                  >
+                    <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
               </div>
 
-              <div className="space-y-4 text-black">
-                {/* Contaminated Bins */}
-                <div>
-                  <h4 className="text-md font-medium text-black mb-2">Contaminated Bins</h4>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className={`p-3 rounded border ${selectedContamination.bin_1_contaminated ? 'bg-red-50 border-red-200' : 'bg-gray-50 border-gray-200'}`}>
-                      <p className="text-sm font-medium text-gray-700">Bin 1</p>
-                      <p className={`font-semibold ${selectedContamination.bin_1_contaminated ? 'text-red-800' : 'text-gray-500'}`}>
-                        {selectedContamination.bin_1_contaminated ? 'Contaminated' : 'Clean'}
-                      </p>
+              <div className="space-y-4">
+                {isEditing && editData ? (
+                  // Edit Mode
+                  <div className="space-y-6">
+                    {/* Contaminated Bins */}
+                    <div className="bg-red-50 p-4 rounded-lg border border-red-200">
+                      <h4 className="text-lg font-semibold text-red-900 mb-4">Contaminated Bins</h4>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="flex items-center space-x-3">
+                          <input
+                            type="checkbox"
+                            id="bin_1_contaminated"
+                            checked={editData.bin_1_contaminated || false}
+                            onChange={(e) => handleInputChange('bin_1_contaminated', e.target.checked)}
+                            className="h-4 w-4 text-red-600 focus:ring-red-500 border-gray-300 rounded"
+                          />
+                          <label htmlFor="bin_1_contaminated" className="text-sm font-medium text-gray-700">
+                            Bin 1 Contaminated
+                          </label>
+                        </div>
+                        <div className="flex items-center space-x-3">
+                          <input
+                            type="checkbox"
+                            id="bin_2_contaminated"
+                            checked={editData.bin_2_contaminated || false}
+                            onChange={(e) => handleInputChange('bin_2_contaminated', e.target.checked)}
+                            className="h-4 w-4 text-red-600 focus:ring-red-500 border-gray-300 rounded"
+                          />
+                          <label htmlFor="bin_2_contaminated" className="text-sm font-medium text-gray-700">
+                            Bin 2 Contaminated
+                          </label>
+                        </div>
+                        <div className="flex items-center space-x-3">
+                          <input
+                            type="checkbox"
+                            id="bin_3_contaminated"
+                            checked={editData.bin_3_contaminated || false}
+                            onChange={(e) => handleInputChange('bin_3_contaminated', e.target.checked)}
+                            className="h-4 w-4 text-red-600 focus:ring-red-500 border-gray-300 rounded"
+                          />
+                          <label htmlFor="bin_3_contaminated" className="text-sm font-medium text-gray-700">
+                            Bin 3 Contaminated
+                          </label>
+                        </div>
+                        <div className="flex items-center space-x-3">
+                          <input
+                            type="checkbox"
+                            id="bin_4_contaminated"
+                            checked={editData.bin_4_contaminated || false}
+                            onChange={(e) => handleInputChange('bin_4_contaminated', e.target.checked)}
+                            className="h-4 w-4 text-red-600 focus:ring-red-500 border-gray-300 rounded"
+                          />
+                          <label htmlFor="bin_4_contaminated" className="text-sm font-medium text-gray-700">
+                            Bin 4 Contaminated
+                          </label>
+                        </div>
+                      </div>
                     </div>
-                    <div className={`p-3 rounded border ${selectedContamination.bin_2_contaminated ? 'bg-red-50 border-red-200' : 'bg-gray-50 border-gray-200'}`}>
-                      <p className="text-sm font-medium text-gray-700">Bin 2</p>
-                      <p className={`font-semibold ${selectedContamination.bin_2_contaminated ? 'text-red-800' : 'text-gray-500'}`}>
-                        {selectedContamination.bin_2_contaminated ? 'Contaminated' : 'Clean'}
-                      </p>
+
+                    {/* Contamination Types */}
+                    <div className="bg-orange-50 p-4 rounded-lg border border-orange-200">
+                      <h4 className="text-lg font-semibold text-orange-900 mb-4">Contamination Types</h4>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="flex items-center space-x-3">
+                          <input
+                            type="checkbox"
+                            id="plastic_trash"
+                            checked={editData.plastic_trash || false}
+                            onChange={(e) => handleInputChange('plastic_trash', e.target.checked)}
+                            className="h-4 w-4 text-orange-600 focus:ring-orange-500 border-gray-300 rounded"
+                          />
+                          <label htmlFor="plastic_trash" className="text-sm font-medium text-gray-700">
+                            Plastic Trash
+                          </label>
+                        </div>
+                        <div className="flex items-center space-x-3">
+                          <input
+                            type="checkbox"
+                            id="food_stickers"
+                            checked={editData.food_stickers || false}
+                            onChange={(e) => handleInputChange('food_stickers', e.target.checked)}
+                            className="h-4 w-4 text-orange-600 focus:ring-orange-500 border-gray-300 rounded"
+                          />
+                          <label htmlFor="food_stickers" className="text-sm font-medium text-gray-700">
+                            Food Stickers
+                          </label>
+                        </div>
+                        <div className="flex items-center space-x-3">
+                          <input
+                            type="checkbox"
+                            id="prohibited_organics"
+                            checked={editData.prohibited_organics || false}
+                            onChange={(e) => handleInputChange('prohibited_organics', e.target.checked)}
+                            className="h-4 w-4 text-orange-600 focus:ring-orange-500 border-gray-300 rounded"
+                          />
+                          <label htmlFor="prohibited_organics" className="text-sm font-medium text-gray-700">
+                            Prohibited Organics
+                          </label>
+                        </div>
+                        <div className="flex items-center space-x-3">
+                          <input
+                            type="checkbox"
+                            id="other_trash_checkbox"
+                            checked={!!editData.other_trash}
+                            onChange={(e) => handleInputChange('other_trash', e.target.checked ? (editData.other_trash || '') : undefined)}
+                            className="h-4 w-4 text-orange-600 focus:ring-orange-500 border-gray-300 rounded"
+                          />
+                          <label htmlFor="other_trash_checkbox" className="text-sm font-medium text-gray-700">
+                            Other Trash
+                          </label>
+                        </div>
+                      </div>
                     </div>
-                    <div className={`p-3 rounded border ${selectedContamination.bin_3_contaminated ? 'bg-red-50 border-red-200' : 'bg-gray-50 border-gray-200'}`}>
-                      <p className="text-sm font-medium text-gray-700">Bin 3</p>
-                      <p className={`font-semibold ${selectedContamination.bin_3_contaminated ? 'text-red-800' : 'text-gray-500'}`}>
-                        {selectedContamination.bin_3_contaminated ? 'Contaminated' : 'Clean'}
-                      </p>
-                    </div>
-                    <div className={`p-3 rounded border ${selectedContamination.bin_4_contaminated ? 'bg-red-50 border-red-200' : 'bg-gray-50 border-gray-200'}`}>
-                      <p className="text-sm font-medium text-gray-700">Bin 4</p>
-                      <p className={`font-semibold ${selectedContamination.bin_4_contaminated ? 'text-red-800' : 'text-gray-500'}`}>
-                        {selectedContamination.bin_4_contaminated ? 'Contaminated' : 'Clean'}
-                      </p>
+
+                    {/* Other Trash Details */}
+                    {editData.other_trash && (
+                      <div className="bg-yellow-50 p-4 rounded-lg border border-yellow-200">
+                        <h4 className="text-lg font-semibold text-yellow-900 mb-4">Other Trash Details</h4>
+                        <div>
+                          <label className="block text-sm font-semibold text-gray-700 mb-2">
+                            Description
+                          </label>
+                          <textarea
+                            value={editData.other_trash || ''}
+                            onChange={(e) => handleInputChange('other_trash', e.target.value)}
+                            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500 bg-white"
+                            rows={3}
+                            placeholder="Describe the other trash found"
+                          />
+                        </div>
+                      </div>
+                    )}
+
+
+                    {/* Action Buttons */}
+                    <div className="flex justify-end space-x-4 pt-6 border-t border-gray-200">
+                      <button
+                        onClick={handleCancelEdit}
+                        className="px-6 py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors font-medium flex items-center"
+                      >
+                        <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                        Cancel
+                      </button>
+                      <button
+                        onClick={handleSaveEdit}
+                        disabled={saving}
+                        className="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium flex items-center"
+                      >
+                        {saving ? (
+                          <>
+                            <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
+                              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            Saving...
+                          </>
+                        ) : (
+                          <>
+                            <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                            </svg>
+                            Save Changes
+                          </>
+                        )}
+                      </button>
                     </div>
                   </div>
-                </div>
+                ) : (
+                  // View Mode
+                  <div className="space-y-4 text-black">
+                    {/* Contaminated Bins */}
+                    <div>
+                      <h4 className="text-md font-medium text-black mb-2">Contaminated Bins</h4>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className={`p-3 rounded border ${selectedContamination.bin_1_contaminated ? 'bg-red-50 border-red-200' : 'bg-gray-50 border-gray-200'}`}>
+                          <p className="text-sm font-medium text-gray-700">Bin 1</p>
+                          <p className={`font-semibold ${selectedContamination.bin_1_contaminated ? 'text-red-800' : 'text-gray-500'}`}>
+                            {selectedContamination.bin_1_contaminated ? 'Contaminated' : 'Clean'}
+                          </p>
+                        </div>
+                        <div className={`p-3 rounded border ${selectedContamination.bin_2_contaminated ? 'bg-red-50 border-red-200' : 'bg-gray-50 border-gray-200'}`}>
+                          <p className="text-sm font-medium text-gray-700">Bin 2</p>
+                          <p className={`font-semibold ${selectedContamination.bin_2_contaminated ? 'text-red-800' : 'text-gray-500'}`}>
+                            {selectedContamination.bin_2_contaminated ? 'Contaminated' : 'Clean'}
+                          </p>
+                        </div>
+                        <div className={`p-3 rounded border ${selectedContamination.bin_3_contaminated ? 'bg-red-50 border-red-200' : 'bg-gray-50 border-gray-200'}`}>
+                          <p className="text-sm font-medium text-gray-700">Bin 3</p>
+                          <p className={`font-semibold ${selectedContamination.bin_3_contaminated ? 'text-red-800' : 'text-gray-500'}`}>
+                            {selectedContamination.bin_3_contaminated ? 'Contaminated' : 'Clean'}
+                          </p>
+                        </div>
+                        <div className={`p-3 rounded border ${selectedContamination.bin_4_contaminated ? 'bg-red-50 border-red-200' : 'bg-gray-50 border-gray-200'}`}>
+                          <p className="text-sm font-medium text-gray-700">Bin 4</p>
+                          <p className={`font-semibold ${selectedContamination.bin_4_contaminated ? 'text-red-800' : 'text-gray-500'}`}>
+                            {selectedContamination.bin_4_contaminated ? 'Contaminated' : 'Clean'}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
 
-                {/* Contamination Types */}
-                <div>
-                  <h4 className="text-md font-medium text-black mb-2">Contamination Types</h4>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className={`p-3 rounded border ${selectedContamination.plastic_trash ? 'bg-orange-50 border-orange-200' : 'bg-gray-50 border-gray-200'}`}>
-                      <p className="text-sm font-medium text-gray-700">Plastic Trash</p>
-                      <p className={`font-semibold ${selectedContamination.plastic_trash ? 'text-orange-800' : 'text-gray-500'}`}>
-                        {selectedContamination.plastic_trash ? 'Found' : 'Not found'}
-                      </p>
+                    {/* Contamination Types */}
+                    <div>
+                      <h4 className="text-md font-medium text-black mb-2">Contamination Types</h4>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className={`p-3 rounded border ${selectedContamination.plastic_trash ? 'bg-orange-50 border-orange-200' : 'bg-gray-50 border-gray-200'}`}>
+                          <p className="text-sm font-medium text-gray-700">Plastic Trash</p>
+                          <p className={`font-semibold ${selectedContamination.plastic_trash ? 'text-orange-800' : 'text-gray-500'}`}>
+                            {selectedContamination.plastic_trash ? 'Found' : 'Not found'}
+                          </p>
+                        </div>
+                        <div className={`p-3 rounded border ${selectedContamination.food_stickers ? 'bg-orange-50 border-orange-200' : 'bg-gray-50 border-gray-200'}`}>
+                          <p className="text-sm font-medium text-gray-700">Food Stickers</p>
+                          <p className={`font-semibold ${selectedContamination.food_stickers ? 'text-orange-800' : 'text-gray-500'}`}>
+                            {selectedContamination.food_stickers ? 'Found' : 'Not found'}
+                          </p>
+                        </div>
+                        <div className={`p-3 rounded border ${selectedContamination.prohibited_organics ? 'bg-orange-50 border-orange-200' : 'bg-gray-50 border-gray-200'}`}>
+                          <p className="text-sm font-medium text-gray-700">Prohibited Organics</p>
+                          <p className={`font-semibold ${selectedContamination.prohibited_organics ? 'text-orange-800' : 'text-gray-500'}`}>
+                            {selectedContamination.prohibited_organics ? 'Found' : 'Not found'}
+                          </p>
+                        </div>
+                        <div className={`p-3 rounded border ${selectedContamination.other_trash ? 'bg-orange-50 border-orange-200' : 'bg-gray-50 border-gray-200'}`}>
+                          <p className="text-sm font-medium text-gray-700">Other Trash</p>
+                          <p className={`font-semibold ${selectedContamination.other_trash ? 'text-orange-800' : 'text-gray-500'}`}>
+                            {selectedContamination.other_trash ? 'Found' : 'Not found'}
+                          </p>
+                        </div>
+                      </div>
                     </div>
-                    <div className={`p-3 rounded border ${selectedContamination.food_stickers ? 'bg-orange-50 border-orange-200' : 'bg-gray-50 border-gray-200'}`}>
-                      <p className="text-sm font-medium text-gray-700">Food Stickers</p>
-                      <p className={`font-semibold ${selectedContamination.food_stickers ? 'text-orange-800' : 'text-gray-500'}`}>
-                        {selectedContamination.food_stickers ? 'Found' : 'Not found'}
-                      </p>
-                    </div>
-                    <div className={`p-3 rounded border ${selectedContamination.prohibited_organics ? 'bg-orange-50 border-orange-200' : 'bg-gray-50 border-gray-200'}`}>
-                      <p className="text-sm font-medium text-gray-700">Prohibited Organics</p>
-                      <p className={`font-semibold ${selectedContamination.prohibited_organics ? 'text-orange-800' : 'text-gray-500'}`}>
-                        {selectedContamination.prohibited_organics ? 'Found' : 'Not found'}
-                      </p>
-                    </div>
-                    <div className={`p-3 rounded border ${selectedContamination.other_trash ? 'bg-orange-50 border-orange-200' : 'bg-gray-50 border-gray-200'}`}>
-                      <p className="text-sm font-medium text-gray-700">Other Trash</p>
-                      <p className={`font-semibold ${selectedContamination.other_trash ? 'text-orange-800' : 'text-gray-500'}`}>
-                        {selectedContamination.other_trash ? 'Found' : 'Not found'}
-                      </p>
-                    </div>
-                  </div>
-                </div>
 
-                {/* Other Trash Details */}
-                {selectedContamination.other_trash && (
-                  <div>
-                    <h4 className="text-md font-medium text-black mb-2">Other Trash Details</h4>
-                    <div className="bg-yellow-50 p-3 rounded border border-yellow-200">
-                      <p className="text-sm font-medium text-gray-700">Description</p>
-                      <p className="text-black">{selectedContamination.other_trash}</p>
+                    {/* Other Trash Details */}
+                    {selectedContamination.other_trash && (
+                      <div>
+                        <h4 className="text-md font-medium text-black mb-2">Other Trash Details</h4>
+                        <div className="bg-yellow-50 p-3 rounded border border-yellow-200">
+                          <p className="text-sm font-medium text-gray-700">Description</p>
+                          <p className="text-black">{selectedContamination.other_trash}</p>
+                        </div>
+                      </div>
+                    )}
+
+
+                    {/* Summary */}
+                    <div>
+                      <h4 className="text-md font-medium text-black mb-2">Summary</h4>
+                      <div className="bg-blue-50 p-3 rounded border border-blue-200">
+                        <p className="text-sm font-medium text-gray-700">Total Contaminated Bins</p>
+                        <p className="text-lg font-semibold text-blue-800">
+                          {[
+                            selectedContamination.bin_1_contaminated,
+                            selectedContamination.bin_2_contaminated,
+                            selectedContamination.bin_3_contaminated,
+                            selectedContamination.bin_4_contaminated
+                          ].filter(Boolean).length} bins
+                        </p>
+                      </div>
                     </div>
                   </div>
                 )}
-
-                {/* Contamination Removal Status */}
-                <div>
-                  <h4 className="text-md font-medium text-black mb-2">Contamination Removal</h4>
-                  <div className={`p-3 rounded border ${selectedContamination.contamination_removed ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
-                    <p className="text-sm font-medium text-gray-700">Contamination Removed</p>
-                    <p className={`font-semibold ${selectedContamination.contamination_removed ? 'text-green-800' : 'text-red-800'}`}>
-                      {selectedContamination.contamination_removed ? 'Yes' : 'No'}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Summary */}
-                <div>
-                  <h4 className="text-md font-medium text-black mb-2">Summary</h4>
-                  <div className="bg-blue-50 p-3 rounded border border-blue-200">
-                    <p className="text-sm font-medium text-gray-700">Total Contaminated Bins</p>
-                    <p className="text-lg font-semibold text-blue-800">
-                      {[
-                        selectedContamination.bin_1_contaminated,
-                        selectedContamination.bin_2_contaminated,
-                        selectedContamination.bin_3_contaminated,
-                        selectedContamination.bin_4_contaminated
-                      ].filter(Boolean).length} bins
-                    </p>
-                  </div>
-                </div>
               </div>
             </div>
           </div>
