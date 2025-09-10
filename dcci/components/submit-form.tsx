@@ -573,10 +573,6 @@ export default function SubmitForm({ searchParams }: SubmitFormProps) {
           0% { transform: rotate(0deg); }
           100% { transform: rotate(360deg); }
         }
-        
-        .scrollbar-hide::-webkit-scrollbar {
-          display: none;
-        }
       `}</style>
       <form onSubmit={handleSubmit}>
         <div style={{ marginBottom: "30px" }}>
@@ -989,10 +985,7 @@ export default function SubmitForm({ searchParams }: SubmitFormProps) {
                overflowY: "auto",
                border: "1px solid #E0E0E0",
                boxShadow: "0 4px 20px rgba(0, 0, 0, 0.15)",
-               scrollbarWidth: "none", // Firefox
-               msOverflowStyle: "none", // IE/Edge
              }}
-             className="scrollbar-hide"
            >
              <h3
                style={{

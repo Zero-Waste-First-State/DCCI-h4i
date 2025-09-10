@@ -13,11 +13,6 @@ export default function SubmitPage() {
 
   return (
     <>
-      <style jsx>{`
-        .scrollable-content::-webkit-scrollbar {
-          display: none;
-        }
-      `}</style>
       <motion.main
         initial={{ x: 300, opacity: 0 }}
         animate={{ x: 0, opacity: 1 }}
@@ -26,7 +21,7 @@ export default function SubmitPage() {
         className="relative"
         style={{
           width: "428px",
-          minHeight: "1132px",
+          minHeight: "100vh",
           margin: "0 auto",
           backgroundColor: "#E1CAB2",
           border: "4px solid #76583F",
@@ -91,17 +86,10 @@ export default function SubmitPage() {
       </h2>
 
       <div 
-        className="scrollable-content"
         style={{
-          position: "absolute",
-          top: "151px",
-          left: "50%",
-          transform: "translateX(-50%)",
-          width: "396px",
-          maxHeight: "calc(100% - 150px)",
-          overflowY: "auto",
-          scrollbarWidth: "none", // Firefox
-          msOverflowStyle: "none", // IE/Edge
+          marginTop: "151px",
+          width: "100%",
+          paddingBottom: "50px",
         }}
       >
         <SubmitForm searchParams={searchParams} />
