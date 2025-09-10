@@ -1285,6 +1285,481 @@ export default function SubmitForm({ searchParams }: SubmitFormProps) {
                </div>
              )}
 
+             {editingTaskType === 'measure_bin' && (
+               <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+                 {/* Bin Type */}
+                 <div>
+                   <label style={{ display: "block", marginBottom: "8px", fontFamily: "PT Sans, sans-serif", fontWeight: "bold", color: "#000000" }}>
+                     Bin Type:
+                   </label>
+                   <select
+                     value={editFormData.binType || ''}
+                     onChange={(e) => setEditFormData({ ...editFormData, binType: e.target.value })}
+                     disabled={editFormData.binType === 'bin_4' || editFormData.binType === 'steel_bins'}
+                     style={{
+                       width: "100%",
+                       padding: "12px",
+                       border: "2px solid #BBDEFB",
+                       borderRadius: "8px",
+                       fontFamily: "PT Sans, sans-serif",
+                       fontSize: "14px",
+                       backgroundColor: (editFormData.binType === 'bin_4' || editFormData.binType === 'steel_bins') ? "#F5F5F5" : "#FFFFFF",
+                       color: (editFormData.binType === 'bin_4' || editFormData.binType === 'steel_bins') ? "#666666" : "#000000",
+                       cursor: (editFormData.binType === 'bin_4' || editFormData.binType === 'steel_bins') ? "not-allowed" : "pointer",
+                     }}
+                   >
+                     <option value="">Select bin type</option>
+                     <option value="bin_1" disabled={editFormData.binType === 'bin_4' || editFormData.binType === 'steel_bins'}>Bin 1</option>
+                     <option value="bin_2" disabled={editFormData.binType === 'bin_4' || editFormData.binType === 'steel_bins'}>Bin 2</option>
+                     <option value="bin_3" disabled={editFormData.binType === 'bin_4' || editFormData.binType === 'steel_bins'}>Bin 3</option>
+                     <option value="bin_4" disabled={!!(editFormData.binType && editFormData.binType !== 'bin_4' && editFormData.binType !== '')}>Bin 4 (Curing Pile)</option>
+                     <option value="steel_bins" disabled={!!(editFormData.binType && editFormData.binType !== 'steel_bins' && editFormData.binType !== '')}>Steel Bins</option>
+                   </select>
+                   {(editFormData.binType === 'bin_4' || editFormData.binType === 'steel_bins') && (
+                     <p style={{ 
+                       fontSize: "12px", 
+                       color: "#666666", 
+                       fontStyle: "italic", 
+                       marginTop: "4px",
+                       fontFamily: "PT Sans, sans-serif"
+                     }}>
+                       Bin type cannot be changed for {editFormData.binType === 'bin_4' ? 'Bin 4' : 'Steel Bins'}
+                     </p>
+                   )}
+                   {editFormData.binType && editFormData.binType !== 'bin_4' && editFormData.binType !== 'steel_bins' && editFormData.binType !== '' && (
+                     <p style={{ 
+                       fontSize: "12px", 
+                       color: "#666666", 
+                       fontStyle: "italic", 
+                       marginTop: "4px",
+                       fontFamily: "PT Sans, sans-serif"
+                     }}>
+                       Cannot switch to Bin 4 or Steel Bins from regular bins
+                     </p>
+                   )}
+                 </div>
+
+                 {/* Temperature Measurements - Only for bins 1, 2, 3, and 4 */}
+                 {editFormData.binType && (editFormData.binType === "bin_1" || editFormData.binType === "bin_2" || editFormData.binType === "bin_3" || editFormData.binType === "bin_4") && (
+                   <div>
+                     <label style={{ display: "block", marginBottom: "8px", fontFamily: "PT Sans, sans-serif", fontWeight: "bold", color: "#000000" }}>
+                       Temperature Measurements (°F):
+                     </label>
+                     
+                     {editFormData.binType === "bin_4" ? (
+                       // Bin 4 only has middle temperature
+                       <div>
+                         <label style={{ display: "block", marginBottom: "4px", fontFamily: "PT Sans, sans-serif", color: "#000000" }}>
+                           Middle Temperature:
+                         </label>
+                         <input
+                           type="number"
+                           value={editFormData.tempMiddle || ''}
+                           onChange={(e) => setEditFormData({ ...editFormData, tempMiddle: e.target.value })}
+                           style={{
+                             width: "100%",
+                             padding: "12px",
+                             border: "2px solid #BBDEFB",
+                             borderRadius: "8px",
+                             fontFamily: "PT Sans, sans-serif",
+                             fontSize: "14px",
+                             backgroundColor: "#FFFFFF",
+                             color: "#000000",
+                           }}
+                           placeholder="Enter temperature"
+                         />
+                       </div>
+                     ) : (
+                       // Bins 1, 2, 3 have left, middle, right temperatures
+                       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "12px" }}>
+                         <div>
+                           <label style={{ display: "block", marginBottom: "4px", fontFamily: "PT Sans, sans-serif", color: "#000000" }}>
+                             Left:
+                           </label>
+                           <input
+                             type="number"
+                             value={editFormData.tempLeft || ''}
+                             onChange={(e) => setEditFormData({ ...editFormData, tempLeft: e.target.value })}
+                             style={{
+                               width: "100%",
+                               padding: "12px",
+                               border: "2px solid #BBDEFB",
+                               borderRadius: "8px",
+                               fontFamily: "PT Sans, sans-serif",
+                               fontSize: "14px",
+                               backgroundColor: "#FFFFFF",
+                               color: "#000000",
+                             }}
+                             placeholder="°F"
+                           />
+                         </div>
+                         <div>
+                           <label style={{ display: "block", marginBottom: "4px", fontFamily: "PT Sans, sans-serif", color: "#000000" }}>
+                             Middle:
+                           </label>
+                           <input
+                             type="number"
+                             value={editFormData.tempMiddle || ''}
+                             onChange={(e) => setEditFormData({ ...editFormData, tempMiddle: e.target.value })}
+                             style={{
+                               width: "100%",
+                               padding: "12px",
+                               border: "2px solid #BBDEFB",
+                               borderRadius: "8px",
+                               fontFamily: "PT Sans, sans-serif",
+                               fontSize: "14px",
+                               backgroundColor: "#FFFFFF",
+                               color: "#000000",
+                             }}
+                             placeholder="°F"
+                           />
+                         </div>
+                         <div>
+                           <label style={{ display: "block", marginBottom: "4px", fontFamily: "PT Sans, sans-serif", color: "#000000" }}>
+                             Right:
+                           </label>
+                           <input
+                             type="number"
+                             value={editFormData.tempRight || ''}
+                             onChange={(e) => setEditFormData({ ...editFormData, tempRight: e.target.value })}
+                             style={{
+                               width: "100%",
+                               padding: "12px",
+                               border: "2px solid #BBDEFB",
+                               borderRadius: "8px",
+                               fontFamily: "PT Sans, sans-serif",
+                               fontSize: "14px",
+                               backgroundColor: "#FFFFFF",
+                               color: "#000000",
+                             }}
+                             placeholder="°F"
+                           />
+                         </div>
+                       </div>
+                     )}
+                   </div>
+                 )}
+
+                 {/* Squeeze Test - For all bin types */}
+                 {editFormData.binType && (
+                   <div>
+                     <label style={{ display: "block", marginBottom: "8px", fontFamily: "PT Sans, sans-serif", fontWeight: "bold", color: "#000000" }}>
+                       Squeeze Test Results:
+                     </label>
+                     
+                     {editFormData.binType === "bin_4" || editFormData.binType === "steel_bins" ? (
+                       // Bin 4 and Steel Bins only have middle squeeze test
+                       <div>
+                         <label style={{ display: "block", marginBottom: "4px", fontFamily: "PT Sans, sans-serif", color: "#000000" }}>
+                           Middle Squeeze Test:
+                         </label>
+                         <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                           {["Good", "Too Wet", "Too Dry"].map(option => (
+                             <button
+                               key={option}
+                               type="button"
+                               onClick={() => {
+                                 const newValue = editFormData.middleSqueeze === option ? "" : option;
+                                 setEditFormData(prev => ({
+                                   ...prev,
+                                   middleSqueeze: newValue,
+                                   // Clear corrective actions if changing to "Good"
+                                   middleCorrectiveActions: newValue === "Good" ? "" : prev.middleCorrectiveActions
+                                 }));
+                               }}
+                               style={{
+                                 width: "100%",
+                                 height: "40px",
+                                 borderRadius: "20px",
+                                 backgroundColor: editFormData.middleSqueeze === option ? "#899D5E" : "#FFFFFF",
+                                 border: "2px solid #899D5E",
+                                 fontSize: "14px",
+                                 fontWeight: "bold",
+                                 fontFamily: "PT Sans, sans-serif",
+                                 color: editFormData.middleSqueeze === option ? "#FFFFFF" : "#899D5E",
+                                 cursor: "pointer",
+                               }}
+                             >
+                               {option}
+                             </button>
+                           ))}
+                         </div>
+                       </div>
+                     ) : (
+                       // Bins 1, 2, 3 have left, middle, right squeeze tests
+                       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "12px" }}>
+                         <div>
+                           <label style={{ display: "block", marginBottom: "4px", fontFamily: "PT Sans, sans-serif", color: "#000000" }}>
+                             Left:
+                           </label>
+                           <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+                             {["Good", "Too Wet", "Too Dry"].map(option => (
+                               <button
+                                 key={option}
+                                 type="button"
+                                 onClick={() => {
+                                   const newValue = editFormData.leftSqueeze === option ? "" : option;
+                                   setEditFormData(prev => ({
+                                     ...prev,
+                                     leftSqueeze: newValue,
+                                     // Clear corrective actions if changing to "Good"
+                                     leftCorrectiveActions: newValue === "Good" ? "" : prev.leftCorrectiveActions
+                                   }));
+                                 }}
+                                 style={{
+                                   width: "100%",
+                                   height: "32px",
+                                   borderRadius: "16px",
+                                   backgroundColor: editFormData.leftSqueeze === option ? "#899D5E" : "#FFFFFF",
+                                   border: "2px solid #899D5E",
+                                   fontSize: "12px",
+                                   fontWeight: "bold",
+                                   fontFamily: "PT Sans, sans-serif",
+                                   color: editFormData.leftSqueeze === option ? "#FFFFFF" : "#899D5E",
+                                   cursor: "pointer",
+                                 }}
+                               >
+                                 {option}
+                               </button>
+                             ))}
+                           </div>
+                         </div>
+                         <div>
+                           <label style={{ display: "block", marginBottom: "4px", fontFamily: "PT Sans, sans-serif", color: "#000000" }}>
+                             Middle:
+                           </label>
+                           <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+                             {["Good", "Too Wet", "Too Dry"].map(option => (
+                               <button
+                                 key={option}
+                                 type="button"
+                                 onClick={() => {
+                                   const newValue = editFormData.middleSqueeze === option ? "" : option;
+                                   setEditFormData(prev => ({
+                                     ...prev,
+                                     middleSqueeze: newValue,
+                                     // Clear corrective actions if changing to "Good"
+                                     middleCorrectiveActions: newValue === "Good" ? "" : prev.middleCorrectiveActions
+                                   }));
+                                 }}
+                                 style={{
+                                   width: "100%",
+                                   height: "32px",
+                                   borderRadius: "16px",
+                                   backgroundColor: editFormData.middleSqueeze === option ? "#899D5E" : "#FFFFFF",
+                                   border: "2px solid #899D5E",
+                                   fontSize: "12px",
+                                   fontWeight: "bold",
+                                   fontFamily: "PT Sans, sans-serif",
+                                   color: editFormData.middleSqueeze === option ? "#FFFFFF" : "#899D5E",
+                                   cursor: "pointer",
+                                 }}
+                               >
+                                 {option}
+                               </button>
+                             ))}
+                           </div>
+                         </div>
+                         <div>
+                           <label style={{ display: "block", marginBottom: "4px", fontFamily: "PT Sans, sans-serif", color: "#000000" }}>
+                             Right:
+                           </label>
+                           <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+                             {["Good", "Too Wet", "Too Dry"].map(option => (
+                               <button
+                                 key={option}
+                                 type="button"
+                                 onClick={() => {
+                                   const newValue = editFormData.rightSqueeze === option ? "" : option;
+                                   setEditFormData(prev => ({
+                                     ...prev,
+                                     rightSqueeze: newValue,
+                                     // Clear corrective actions if changing to "Good"
+                                     rightCorrectiveActions: newValue === "Good" ? "" : prev.rightCorrectiveActions
+                                   }));
+                                 }}
+                                 style={{
+                                   width: "100%",
+                                   height: "32px",
+                                   borderRadius: "16px",
+                                   backgroundColor: editFormData.rightSqueeze === option ? "#899D5E" : "#FFFFFF",
+                                   border: "2px solid #899D5E",
+                                   fontSize: "12px",
+                                   fontWeight: "bold",
+                                   fontFamily: "PT Sans, sans-serif",
+                                   color: editFormData.rightSqueeze === option ? "#FFFFFF" : "#899D5E",
+                                   cursor: "pointer",
+                                 }}
+                               >
+                                 {option}
+                               </button>
+                             ))}
+                           </div>
+                         </div>
+                       </div>
+                     )}
+                   </div>
+                 )}
+
+                 {/* Corrective Actions - Only show when squeeze test is Too Wet or Too Dry */}
+                 {editFormData.binType && (
+                   <div>
+                     {/* Check if any squeeze test needs corrective actions */}
+                     {((editFormData.binType === "bin_4" || editFormData.binType === "steel_bins") && 
+                       (editFormData.middleSqueeze === "Too Wet" || editFormData.middleSqueeze === "Too Dry")) ||
+                      ((editFormData.binType === "bin_1" || editFormData.binType === "bin_2" || editFormData.binType === "bin_3") &&
+                       (editFormData.leftSqueeze === "Too Wet" || editFormData.leftSqueeze === "Too Dry" ||
+                        editFormData.middleSqueeze === "Too Wet" || editFormData.middleSqueeze === "Too Dry" ||
+                        editFormData.rightSqueeze === "Too Wet" || editFormData.rightSqueeze === "Too Dry")) ? (
+                       <div>
+                         <label style={{ display: "block", marginBottom: "8px", fontFamily: "PT Sans, sans-serif", fontWeight: "bold", color: "#000000" }}>
+                           Corrective Actions Taken:
+                         </label>
+                         
+                         {editFormData.binType === "bin_4" || editFormData.binType === "steel_bins" ? (
+                           // Bin 4 and Steel Bins - only middle corrective actions
+                           editFormData.middleSqueeze === "Too Wet" || editFormData.middleSqueeze === "Too Dry" ? (
+                             <div>
+                               <label style={{ display: "block", marginBottom: "4px", fontFamily: "PT Sans, sans-serif", color: "#000000" }}>
+                                 Middle Corrective Actions ({editFormData.middleSqueeze}):
+                               </label>
+                               <textarea
+                                 value={editFormData.middleCorrectiveActions || ''}
+                                 onChange={(e) => setEditFormData({ ...editFormData, middleCorrectiveActions: e.target.value })}
+                                 style={{
+                                   width: "100%",
+                                   minHeight: "60px",
+                                   padding: "12px",
+                                   border: "2px solid #BBDEFB",
+                                   borderRadius: "8px",
+                                   fontFamily: "PT Sans, sans-serif",
+                                   fontSize: "14px",
+                                   backgroundColor: "#FFFFFF",
+                                   color: "#000000",
+                                   resize: "vertical"
+                                 }}
+                                 placeholder={`Describe what you did to address the ${editFormData.middleSqueeze?.toLowerCase()} condition...`}
+                               />
+                             </div>
+                           ) : null
+                         ) : (
+                           // Bins 1, 2, 3 - left, middle, right corrective actions
+                           <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+                             {editFormData.leftSqueeze === "Too Wet" || editFormData.leftSqueeze === "Too Dry" ? (
+                               <div>
+                                 <label style={{ display: "block", marginBottom: "4px", fontFamily: "PT Sans, sans-serif", color: "#000000" }}>
+                                   Left Corrective Actions ({editFormData.leftSqueeze}):
+                                 </label>
+                                 <textarea
+                                   value={editFormData.leftCorrectiveActions || ''}
+                                   onChange={(e) => setEditFormData({ ...editFormData, leftCorrectiveActions: e.target.value })}
+                                   style={{
+                                     width: "100%",
+                                     minHeight: "60px",
+                                     padding: "12px",
+                                     border: "2px solid #BBDEFB",
+                                     borderRadius: "8px",
+                                     fontFamily: "PT Sans, sans-serif",
+                                     fontSize: "14px",
+                                     backgroundColor: "#FFFFFF",
+                                     color: "#000000",
+                                     resize: "vertical"
+                                   }}
+                                   placeholder={`Describe what you did to address the ${editFormData.leftSqueeze?.toLowerCase()} condition...`}
+                                 />
+                               </div>
+                             ) : null}
+                             
+                             {editFormData.middleSqueeze === "Too Wet" || editFormData.middleSqueeze === "Too Dry" ? (
+                               <div>
+                                 <label style={{ display: "block", marginBottom: "4px", fontFamily: "PT Sans, sans-serif", color: "#000000" }}>
+                                   Middle Corrective Actions ({editFormData.middleSqueeze}):
+                                 </label>
+                                 <textarea
+                                   value={editFormData.middleCorrectiveActions || ''}
+                                   onChange={(e) => setEditFormData({ ...editFormData, middleCorrectiveActions: e.target.value })}
+                                   style={{
+                                     width: "100%",
+                                     minHeight: "60px",
+                                     padding: "12px",
+                                     border: "2px solid #BBDEFB",
+                                     borderRadius: "8px",
+                                     fontFamily: "PT Sans, sans-serif",
+                                     fontSize: "14px",
+                                     backgroundColor: "#FFFFFF",
+                                     color: "#000000",
+                                     resize: "vertical"
+                                   }}
+                                   placeholder={`Describe what you did to address the ${editFormData.middleSqueeze?.toLowerCase()} condition...`}
+                                 />
+                               </div>
+                             ) : null}
+                             
+                             {editFormData.rightSqueeze === "Too Wet" || editFormData.rightSqueeze === "Too Dry" ? (
+                               <div>
+                                 <label style={{ display: "block", marginBottom: "4px", fontFamily: "PT Sans, sans-serif", color: "#000000" }}>
+                                   Right Corrective Actions ({editFormData.rightSqueeze}):
+                                 </label>
+                                 <textarea
+                                   value={editFormData.rightCorrectiveActions || ''}
+                                   onChange={(e) => setEditFormData({ ...editFormData, rightCorrectiveActions: e.target.value })}
+                                   style={{
+                                     width: "100%",
+                                     minHeight: "60px",
+                                     padding: "12px",
+                                     border: "2px solid #BBDEFB",
+                                     borderRadius: "8px",
+                                     fontFamily: "PT Sans, sans-serif",
+                                     fontSize: "14px",
+                                     backgroundColor: "#FFFFFF",
+                                     color: "#000000",
+                                     resize: "vertical"
+                                   }}
+                                   placeholder={`Describe what you did to address the ${editFormData.rightSqueeze?.toLowerCase()} condition...`}
+                                 />
+                               </div>
+                             ) : null}
+                           </div>
+                         )}
+                       </div>
+                     ) : null}
+                   </div>
+                 )}
+
+                 {/* Mix Options */}
+                 {editFormData.binType && (
+                   <div>
+                     <label style={{ display: "block", marginBottom: "8px", fontFamily: "PT Sans, sans-serif", fontWeight: "bold", color: "#000000" }}>
+                       Did you mix the material?
+                     </label>
+                     <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                       {["Mixed while adding", "Mixed within bin", "No mixing"].map(option => (
+                         <button
+                           key={option}
+                           type="button"
+                           onClick={() => setEditFormData({ ...editFormData, mix: editFormData.mix === option ? "" : option })}
+                           style={{
+                             width: "100%",
+                             height: "40px",
+                             borderRadius: "20px",
+                             backgroundColor: editFormData.mix === option ? "#899D5E" : "#FFFFFF",
+                             border: "2px solid #899D5E",
+                             fontSize: "14px",
+                             fontWeight: "bold",
+                             fontFamily: "PT Sans, sans-serif",
+                             color: editFormData.mix === option ? "#FFFFFF" : "#899D5E",
+                             cursor: "pointer",
+                           }}
+                         >
+                           {option}
+                         </button>
+                       ))}
+                     </div>
+                   </div>
+                 )}
+               </div>
+             )}
+
              {editingTaskType === 'move_bins' && (
                <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
                  <div>
@@ -1377,6 +1852,54 @@ export default function SubmitForm({ searchParams }: SubmitFormProps) {
                        Move Bin 4 to Steel Bins
                      </button>
                    </div>
+                 </div>
+               </div>
+             )}
+
+             {editingTaskType === 'finished_compost' && (
+               <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+                 <div>
+                   <label style={{ display: "block", marginBottom: "8px", fontFamily: "PT Sans, sans-serif", fontWeight: "bold", color: "#000000" }}>
+                     Gallons of Finished Compost Taken:
+                   </label>
+                   <input
+                     type="number"
+                     value={editFormData.gallonsTaken || ''}
+                     onChange={(e) => setEditFormData({ ...editFormData, gallonsTaken: e.target.value })}
+                     style={{
+                       width: "100%",
+                       padding: "12px",
+                       border: "2px solid #BBDEFB",
+                       borderRadius: "8px",
+                       fontFamily: "PT Sans, sans-serif",
+                       fontSize: "14px",
+                       backgroundColor: "#FFFFFF",
+                       color: "#000000",
+                     }}
+                     placeholder="Enter gallons taken"
+                     min="0"
+                     step="0.1"
+                   />
+                   {editFormData.gallonsTaken && (
+                     <div style={{ 
+                       marginTop: "8px", 
+                       padding: "8px", 
+                       backgroundColor: "#E8F5E8", 
+                       borderRadius: "8px",
+                       border: "1px solid #C8E6C9"
+                     }}>
+                       <p style={{ 
+                         fontSize: "12px", 
+                         color: "#666666", 
+                         fontFamily: "PT Sans, sans-serif",
+                         margin: 0
+                       }}>
+                         <strong>Estimated Weight:</strong> {parseFloat(editFormData.gallonsTaken) * 8} pounds
+                         <br />
+                         <em>(Based on 8 pounds per gallon)</em>
+                       </p>
+                     </div>
+                   )}
                  </div>
                </div>
              )}
