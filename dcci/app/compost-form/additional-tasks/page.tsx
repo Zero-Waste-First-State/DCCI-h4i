@@ -39,7 +39,7 @@ export default function AdditionalTasksPage() {
           width: "78px",
           height: "78px",
           borderRadius: "50%",
-          backgroundColor: "#2B7180ff", // earthyBlue
+          backgroundColor: "#2B7180", // blue button
           opacity: 0.84,
           display: "flex",
           alignItems: "center",

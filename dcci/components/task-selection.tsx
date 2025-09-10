@@ -209,12 +209,6 @@ export default function TaskSelection({ siteId }: TaskSelectionProps) {
                     cursor: "pointer",
                     transition: "all 0.2s",
                   }}
-                  onMouseEnter={(e) => {
-                    if (!isSelected) (e.currentTarget.style.backgroundColor = COLORS.greenHover);
-                  }}
-                  onMouseLeave={(e) => {
-                    if (!isSelected) (e.currentTarget.style.backgroundColor = COLORS.white);
-                  }}
                 >
                   {task.label}
                 </button>
