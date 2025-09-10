@@ -21,6 +21,9 @@ interface FormSubmission {
   last_name: string;
   user_email: string;
   site_name?: string;
+  Site?: {
+    site_name: string;
+  };
 }
 
 export function AddingMaterialTable() {
@@ -164,7 +167,7 @@ export function AddingMaterialTable() {
                        {submission ? `${submission.first_name} ${submission.last_name}` : 'N/A'}
                      </td>
                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                       {submission ? (submission.site_name || `Site ${submission.site_id}`) : 'N/A'}
+                       {submission ? (submission.Site?.site_name || `Site ${submission.site_id}`) : 'N/A'}
                      </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                       {material.bin_id}

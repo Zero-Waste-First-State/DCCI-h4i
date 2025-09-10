@@ -18,6 +18,9 @@ interface FormSubmission {
   last_name: string;
   user_email: string;
   site_name?: string;
+  Site?: {
+    site_name: string;
+  };
 }
 
 interface Measurement {
@@ -602,7 +605,7 @@ export function FormSubmissionsTable() {
                       {submission.user_email}
                     </td>
                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                     {submission.site_name || `Site ${submission.site_id}`}
+                     {submission.Site?.site_name || `Site ${submission.site_id}`}
                    </td>
                                      <td className="px-6 py-4 text-sm text-gray-900 max-w-xs">
                      <div className="truncate" title={getTaskTypes(submission)}>
@@ -659,7 +662,7 @@ export function FormSubmissionsTable() {
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700">Site</label>
-                      <p className="mt-1 text-sm text-black">{selectedSubmission.site_name || `Site ${selectedSubmission.site_id}`}</p>
+                      <p className="mt-1 text-sm text-black">{selectedSubmission.Site?.site_name || `Site ${selectedSubmission.site_id}`}</p>
                     </div>
                                          <div>
                        <label className="block text-sm font-medium text-gray-700">Email</label>
