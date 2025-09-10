@@ -17,10 +17,9 @@ interface FormSubmission {
   first_name: string;
   last_name: string;
   user_email: string;
-  site_name?: string;
-  Site?: {
+  Site: {
     site_name: string;
-  };
+  } | null;
 }
 
 interface Measurement {

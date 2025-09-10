@@ -21,9 +21,9 @@ interface FormSubmission {
   last_name: string;
   user_email: string;
   site_name?: string;
-  Site?: {
+  Site: {
     site_name: string;
-  };
+  } | null;
 }
 
 export function AddingMaterialTable() {
@@ -49,24 +49,25 @@ export function AddingMaterialTable() {
 
        if (materialsError) throw materialsError;
 
-       // Fetch form submissions for context
-       const { data: submissionsData, error: submissionsError } = await supabase
-         .from('Form Submission')
-         .select(`
-           submission_id,
-           timestamp,
-           site_id,
-           first_name,
-           last_name,
-           user_email,
-           Site(site_name)
-         `)
-         .order('timestamp', { ascending: false });
+        // Fetch form submissions for context
+        const { data: submissionsData, error: submissionsError } = await supabase
+          .from('Form Submission')
+          .select(`
+            *,
+            Site(site_name)
+          `)
+          .order('timestamp', { ascending: false });
 
        if (submissionsError) throw submissionsError;
 
-       setMaterials(materialsData || []);
-       setSubmissions(submissionsData || []);
+      // Flatten the Site data for easier access
+      const flattenedSubmissions = (submissionsData || []).map(submission => ({
+        ...submission,
+        site_name: submission.Site?.site_name
+      }));
+
+      setMaterials(materialsData || []);
+      setSubmissions(flattenedSubmissions);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred');
     } finally {
@@ -167,7 +168,7 @@ export function AddingMaterialTable() {
                        {submission ? `${submission.first_name} ${submission.last_name}` : 'N/A'}
                      </td>
                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                       {submission ? (submission.Site?.site_name || `Site ${submission.site_id}`) : 'N/A'}
+                       {submission ? (submission.site_name || `Site ${submission.site_id}`) : 'N/A'}
                      </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                       {material.bin_id}

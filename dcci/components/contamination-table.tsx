@@ -26,9 +26,9 @@ interface FormSubmission {
   last_name: string;
   user_email: string;
   site_name?: string;
-  Site?: {
+  Site: {
     site_name: string;
-  };
+  } | null;
 }
 
 export function ContaminationTable() {
@@ -143,20 +143,21 @@ export function ContaminationTable() {
       const { data: submissionsData, error: submissionsError } = await supabase
         .from('Form Submission')
         .select(`
-          submission_id,
-          timestamp,
-          site_id,
-          first_name,
-          last_name,
-          user_email,
+          *,
           Site(site_name)
         `)
         .order('timestamp', { ascending: false });
 
       if (submissionsError) throw submissionsError;
 
+      // Flatten the Site data for easier access
+      const flattenedSubmissions = (submissionsData || []).map(submission => ({
+        ...submission,
+        site_name: submission.Site?.site_name
+      }));
+
       setContaminations(contaminationsData || []);
-      setSubmissions(submissionsData || []);
+      setSubmissions(flattenedSubmissions);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred');
     } finally {
@@ -268,7 +269,7 @@ export function ContaminationTable() {
                       {submission ? `${submission.first_name} ${submission.last_name}` : 'N/A'}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      {submission ? (submission.Site?.site_name || `Site ${submission.site_id}`) : 'N/A'}
+                      {submission ? (submission.site_name || `Site ${submission.site_id}`) : 'N/A'}
                     </td>
                     <td className="px-6 py-4 text-sm text-gray-900">
                       <div className="max-w-xs">
