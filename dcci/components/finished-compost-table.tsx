@@ -27,6 +27,7 @@ export function FinishedCompostTable() {
   const [submissions, setSubmissions] = useState<FormSubmission[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [selectedCompost, setSelectedCompost] = useState<FinishedCompostRecord | null>(null);
 
   useEffect(() => {
     fetchData();
@@ -138,6 +139,9 @@ export function FinishedCompostTable() {
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Estimated Weight (lbs)
                 </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Actions
+                </th>
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
@@ -162,6 +166,14 @@ export function FinishedCompostTable() {
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                       {estimatedWeight > 0 ? `${estimatedWeight} lbs` : 'N/A'}
                     </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                      <button
+                        onClick={() => setSelectedCompost(compost)}
+                        className="text-blue-600 hover:text-blue-900"
+                      >
+                        View Details
+                      </button>
+                    </td>
                   </tr>
                 );
               })}
@@ -169,6 +181,92 @@ export function FinishedCompostTable() {
           </table>
         </div>
       </div>
+
+      {/* Finished Compost Details Modal */}
+      {selectedCompost && (
+        <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+          <div className="relative top-20 mx-auto p-5 border w-11/12 max-w-4xl shadow-lg rounded-md bg-white">
+            <div className="mt-3">
+              <div className="flex justify-between items-center mb-4">
+                <div>
+                  <h3 className="text-lg font-medium text-gray-900">
+                    Finished Compost Details
+                  </h3>
+                  <p className="text-sm text-gray-600 mt-1">
+                    Compost ID: {selectedCompost.compost_id} | Submission ID: {selectedCompost.submission_id}
+                  </p>
+                </div>
+                <button
+                  onClick={() => setSelectedCompost(null)}
+                  className="text-gray-400 hover:text-gray-600"
+                  aria-label="Close modal"
+                  title="Close modal"
+                >
+                  <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+
+              <div className="space-y-4 text-black">
+                {/* Compost Information */}
+                <div>
+                  <h4 className="text-md font-medium text-black mb-2">Finished Compost Information</h4>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="bg-green-50 p-3 rounded border border-green-200">
+                      <p className="text-sm font-medium text-gray-700">Gallons Taken</p>
+                      <p className="text-lg font-semibold text-green-800">
+                        {selectedCompost.gallons_compost_taken ? `${selectedCompost.gallons_compost_taken} gal` : 'N/A'}
+                      </p>
+                    </div>
+                    <div className="bg-blue-50 p-3 rounded border border-blue-200">
+                      <p className="text-sm font-medium text-gray-700">Estimated Weight</p>
+                      <p className="text-lg font-semibold text-blue-800">
+                        {(() => {
+                          const gallons = selectedCompost.gallons_compost_taken || 0;
+                          const weight = gallons * 8;
+                          return weight > 0 ? `${weight} lbs` : 'N/A';
+                        })()}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Calculation Details */}
+                <div>
+                  <h4 className="text-md font-medium text-black mb-2">Weight Calculation</h4>
+                  <div className="bg-gray-50 p-3 rounded border border-gray-200">
+                    <p className="text-sm font-medium text-gray-700">Calculation Method</p>
+                    <p className="text-black">
+                      {selectedCompost.gallons_compost_taken 
+                        ? `${selectedCompost.gallons_compost_taken} gallons × 8 lbs/gallon = ${(selectedCompost.gallons_compost_taken * 8)} lbs`
+                        : 'No gallons recorded'
+                      }
+                    </p>
+                    <p className="text-xs text-gray-500 mt-2">
+                      * Weight estimation based on average compost density of 8 lbs per gallon
+                    </p>
+                  </div>
+                </div>
+
+                {/* Summary */}
+                <div>
+                  <h4 className="text-md font-medium text-black mb-2">Summary</h4>
+                  <div className="bg-amber-50 p-3 rounded border border-amber-200">
+                    <p className="text-sm font-medium text-gray-700">Finished Compost Summary</p>
+                    <p className="text-lg font-semibold text-amber-800">
+                      {selectedCompost.gallons_compost_taken 
+                        ? `${selectedCompost.gallons_compost_taken} gallons of finished compost taken`
+                        : 'No finished compost taken recorded'
+                      }
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -44,7 +44,7 @@ export function RecentActivity() {
           Litter(litter_id)
         `)
         .order('timestamp', { ascending: false })
-        .limit(10);
+        .limit(50);
 
       if (error) throw error;
 
@@ -113,9 +113,9 @@ export function RecentActivity() {
         }
       });
 
-      // Sort by timestamp and take the most recent 10
+      // Sort by timestamp and take the most recent 15
       activityRecords.sort((a, b) => new Date(b.date_time).getTime() - new Date(a.date_time).getTime());
-      setActivities(activityRecords.slice(0, 10));
+      setActivities(activityRecords.slice(0, 15));
 
     } catch (err) {
       console.error('Error fetching recent activity:', err);
@@ -138,12 +138,12 @@ export function RecentActivity() {
   }
 
   return (
-    <div className="bg-white shadow rounded-lg">
+    <div className="bg-white shadow rounded-lg h-full flex flex-col">
       <div className="px-6 py-4 border-b border-gray-200">
         <h3 className="text-lg font-medium text-gray-900">Recent Activity</h3>
       </div>
-      <div className="overflow-x-auto">
-        <table className="min-w-full divide-y divide-gray-200">
+      <div className="flex-1 overflow-x-auto">
+        <table className="min-w-full divide-y divide-gray-200" style={{ height: '100%' }}>
           <thead className="bg-gray-50">
             <tr>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -174,6 +174,23 @@ export function RecentActivity() {
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                   {activity.user}
+                </td>
+              </tr>
+            ))}
+            {/* Fill remaining space with empty rows */}
+            {Array.from({ length: Math.max(0, 15 - activities.length) }).map((_, index) => (
+              <tr key={`empty-${index}`} style={{ height: '48px' }}>
+                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
+                  &nbsp;
+                </td>
+                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
+                  &nbsp;
+                </td>
+                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
+                  &nbsp;
+                </td>
+                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
+                  &nbsp;
                 </td>
               </tr>
             ))}
