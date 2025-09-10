@@ -75,6 +75,78 @@ export default function SubmitForm({ searchParams }: SubmitFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [message, setMessage] = useState("");
   const [submissionId, setSubmissionId] = useState<string | null>(null);
+  const [siteName, setSiteName] = useState<string>("");
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [editingTaskType, setEditingTaskType] = useState<string>("");
+  const [editingTaskIndex, setEditingTaskIndex] = useState<number>(-1);
+  const [editFormData, setEditFormData] = useState<TaskData>({});
+
+  const fetchSiteName = async (siteId: number) => {
+    try {
+      const supabase = createClient();
+      const { data: siteData, error } = await supabase
+        .from("Site")
+        .select("site_name")
+        .eq("site_id", siteId)
+        .single();
+      
+      if (error) {
+        console.error("Error fetching site name:", error);
+        return `Site ${siteId}`;
+      }
+      
+      return siteData?.site_name || `Site ${siteId}`;
+    } catch (error) {
+      console.error("Error fetching site name:", error);
+      return `Site ${siteId}`;
+    }
+  };
+
+  const handleEditTask = (taskType: string, taskIndex: number = -1) => {
+    setEditingTaskType(taskType);
+    setEditingTaskIndex(taskIndex);
+    
+    // Get the current task data
+    const currentTaskData = taskData[taskType];
+    if (Array.isArray(currentTaskData)) {
+      setEditFormData(currentTaskData[taskIndex] || {});
+    } else {
+      setEditFormData(currentTaskData || {});
+    }
+    
+    setShowEditModal(true);
+  };
+
+  const handleCloseEditModal = () => {
+    setShowEditModal(false);
+    setEditingTaskType("");
+    setEditingTaskIndex(-1);
+    setEditFormData({});
+  };
+
+  const handleSaveEdit = () => {
+    if (!editingTaskType) return;
+
+    const updatedTaskData = { ...taskData };
+    const currentTaskData = updatedTaskData[editingTaskType];
+
+    if (Array.isArray(currentTaskData)) {
+      // Update specific instance in array
+      currentTaskData[editingTaskIndex] = editFormData;
+    } else {
+      // Update single task
+      updatedTaskData[editingTaskType] = editFormData;
+    }
+
+    setTaskData(updatedTaskData);
+
+    // Update localStorage
+    if (formData) {
+      localStorage.setItem(`task_${editingTaskType}_${formData.submissionId}`, JSON.stringify(updatedTaskData[editingTaskType]));
+    }
+
+    handleCloseEditModal();
+  };
 
   useEffect(() => {
     const data = parseFormDataFromURL(searchParams);
@@ -83,6 +155,9 @@ export default function SubmitForm({ searchParams }: SubmitFormProps) {
       return;
     }
     setFormData(data);
+
+    // Fetch site name
+    fetchSiteName(data.site).then(name => setSiteName(name));
 
     // Load all task data from localStorage for this submission
     const taskTypes = ['add_material', 'measure_bin', 'move_bins', 'finished_compost'];
@@ -93,7 +168,14 @@ export default function SubmitForm({ searchParams }: SubmitFormProps) {
       if (savedData) {
         try {
           const taskData = JSON.parse(savedData);
-          allTaskData[taskType] = taskData;
+          
+          // For moving bins, ensure it's always treated as an array for consistent display
+          if (taskType === 'move_bins' && !Array.isArray(taskData)) {
+            // Convert single moving bins task to array format
+            allTaskData[taskType] = [taskData];
+          } else {
+            allTaskData[taskType] = taskData;
+          }
         } catch (error) {
           console.error(`Error loading task data for ${taskType}:`, error);
         }
@@ -491,6 +573,10 @@ export default function SubmitForm({ searchParams }: SubmitFormProps) {
           0% { transform: rotate(0deg); }
           100% { transform: rotate(360deg); }
         }
+        
+        .scrollbar-hide::-webkit-scrollbar {
+          display: none;
+        }
       `}</style>
       <form onSubmit={handleSubmit}>
         <div style={{ marginBottom: "30px" }}>
@@ -534,7 +620,7 @@ export default function SubmitForm({ searchParams }: SubmitFormProps) {
                 <strong>Email:</strong> {formData.email}
               </p>
               <p style={{ fontSize: "16px", fontFamily: "PT Sans, sans-serif", color: "#000000" }}>
-                <strong>Site:</strong> {formData.site}
+                <strong>Site:</strong> {siteName || `Site ${formData.site}`}
               </p>
             </div>
           </div>
@@ -564,17 +650,19 @@ export default function SubmitForm({ searchParams }: SubmitFormProps) {
                       border: "1px solid #C8E6C9",
                     }}
                   >
-                    <p
-                      style={{
-                        fontSize: "18px",
-                        fontWeight: "bold",
-                        marginBottom: "8px",
-                        fontFamily: "PT Sans, sans-serif",
-                        color: "#000000",
-                      }}
-                    >
-                      {formatTaskName(taskId)}
-                    </p>
+                    <div style={{ marginBottom: "8px" }}>
+                      <p
+                        style={{
+                          fontSize: "18px",
+                          fontWeight: "bold",
+                          fontFamily: "PT Sans, sans-serif",
+                          color: "#000000",
+                          margin: 0,
+                        }}
+                      >
+                        {formatTaskName(taskId)}
+                      </p>
+                    </div>
                     {Array.isArray(data) ? (
                       <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
                         {data.map((task, index) => (
@@ -585,23 +673,67 @@ export default function SubmitForm({ searchParams }: SubmitFormProps) {
                               paddingLeft: "12px",
                             }}
                           >
-                            <p
-                              style={{
-                                fontSize: "14px",
-                                fontWeight: "bold",
-                                marginBottom: "4px",
-                                fontFamily: "PT Sans, sans-serif",
-                                color: "#666666",
-                              }}
-                            >
-                              Instance {index + 1}:
-                            </p>
+                            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
+                              <p
+                                style={{
+                                  fontSize: "14px",
+                                  fontWeight: "bold",
+                                  fontFamily: "PT Sans, sans-serif",
+                                  color: "#666666",
+                                  margin: 0,
+                                }}
+                              >
+                                Instance {index + 1}:
+                              </p>
+                              <button
+                                type="button"
+                                onClick={() => handleEditTask(taskId, index)}
+                                style={{
+                                  padding: "8px 16px",
+                                  backgroundColor: "#899D5E",
+                                  color: "white",
+                                  border: "none",
+                                  borderRadius: "8px",
+                                  fontSize: "14px",
+                                  fontWeight: "bold",
+                                  cursor: "pointer",
+                                  fontFamily: "PT Sans, sans-serif",
+                                  minHeight: "40px",
+                                  minWidth: "80px",
+                                }}
+                              >
+                                Edit
+                              </button>
+                            </div>
                             {renderTaskData(taskId, task)}
                           </div>
                         ))}
                       </div>
                     ) : (
-                      renderTaskData(taskId, data)
+                      <div>
+                        <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: "8px" }}>
+                          <button
+                            type="button"
+                            onClick={() => handleEditTask(taskId)}
+                            style={{
+                              padding: "8px 16px",
+                              backgroundColor: "#899D5E",
+                              color: "white",
+                              border: "none",
+                              borderRadius: "8px",
+                              fontSize: "14px",
+                              fontWeight: "bold",
+                              cursor: "pointer",
+                              fontFamily: "PT Sans, sans-serif",
+                              minHeight: "40px",
+                              minWidth: "80px",
+                            }}
+                          >
+                            Edit
+                          </button>
+                        </div>
+                        {renderTaskData(taskId, data)}
+                      </div>
                     )}
                   </div>
                 ))}
@@ -828,6 +960,466 @@ export default function SubmitForm({ searchParams }: SubmitFormProps) {
             Submission ID: {submissionId}
           </p>
                  </div>
+       )}
+
+       {/* Edit Modal */}
+       {showEditModal && (
+         <div
+           style={{
+             position: "fixed",
+             top: 0,
+             left: 0,
+             right: 0,
+             bottom: 0,
+             backgroundColor: "rgba(0, 0, 0, 0.5)",
+             display: "flex",
+             alignItems: "center",
+             justifyContent: "center",
+             zIndex: 1000,
+           }}
+         >
+           <div
+             style={{
+               backgroundColor: "#FFFFFF",
+               borderRadius: "16px",
+               padding: "24px",
+               maxWidth: "600px",
+               width: "90%",
+               maxHeight: "80vh",
+               overflowY: "auto",
+               border: "1px solid #E0E0E0",
+               boxShadow: "0 4px 20px rgba(0, 0, 0, 0.15)",
+               scrollbarWidth: "none", // Firefox
+               msOverflowStyle: "none", // IE/Edge
+             }}
+             className="scrollbar-hide"
+           >
+             <h3
+               style={{
+                 fontSize: "20px",
+                 fontWeight: "bold",
+                 marginBottom: "20px",
+                 fontFamily: "PT Sans, sans-serif",
+                 color: "#758A48",
+               }}
+             >
+               Edit {formatTaskName(editingTaskType)}
+             </h3>
+
+             {editingTaskType === 'add_material' && (
+               <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+                 {/* Bin Type */}
+                 <div>
+                   <label style={{ display: "block", marginBottom: "8px", fontFamily: "PT Sans, sans-serif", fontWeight: "bold", color: "#000000" }}>
+                     Bin Type:
+                   </label>
+                   <select
+                     value={editFormData.binType || ''}
+                     onChange={(e) => setEditFormData({ ...editFormData, binType: e.target.value })}
+                     style={{
+                       width: "100%",
+                       padding: "12px",
+                       border: "2px solid #BBDEFB",
+                       borderRadius: "8px",
+                       fontFamily: "PT Sans, sans-serif",
+                       fontSize: "14px",
+                       backgroundColor: "#FFFFFF",
+                       color: "#000000",
+                     }}
+                   >
+                     <option value="">Select bin type</option>
+                     <option value="bin1">Bin 1</option>
+                     <option value="bin2">Bin 2</option>
+                     <option value="bin3">Bin 3</option>
+                     <option value="browns">Browns Bins</option>
+                   </select>
+                 </div>
+
+                 {editFormData.binType === 'browns' ? (
+                   // Browns Bins specific fields
+                   <>
+                     <div>
+                       <label style={{ display: "block", marginBottom: "8px", fontFamily: "PT Sans, sans-serif", fontWeight: "bold", color: "#000000" }}>
+                         Bin A Browns (gallons):
+                       </label>
+                       <input
+                         type="number"
+                         value={editFormData.brownsBinAGallons || ''}
+                         onChange={(e) => setEditFormData({ ...editFormData, brownsBinAGallons: e.target.value })}
+                         style={{
+                           width: "100%",
+                           padding: "12px",
+                           border: "2px solid #BBDEFB",
+                           borderRadius: "8px",
+                           fontFamily: "PT Sans, sans-serif",
+                           fontSize: "14px",
+                           backgroundColor: "#FFFFFF",
+                           color: "#000000",
+                         }}
+                         placeholder="Enter gallons"
+                         min="0"
+                         step="0.1"
+                       />
+                     </div>
+                     <div>
+                       <label style={{ display: "block", marginBottom: "8px", fontFamily: "PT Sans, sans-serif", fontWeight: "bold", color: "#000000" }}>
+                         Bin B Browns (gallons):
+                       </label>
+                       <input
+                         type="number"
+                         value={editFormData.brownsBinBGallons || ''}
+                         onChange={(e) => setEditFormData({ ...editFormData, brownsBinBGallons: e.target.value })}
+                         style={{
+                           width: "100%",
+                           padding: "12px",
+                           border: "2px solid #BBDEFB",
+                           borderRadius: "8px",
+                           fontFamily: "PT Sans, sans-serif",
+                           fontSize: "14px",
+                           backgroundColor: "#FFFFFF",
+                           color: "#000000",
+                         }}
+                         placeholder="Enter gallons"
+                         min="0"
+                         step="0.1"
+                       />
+                     </div>
+                     <div>
+                       <p
+                         style={{
+                           fontSize: "16px",
+                           marginBottom: "10px",
+                           fontFamily: "PT Sans, sans-serif",
+                           color: "#000000",
+                           fontWeight: "bold",
+                         }}
+                       >
+                         Please indicate whether Bin A or Bin B is at the red, NO FILL LINE.
+                       </p>
+                       <div style={{ display: "flex", gap: "12px" }}>
+                         <button
+                           type="button"
+                           onClick={() => setEditFormData({ ...editFormData, binARedLine: !editFormData.binARedLine })}
+                           style={{
+                             flex: 1,
+                             height: "48px",
+                             borderRadius: "24px",
+                             backgroundColor: editFormData.binARedLine ? "#899D5E" : "#FFFFFF",
+                             border: "2px solid #899D5E",
+                             boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
+                             fontSize: "16px",
+                             fontWeight: "bold",
+                             fontFamily: "PT Sans, sans-serif",
+                             color: editFormData.binARedLine ? "#FFFFFF" : "#899D5E",
+                             cursor: "pointer",
+                           }}
+                         >
+                           Bin A
+                         </button>
+                         <button
+                           type="button"
+                           onClick={() => setEditFormData({ ...editFormData, binBRedLine: !editFormData.binBRedLine })}
+                           style={{
+                             flex: 1,
+                             height: "48px",
+                             borderRadius: "24px",
+                             backgroundColor: editFormData.binBRedLine ? "#899D5E" : "#FFFFFF",
+                             border: "2px solid #899D5E",
+                             boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
+                             fontSize: "16px",
+                             fontWeight: "bold",
+                             fontFamily: "PT Sans, sans-serif",
+                             color: editFormData.binBRedLine ? "#FFFFFF" : "#899D5E",
+                             cursor: "pointer",
+                           }}
+                         >
+                           Bin B
+                         </button>
+                       </div>
+                     </div>
+                   </>
+                 ) : (
+                   // Regular bins specific fields
+                   <>
+                     <div>
+                       <label style={{ display: "block", marginBottom: "8px", fontFamily: "PT Sans, sans-serif", fontWeight: "bold", color: "#000000" }}>
+                         Greens (pounds):
+                       </label>
+                       <input
+                         type="number"
+                         value={editFormData.greensPounds || ''}
+                         onChange={(e) => setEditFormData({ ...editFormData, greensPounds: e.target.value })}
+                         style={{
+                           width: "100%",
+                           padding: "12px",
+                           border: "2px solid #BBDEFB",
+                           borderRadius: "8px",
+                           fontFamily: "PT Sans, sans-serif",
+                           fontSize: "14px",
+                           backgroundColor: "#FFFFFF",
+                           color: "#000000",
+                         }}
+                         placeholder="Enter pounds"
+                         min="0"
+                         step="0.1"
+                       />
+                     </div>
+                     <div>
+                       <label style={{ display: "block", marginBottom: "8px", fontFamily: "PT Sans, sans-serif", fontWeight: "bold", color: "#000000" }}>
+                         Greens (gallons):
+                       </label>
+                       <input
+                         type="number"
+                         value={editFormData.greensGallons || ''}
+                         onChange={(e) => setEditFormData({ ...editFormData, greensGallons: e.target.value })}
+                         style={{
+                           width: "100%",
+                           padding: "12px",
+                           border: "2px solid #BBDEFB",
+                           borderRadius: "8px",
+                           fontFamily: "PT Sans, sans-serif",
+                           fontSize: "14px",
+                           backgroundColor: "#FFFFFF",
+                           color: "#000000",
+                         }}
+                         placeholder="Enter gallons"
+                         min="0"
+                         step="0.1"
+                       />
+                     </div>
+                     <div>
+                       <label style={{ display: "block", marginBottom: "8px", fontFamily: "PT Sans, sans-serif", fontWeight: "bold", color: "#000000" }}>
+                         Browns (gallons):
+                       </label>
+                       <input
+                         type="number"
+                         value={editFormData.brownsGallons || ''}
+                         onChange={(e) => setEditFormData({ ...editFormData, brownsGallons: e.target.value })}
+                         style={{
+                           width: "100%",
+                           padding: "12px",
+                           border: "2px solid #BBDEFB",
+                           borderRadius: "8px",
+                           fontFamily: "PT Sans, sans-serif",
+                           fontSize: "14px",
+                           backgroundColor: "#FFFFFF",
+                           color: "#000000",
+                         }}
+                         placeholder="Enter gallons"
+                         min="0"
+                         step="0.1"
+                       />
+                     </div>
+                     <div>
+                       <p
+                         style={{
+                           fontSize: "16px",
+                           marginBottom: "10px",
+                           fontFamily: "PT Sans, sans-serif",
+                           color: "#000000",
+                           fontWeight: "bold",
+                         }}
+                       >
+                         Is this pile at the red, NO FILL LINE?
+                       </p>
+                       <div style={{ display: "flex", gap: "12px" }}>
+                         <button
+                           type="button"
+                           onClick={() => setEditFormData({ ...editFormData, redLine: true })}
+                           style={{
+                             flex: 1,
+                             height: "48px",
+                             borderRadius: "24px",
+                             backgroundColor: editFormData.redLine ? "#899D5E" : "#FFFFFF",
+                             border: "2px solid #899D5E",
+                             boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
+                             fontSize: "16px",
+                             fontWeight: "bold",
+                             fontFamily: "PT Sans, sans-serif",
+                             color: editFormData.redLine ? "#FFFFFF" : "#899D5E",
+                             cursor: "pointer",
+                           }}
+                         >
+                           Yes
+                         </button>
+                         <button
+                           type="button"
+                           onClick={() => setEditFormData({ ...editFormData, redLine: false })}
+                           style={{
+                             flex: 1,
+                             height: "48px",
+                             borderRadius: "24px",
+                             backgroundColor: !editFormData.redLine ? "#899D5E" : "#FFFFFF",
+                             border: "2px solid #899D5E",
+                             boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
+                             fontSize: "16px",
+                             fontWeight: "bold",
+                             fontFamily: "PT Sans, sans-serif",
+                             color: !editFormData.redLine ? "#FFFFFF" : "#899D5E",
+                             cursor: "pointer",
+                           }}
+                         >
+                           No
+                         </button>
+                       </div>
+                     </div>
+                   </>
+                 )}
+               </div>
+             )}
+
+             {editingTaskType === 'move_bins' && (
+               <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+                 <div>
+                   <p
+                     style={{
+                       fontSize: "16px",
+                       marginBottom: "10px",
+                       fontFamily: "PT Sans, sans-serif",
+                       color: "#000000",
+                       fontWeight: "bold",
+                     }}
+                   >
+                     Select which bins were moved:
+                   </p>
+                   <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                     <button
+                       type="button"
+                       onClick={() => setEditFormData({ ...editFormData, moveBin1Bin2: !editFormData.moveBin1Bin2 })}
+                       style={{
+                         width: "100%",
+                         height: "48px",
+                         borderRadius: "24px",
+                         backgroundColor: editFormData.moveBin1Bin2 ? "#899D5E" : "#FFFFFF",
+                         border: "2px solid #899D5E",
+                         boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
+                         fontSize: "16px",
+                         fontWeight: "bold",
+                         fontFamily: "PT Sans, sans-serif",
+                         color: editFormData.moveBin1Bin2 ? "#FFFFFF" : "#899D5E",
+                         cursor: "pointer",
+                       }}
+                     >
+                       Move Bin 1 to Bin 2
+                     </button>
+                     <button
+                       type="button"
+                       onClick={() => setEditFormData({ ...editFormData, moveBin2Bin3: !editFormData.moveBin2Bin3 })}
+                       style={{
+                         width: "100%",
+                         height: "48px",
+                         borderRadius: "24px",
+                         backgroundColor: editFormData.moveBin2Bin3 ? "#899D5E" : "#FFFFFF",
+                         border: "2px solid #899D5E",
+                         boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
+                         fontSize: "16px",
+                         fontWeight: "bold",
+                         fontFamily: "PT Sans, sans-serif",
+                         color: editFormData.moveBin2Bin3 ? "#FFFFFF" : "#899D5E",
+                         cursor: "pointer",
+                       }}
+                     >
+                       Move Bin 2 to Bin 3
+                     </button>
+                     <button
+                       type="button"
+                       onClick={() => setEditFormData({ ...editFormData, moveBin3Bin4: !editFormData.moveBin3Bin4 })}
+                       style={{
+                         width: "100%",
+                         height: "48px",
+                         borderRadius: "24px",
+                         backgroundColor: editFormData.moveBin3Bin4 ? "#899D5E" : "#FFFFFF",
+                         border: "2px solid #899D5E",
+                         boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
+                         fontSize: "16px",
+                         fontWeight: "bold",
+                         fontFamily: "PT Sans, sans-serif",
+                         color: editFormData.moveBin3Bin4 ? "#FFFFFF" : "#899D5E",
+                         cursor: "pointer",
+                       }}
+                     >
+                       Move Bin 3 to Bin 4
+                     </button>
+                     <button
+                       type="button"
+                       onClick={() => setEditFormData({ ...editFormData, moveBin4SteelBins: !editFormData.moveBin4SteelBins })}
+                       style={{
+                         width: "100%",
+                         height: "48px",
+                         borderRadius: "24px",
+                         backgroundColor: editFormData.moveBin4SteelBins ? "#899D5E" : "#FFFFFF",
+                         border: "2px solid #899D5E",
+                         boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
+                         fontSize: "16px",
+                         fontWeight: "bold",
+                         fontFamily: "PT Sans, sans-serif",
+                         color: editFormData.moveBin4SteelBins ? "#FFFFFF" : "#899D5E",
+                         cursor: "pointer",
+                       }}
+                     >
+                       Move Bin 4 to Steel Bins
+                     </button>
+                   </div>
+                 </div>
+               </div>
+             )}
+
+             <div style={{ display: "flex", gap: "12px", marginTop: "24px", justifyContent: "flex-end" }}>
+               <button
+                 type="button"
+                 onClick={handleCloseEditModal}
+                 style={{
+                   padding: "12px 24px",
+                   backgroundColor: "#F5F5F5",
+                   color: "#666666",
+                   border: "2px solid #E0E0E0",
+                   borderRadius: "8px",
+                   cursor: "pointer",
+                   fontFamily: "PT Sans, sans-serif",
+                   fontSize: "14px",
+                   fontWeight: "bold",
+                   transition: "all 0.2s ease",
+                 }}
+                 onMouseOver={(e) => {
+                   e.currentTarget.style.backgroundColor = "#E0E0E0";
+                   e.currentTarget.style.borderColor = "#CCCCCC";
+                 }}
+                 onMouseOut={(e) => {
+                   e.currentTarget.style.backgroundColor = "#F5F5F5";
+                   e.currentTarget.style.borderColor = "#E0E0E0";
+                 }}
+               >
+                 Cancel
+               </button>
+               <button
+                 type="button"
+                 onClick={handleSaveEdit}
+                 style={{
+                   padding: "12px 24px",
+                   backgroundColor: "#899D5E",
+                   color: "#FFFFFF",
+                   border: "2px solid #899D5E",
+                   borderRadius: "8px",
+                   cursor: "pointer",
+                   fontFamily: "PT Sans, sans-serif",
+                   fontSize: "14px",
+                   fontWeight: "bold",
+                   transition: "all 0.2s ease",
+                 }}
+                 onMouseOver={(e) => {
+                   e.currentTarget.style.backgroundColor = "#758A48";
+                   e.currentTarget.style.borderColor = "#758A48";
+                 }}
+                 onMouseOut={(e) => {
+                   e.currentTarget.style.backgroundColor = "#899D5E";
+                   e.currentTarget.style.borderColor = "#899D5E";
+                 }}
+               >
+                 Save Changes
+               </button>
+             </div>
+           </div>
+         </div>
        )}
      </div>
    );
