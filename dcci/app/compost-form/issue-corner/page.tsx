@@ -45,7 +45,7 @@ export default function IssueCornerPage() {
           width: "78px",
           height: "78px",
           borderRadius: "50%",
-          backgroundColor: "#FB3939",
+          backgroundColor: "#2B7180", // blue arrow
           opacity: 0.84,
           display: "flex",
           alignItems: "center",

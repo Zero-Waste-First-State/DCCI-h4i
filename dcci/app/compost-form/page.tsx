@@ -60,7 +60,7 @@ export default function Page() {
   const isFormValid = site && (!showPasswordField || password);
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-earthyBlue text-black">
+    <main className="min-h-screen flex items-center justify-center bg-earthyLIGHTGreen text-black">
       <motion.div
         initial={{ x: 300, opacity: 0 }}
         animate={{ x: 0, opacity: 1 }}
