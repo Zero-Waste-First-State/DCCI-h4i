@@ -28,6 +28,9 @@ export function FinishedCompostTable() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedCompost, setSelectedCompost] = useState<FinishedCompostRecord | null>(null);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editData, setEditData] = useState<FinishedCompostRecord | null>(null);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     fetchData();
@@ -86,6 +89,60 @@ export function FinishedCompostTable() {
       minute: '2-digit',
       hour12: true
     });
+  };
+
+  const handleEdit = () => {
+    if (selectedCompost) {
+      setEditData({ ...selectedCompost });
+      setIsEditing(true);
+    }
+  };
+
+  const handleCancelEdit = () => {
+    setIsEditing(false);
+    setEditData(null);
+  };
+
+  const handleSaveEdit = async () => {
+    if (!editData) return;
+
+    try {
+      setSaving(true);
+      const supabase = createClient();
+
+      const { error } = await supabase
+        .from('Finished Compost')
+        .update({
+          gallons_compost_taken: editData.gallons_compost_taken
+        })
+        .eq('compost_id', editData.compost_id);
+
+      if (error) throw error;
+
+      // Update local state
+      setFinishedCompost(prev => prev.map(compost => 
+        compost.compost_id === editData.compost_id 
+          ? editData 
+          : compost
+      ));
+
+      // Update selected compost
+      setSelectedCompost(editData);
+
+      setIsEditing(false);
+      setEditData(null);
+    } catch (err) {
+      console.error('Error updating finished compost:', err);
+      setError(err instanceof Error ? err.message : 'An error occurred while saving');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleInputChange = (field: keyof FinishedCompostRecord, value: string | number | undefined) => {
+    if (editData) {
+      setEditData(prev => prev ? { ...prev, [field]: value } : null);
+    }
   };
 
   if (loading) {
@@ -196,72 +253,180 @@ export function FinishedCompostTable() {
                     Compost ID: {selectedCompost.compost_id} | Submission ID: {selectedCompost.submission_id}
                   </p>
                 </div>
-                <button
-                  onClick={() => setSelectedCompost(null)}
-                  className="text-gray-400 hover:text-gray-600"
-                  aria-label="Close modal"
-                  title="Close modal"
-                >
-                  <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
+                <div className="flex items-center space-x-2">
+                  {!isEditing && (
+                    <button
+                      onClick={handleEdit}
+                      className="px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 transition-colors"
+                    >
+                      Edit
+                    </button>
+                  )}
+                  <button
+                    onClick={() => {
+                      setSelectedCompost(null);
+                      setIsEditing(false);
+                      setEditData(null);
+                    }}
+                    className="text-gray-400 hover:text-gray-600"
+                    aria-label="Close modal"
+                    title="Close modal"
+                  >
+                    <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
               </div>
 
-              <div className="space-y-4 text-black">
-                {/* Compost Information */}
-                <div>
-                  <h4 className="text-md font-medium text-black mb-2">Finished Compost Information</h4>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="bg-green-50 p-3 rounded border border-green-200">
-                      <p className="text-sm font-medium text-gray-700">Gallons Taken</p>
-                      <p className="text-lg font-semibold text-green-800">
-                        {selectedCompost.gallons_compost_taken ? `${selectedCompost.gallons_compost_taken} gal` : 'N/A'}
-                      </p>
+              <div className="space-y-4">
+                {isEditing && editData ? (
+                  // Edit Mode
+                  <div className="space-y-6">
+                    {/* Finished Compost Information */}
+                    <div className="bg-green-50 p-4 rounded-lg border border-green-200">
+                      <h4 className="text-lg font-semibold text-green-900 mb-4">Finished Compost Information</h4>
+                      <div className="grid grid-cols-1 gap-4">
+                        <div>
+                          <label className="block text-sm font-semibold text-gray-700 mb-2">Gallons of Finished Compost Taken</label>
+                          <input
+                            type="number"
+                            value={editData.gallons_compost_taken || ''}
+                            onChange={(e) => handleInputChange('gallons_compost_taken', e.target.value ? parseFloat(e.target.value) : undefined)}
+                            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 bg-white"
+                            placeholder="Enter gallons taken"
+                            min="0"
+                            step="0.1"
+                          />
+                          <p className="text-xs text-gray-500 mt-1">
+                            Enter the number of gallons of finished compost that were taken
+                          </p>
+                        </div>
+                      </div>
                     </div>
-                    <div className="bg-blue-50 p-3 rounded border border-blue-200">
-                      <p className="text-sm font-medium text-gray-700">Estimated Weight</p>
-                      <p className="text-lg font-semibold text-blue-800">
-                        {(() => {
-                          const gallons = selectedCompost.gallons_compost_taken || 0;
-                          const weight = gallons * 8;
-                          return weight > 0 ? `${weight} lbs` : 'N/A';
-                        })()}
-                      </p>
+
+                    {/* Weight Calculation Preview */}
+                    {editData.gallons_compost_taken && (
+                      <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                        <h4 className="text-lg font-semibold text-blue-900 mb-4">Weight Calculation Preview</h4>
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="bg-white p-3 rounded border border-blue-200">
+                            <p className="text-sm font-medium text-gray-700">Gallons Entered</p>
+                            <p className="text-lg font-semibold text-blue-800">
+                              {editData.gallons_compost_taken} gal
+                            </p>
+                          </div>
+                          <div className="bg-white p-3 rounded border border-blue-200">
+                            <p className="text-sm font-medium text-gray-700">Estimated Weight</p>
+                            <p className="text-lg font-semibold text-blue-800">
+                              {editData.gallons_compost_taken * 8} lbs
+                            </p>
+                          </div>
+                        </div>
+                        <div className="mt-3 p-3 bg-blue-100 rounded border border-blue-300">
+                          <p className="text-sm text-blue-800">
+                            <strong>Calculation:</strong> {editData.gallons_compost_taken} gallons × 8 lbs/gallon = {editData.gallons_compost_taken * 8} lbs
+                          </p>
+                          <p className="text-xs text-blue-600 mt-1">
+                            * Weight estimation based on average compost density of 8 lbs per gallon
+                          </p>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Action Buttons */}
+                    <div className="flex justify-end space-x-4 pt-6 border-t border-gray-200">
+                      <button
+                        onClick={handleCancelEdit}
+                        className="px-6 py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors font-medium flex items-center"
+                      >
+                        <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                        Cancel
+                      </button>
+                      <button
+                        onClick={handleSaveEdit}
+                        disabled={saving}
+                        className="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium flex items-center"
+                      >
+                        {saving ? (
+                          <>
+                            <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
+                              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            Saving...
+                          </>
+                        ) : (
+                          <>
+                            <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                            </svg>
+                            Save Changes
+                          </>
+                        )}
+                      </button>
                     </div>
                   </div>
-                </div>
+                ) : (
+                  // View Mode
+                  <div className="space-y-4 text-black">
+                    {/* Compost Information */}
+                    <div>
+                      <h4 className="text-md font-medium text-black mb-2">Finished Compost Information</h4>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="bg-green-50 p-3 rounded border border-green-200">
+                          <p className="text-sm font-medium text-gray-700">Gallons Taken</p>
+                          <p className="text-lg font-semibold text-green-800">
+                            {selectedCompost.gallons_compost_taken ? `${selectedCompost.gallons_compost_taken} gal` : 'N/A'}
+                          </p>
+                        </div>
+                        <div className="bg-blue-50 p-3 rounded border border-blue-200">
+                          <p className="text-sm font-medium text-gray-700">Estimated Weight</p>
+                          <p className="text-lg font-semibold text-blue-800">
+                            {(() => {
+                              const gallons = selectedCompost.gallons_compost_taken || 0;
+                              const weight = gallons * 8;
+                              return weight > 0 ? `${weight} lbs` : 'N/A';
+                            })()}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
 
-                {/* Calculation Details */}
-                <div>
-                  <h4 className="text-md font-medium text-black mb-2">Weight Calculation</h4>
-                  <div className="bg-gray-50 p-3 rounded border border-gray-200">
-                    <p className="text-sm font-medium text-gray-700">Calculation Method</p>
-                    <p className="text-black">
-                      {selectedCompost.gallons_compost_taken 
-                        ? `${selectedCompost.gallons_compost_taken} gallons × 8 lbs/gallon = ${(selectedCompost.gallons_compost_taken * 8)} lbs`
-                        : 'No gallons recorded'
-                      }
-                    </p>
-                    <p className="text-xs text-gray-500 mt-2">
-                      * Weight estimation based on average compost density of 8 lbs per gallon
-                    </p>
-                  </div>
-                </div>
+                    {/* Calculation Details */}
+                    <div>
+                      <h4 className="text-md font-medium text-black mb-2">Weight Calculation</h4>
+                      <div className="bg-gray-50 p-3 rounded border border-gray-200">
+                        <p className="text-sm font-medium text-gray-700">Calculation Method</p>
+                        <p className="text-black">
+                          {selectedCompost.gallons_compost_taken 
+                            ? `${selectedCompost.gallons_compost_taken} gallons × 8 lbs/gallon = ${(selectedCompost.gallons_compost_taken * 8)} lbs`
+                            : 'No gallons recorded'
+                          }
+                        </p>
+                        <p className="text-xs text-gray-500 mt-2">
+                          * Weight estimation based on average compost density of 8 lbs per gallon
+                        </p>
+                      </div>
+                    </div>
 
-                {/* Summary */}
-                <div>
-                  <h4 className="text-md font-medium text-black mb-2">Summary</h4>
-                  <div className="bg-amber-50 p-3 rounded border border-amber-200">
-                    <p className="text-sm font-medium text-gray-700">Finished Compost Summary</p>
-                    <p className="text-lg font-semibold text-amber-800">
-                      {selectedCompost.gallons_compost_taken 
-                        ? `${selectedCompost.gallons_compost_taken} gallons of finished compost taken`
-                        : 'No finished compost taken recorded'
-                      }
-                    </p>
+                    {/* Summary */}
+                    <div>
+                      <h4 className="text-md font-medium text-black mb-2">Summary</h4>
+                      <div className="bg-amber-50 p-3 rounded border border-amber-200">
+                        <p className="text-sm font-medium text-gray-700">Finished Compost Summary</p>
+                        <p className="text-lg font-semibold text-amber-800">
+                          {selectedCompost.gallons_compost_taken 
+                            ? `${selectedCompost.gallons_compost_taken} gallons of finished compost taken`
+                            : 'No finished compost taken recorded'
+                          }
+                        </p>
+                      </div>
+                    </div>
                   </div>
-                </div>
+                )}
               </div>
             </div>
           </div>
