@@ -1009,6 +1009,7 @@ export default function SubmitForm({ searchParams }: SubmitFormProps) {
                    <select
                      value={editFormData.binType || ''}
                      onChange={(e) => setEditFormData({ ...editFormData, binType: e.target.value })}
+                     disabled={editFormData.binType === 'browns'}
                      style={{
                        width: "100%",
                        padding: "12px",
@@ -1016,16 +1017,39 @@ export default function SubmitForm({ searchParams }: SubmitFormProps) {
                        borderRadius: "8px",
                        fontFamily: "PT Sans, sans-serif",
                        fontSize: "14px",
-                       backgroundColor: "#FFFFFF",
-                       color: "#000000",
+                       backgroundColor: editFormData.binType === 'browns' ? "#F5F5F5" : "#FFFFFF",
+                       color: editFormData.binType === 'browns' ? "#666666" : "#000000",
+                       cursor: editFormData.binType === 'browns' ? "not-allowed" : "pointer",
                      }}
                    >
                      <option value="">Select bin type</option>
-                     <option value="bin1">Bin 1</option>
-                     <option value="bin2">Bin 2</option>
-                     <option value="bin3">Bin 3</option>
-                     <option value="browns">Browns Bins</option>
+                     <option value="bin1" disabled={editFormData.binType === 'browns'}>Bin 1</option>
+                     <option value="bin2" disabled={editFormData.binType === 'browns'}>Bin 2</option>
+                     <option value="bin3" disabled={editFormData.binType === 'browns'}>Bin 3</option>
+                     <option value="browns" disabled={!!(editFormData.binType && editFormData.binType !== 'browns' && editFormData.binType !== '')}>Browns Bins</option>
                    </select>
+                   {editFormData.binType === 'browns' && (
+                     <p style={{ 
+                       fontSize: "12px", 
+                       color: "#666666", 
+                       fontStyle: "italic", 
+                       marginTop: "4px",
+                       fontFamily: "PT Sans, sans-serif"
+                     }}>
+                       Bin type cannot be changed for Browns Bins
+                     </p>
+                   )}
+                   {editFormData.binType && editFormData.binType !== 'browns' && editFormData.binType !== '' && (
+                     <p style={{ 
+                       fontSize: "12px", 
+                       color: "#666666", 
+                       fontStyle: "italic", 
+                       marginTop: "4px",
+                       fontFamily: "PT Sans, sans-serif"
+                     }}>
+                       Cannot switch to Browns Bins from regular bins
+                     </p>
+                   )}
                  </div>
 
                  {editFormData.binType === 'browns' ? (
