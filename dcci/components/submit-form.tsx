@@ -516,8 +516,8 @@ export default function SubmitForm({ searchParams }: SubmitFormProps) {
               <p><strong>Bin Type:</strong> Browns Bins</p>
               {taskData.brownsBinAGallons && <p><strong>Bin A Browns:</strong> {taskData.brownsBinAGallons} gallons</p>}
               {taskData.brownsBinBGallons && <p><strong>Bin B Browns:</strong> {taskData.brownsBinBGallons} gallons</p>}
-              {taskData.binARedLine && <p><strong>Bin A Red Line:</strong> Yes</p>}
-              {taskData.binBRedLine && <p><strong>Bin B Red Line:</strong> Yes</p>}
+              <p><strong>Bin A Red Line:</strong> {taskData.binARedLine ? "Yes" : "No"}</p>
+              <p><strong>Bin B Red Line:</strong> {taskData.binBRedLine ? "Yes" : "No"}</p>
             </div>
           );
         } else {
@@ -527,7 +527,7 @@ export default function SubmitForm({ searchParams }: SubmitFormProps) {
               {taskData.greensPounds && <p><strong>Greens:</strong> {taskData.greensPounds} pounds</p>}
               {taskData.greensGallons && <p><strong>Greens:</strong> {taskData.greensGallons} gallons</p>}
               {taskData.brownsGallons && <p><strong>Browns:</strong> {taskData.brownsGallons} gallons</p>}
-              {taskData.redLine && <p><strong>Red Line:</strong> Yes</p>}
+              <p><strong>Red Line:</strong> {taskData.redLine ? "Yes" : "No"}</p>
             </div>
           );
         }
