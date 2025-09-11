@@ -6,6 +6,7 @@ import { Document, Page, Text, View, StyleSheet } from '@react-pdf/renderer';
 const s = StyleSheet.create({
   page: { padding: 28, fontSize: 11 },
   h1: { fontSize: 18, marginBottom: 8 },
+  h2: { fontSize: 14, marginBottom: 6, color: '#333' },
   meta: { marginBottom: 8, color: '#555' },
   table: { borderWidth: 1, borderColor: '#ddd' },
   row: { flexDirection: 'row' },
@@ -13,12 +14,26 @@ const s = StyleSheet.create({
   head: { backgroundColor: '#f2f2f2', fontWeight: 'bold' },
 });
 
-export default function DnrecPdf({ rows, year }: { rows: any[]; year: number | 'current'; }) {
+export default function DnrecPdf({ 
+  rows, 
+  year, 
+  siteName 
+}: { 
+  rows: any[]; 
+  year: number | 'current';
+  siteName?: string | null;
+}) {
   return (
     <Document>
       <Page size="A4" style={s.page}>
         <Text style={s.h1}>DNREC Report</Text>
         <Text style={s.meta}>Year: {year}</Text>
+        {siteName && (
+          <Text style={s.h2}>Site: {siteName}</Text>
+        )}
+        {!siteName && (
+          <Text style={s.h2}>All Sites Combined</Text>
+        )}
 
         <View style={[s.row, s.head, s.table]}>
           <Text style={s.cell}>Quarter</Text>

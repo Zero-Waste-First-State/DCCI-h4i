@@ -14,21 +14,45 @@ const supabase = createClient(
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const yearParam = searchParams.get('year');
-  const args = yearParam ? { year_input: parseInt(yearParam, 10) } : {};
+  const siteParam = searchParams.get('site');
+  
+  // Build arguments for RPC function
+  const args: any = {};
+  if (yearParam) {
+    args.year_input = parseInt(yearParam, 10);
+  }
+  if (siteParam && siteParam !== 'total') {
+    args.site_id_input = parseInt(siteParam, 10);
+  }
 
   const { data, error } = await supabase.rpc('dnrec_report', args);
   if (error) {
     return NextResponse.json({ ok: false, error: error.message }, { status: 500 });
   }
 
+  // Get site name for PDF title if filtering by site
+  let siteName = null;
+  if (siteParam && siteParam !== 'total') {
+    const { data: siteData } = await supabase
+      .from('Site')
+      .select('site_name')
+      .eq('site_id', siteParam)
+      .single();
+    siteName = siteData?.site_name || null;
+  }
+
   const pdf = await renderToBuffer(
-    <DnrecPdf rows={data || []} year={yearParam ? Number(yearParam) : 'current'} />
+    <DnrecPdf 
+      rows={data || []} 
+      year={yearParam ? Number(yearParam) : 'current'}
+      siteName={siteName}
+    />
   );
 
   return new NextResponse(pdf, {
     headers: {
       'Content-Type': 'application/pdf',
-      'Content-Disposition': `inline; filename="dnrec-report-${yearParam ?? 'current'}.pdf"`,
+      'Content-Disposition': `inline; filename="dnrec-report-${yearParam ?? 'current'}${siteName ? `-${siteName.replace(/\s+/g, '_')}` : ''}.pdf"`,
     },
   });
 }
