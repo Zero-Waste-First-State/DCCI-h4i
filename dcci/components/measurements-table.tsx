@@ -41,6 +41,8 @@ export function MeasurementsTable() {
   const [isEditing, setIsEditing] = useState(false);
   const [editData, setEditData] = useState<MeasurementRecord | null>(null);
   const [saving, setSaving] = useState(false);
+  const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     fetchData();
@@ -184,6 +186,38 @@ export function MeasurementsTable() {
     }
   };
 
+  const handleDelete = async () => {
+    if (!selectedMeasurement) return;
+
+    try {
+      setDeleting(true);
+      const supabase = createClient();
+
+      const { error } = await supabase
+        .from('Measurements')
+        .delete()
+        .eq('measurement_id', selectedMeasurement.measurement_id);
+
+      if (error) throw error;
+
+      // Update local state
+      setMeasurements(prev => prev.filter(measurement => 
+        measurement.measurement_id !== selectedMeasurement.measurement_id
+      ));
+
+      // Close modal
+      setSelectedMeasurement(null);
+      setIsEditing(false);
+      setEditData(null);
+      setShowDeleteConfirmation(false);
+    } catch (err) {
+      console.error('Error deleting measurement:', err);
+      setError(err instanceof Error ? err.message : 'An error occurred while deleting');
+    } finally {
+      setDeleting(false);
+    }
+  };
+
   const isFieldEditable = (field: string) => {
     if (!editData) return false;
     
@@ -323,18 +357,27 @@ export function MeasurementsTable() {
                 </div>
                 <div className="flex items-center space-x-2">
                   {!isEditing && (
-                    <button
-                      onClick={handleEdit}
-                      className="px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 transition-colors"
-                    >
-                      Edit
-                    </button>
+                    <>
+                      <button
+                        onClick={handleEdit}
+                        className="px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 transition-colors"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        onClick={() => setShowDeleteConfirmation(true)}
+                        className="px-3 py-1 bg-red-600 text-white text-sm rounded hover:bg-red-700 transition-colors"
+                      >
+                        Delete
+                      </button>
+                    </>
                   )}
                   <button
                     onClick={() => {
                       setSelectedMeasurement(null);
                       setIsEditing(false);
                       setEditData(null);
+                      setShowDeleteConfirmation(false);
                     }}
                     className="text-gray-400 hover:text-gray-600"
                     aria-label="Close modal"
@@ -360,14 +403,29 @@ export function MeasurementsTable() {
                           <select
                             value={editData.bin_type}
                             onChange={(e) => handleInputChange('bin_type', e.target.value)}
-                            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                            disabled={editData.bin_type === 'bin_4' || editData.bin_type === 'steel_bins'}
+                            className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 ${
+                              (editData.bin_type === 'bin_4' || editData.bin_type === 'steel_bins') 
+                                ? 'border-gray-200 bg-gray-100 text-gray-500 cursor-not-allowed' 
+                                : 'border-gray-300 focus:ring-blue-500 bg-white'
+                            }`}
                           >
-                            <option value="bin_1">Bin 1</option>
-                            <option value="bin_2">Bin 2</option>
-                            <option value="bin_3">Bin 3</option>
-                            <option value="bin_4">Bin 4</option>
-                            <option value="steel_bins">Steel Bins</option>
+                            <option value="bin_1" disabled={editData.bin_type === 'bin_4' || editData.bin_type === 'steel_bins'}>Bin 1</option>
+                            <option value="bin_2" disabled={editData.bin_type === 'bin_4' || editData.bin_type === 'steel_bins'}>Bin 2</option>
+                            <option value="bin_3" disabled={editData.bin_type === 'bin_4' || editData.bin_type === 'steel_bins'}>Bin 3</option>
+                            <option value="bin_4" disabled={!!(editData.bin_type && editData.bin_type !== 'bin_4' && editData.bin_type !== '')}>Bin 4 (Curing Pile)</option>
+                            <option value="steel_bins" disabled={!!(editData.bin_type && editData.bin_type !== 'steel_bins' && editData.bin_type !== '')}>Steel Bins</option>
                           </select>
+                          {(editData.bin_type === 'bin_4' || editData.bin_type === 'steel_bins') && (
+                            <p className="text-xs text-gray-500 mt-1">
+                              Bin type cannot be changed for {editData.bin_type === 'bin_4' ? 'Bin 4' : 'Steel Bins'}
+                            </p>
+                          )}
+                          {editData.bin_type && editData.bin_type !== 'bin_4' && editData.bin_type !== 'steel_bins' && editData.bin_type !== '' && (
+                            <p className="text-xs text-gray-500 mt-1">
+                              Cannot switch to Bin 4 or Steel Bins from regular bins
+                            </p>
+                          )}
                         </div>
                         <div>
                           <label className="block text-sm font-semibold text-gray-700 mb-2">Mix</label>
@@ -387,9 +445,10 @@ export function MeasurementsTable() {
                       <div className="mt-4 p-3 bg-blue-100 rounded border border-blue-300">
                         <p className="text-sm text-blue-800 font-medium mb-2">Field Availability by Bin Type:</p>
                         <div className="text-xs text-blue-700 space-y-1">
-                          <p><strong>Bin 1, 2, 3:</strong> All fields editable</p>
+                          <p><strong>Bin 1, 2, 3:</strong> All fields editable, can switch between each other</p>
                           <p><strong>Bin 4:</strong> Only middle temperature, middle squeeze, and middle corrective actions</p>
                           <p><strong>Steel Bins:</strong> Only middle squeeze and middle corrective actions</p>
+                          <p><strong>Note:</strong> Cannot switch between regular bins (1,2,3) and special bins (4, Steel)</p>
                         </div>
                       </div>
                     </div>
@@ -463,7 +522,15 @@ export function MeasurementsTable() {
                           </label>
                           <select
                             value={editData.left_squeeze || ''}
-                            onChange={(e) => handleInputChange('left_squeeze', e.target.value)}
+                            onChange={(e) => {
+                              const newValue = e.target.value;
+                              setEditData(prev => prev ? {
+                                ...prev,
+                                left_squeeze: newValue,
+                                // Clear corrective actions if changing to "Good"
+                                left_corrective_actions: newValue === "Good" ? "" : prev.left_corrective_actions
+                              } : null);
+                            }}
                             disabled={!isFieldEditable('left_squeeze')}
                             className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 ${
                               isFieldEditable('left_squeeze') 
@@ -473,15 +540,23 @@ export function MeasurementsTable() {
                           >
                             <option value="">{isFieldEditable('left_squeeze') ? 'Select squeeze test' : 'Not applicable'}</option>
                             <option value="Good">Good</option>
-                            <option value="Fair">Fair</option>
-                            <option value="Poor">Poor</option>
+                            <option value="Too Wet">Too Wet</option>
+                            <option value="Too Dry">Too Dry</option>
                           </select>
                         </div>
                         <div>
                           <label className="block text-sm font-semibold text-gray-700 mb-2">Middle Squeeze</label>
                           <select
                             value={editData.middle_squeeze || ''}
-                            onChange={(e) => handleInputChange('middle_squeeze', e.target.value)}
+                            onChange={(e) => {
+                              const newValue = e.target.value;
+                              setEditData(prev => prev ? {
+                                ...prev,
+                                middle_squeeze: newValue,
+                                // Clear corrective actions if changing to "Good"
+                                middle_corrective_actions: newValue === "Good" ? "" : prev.middle_corrective_actions
+                              } : null);
+                            }}
                             disabled={!isFieldEditable('middle_squeeze')}
                             className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 ${
                               isFieldEditable('middle_squeeze') 
@@ -491,8 +566,8 @@ export function MeasurementsTable() {
                           >
                             <option value="">{isFieldEditable('middle_squeeze') ? 'Select squeeze test' : 'Not applicable'}</option>
                             <option value="Good">Good</option>
-                            <option value="Fair">Fair</option>
-                            <option value="Poor">Poor</option>
+                            <option value="Too Wet">Too Wet</option>
+                            <option value="Too Dry">Too Dry</option>
                           </select>
                         </div>
                         <div>
@@ -502,7 +577,15 @@ export function MeasurementsTable() {
                           </label>
                           <select
                             value={editData.right_squeeze || ''}
-                            onChange={(e) => handleInputChange('right_squeeze', e.target.value)}
+                            onChange={(e) => {
+                              const newValue = e.target.value;
+                              setEditData(prev => prev ? {
+                                ...prev,
+                                right_squeeze: newValue,
+                                // Clear corrective actions if changing to "Good"
+                                right_corrective_actions: newValue === "Good" ? "" : prev.right_corrective_actions
+                              } : null);
+                            }}
                             disabled={!isFieldEditable('right_squeeze')}
                             className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 ${
                               isFieldEditable('right_squeeze') 
@@ -512,8 +595,8 @@ export function MeasurementsTable() {
                           >
                             <option value="">{isFieldEditable('right_squeeze') ? 'Select squeeze test' : 'Not applicable'}</option>
                             <option value="Good">Good</option>
-                            <option value="Fair">Fair</option>
-                            <option value="Poor">Poor</option>
+                            <option value="Too Wet">Too Wet</option>
+                            <option value="Too Dry">Too Dry</option>
                           </select>
                         </div>
                       </div>
@@ -695,6 +778,47 @@ export function MeasurementsTable() {
                   </div>
                 )}
               </div>
+             </div>
+           </div>
+         </div>
+       )}
+
+       {/* Delete Confirmation Modal */}
+       {showDeleteConfirmation && selectedMeasurement && (
+         <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-[70]">
+           <div className="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+             <div className="mt-3">
+               <div className="flex items-center justify-center w-12 h-12 mx-auto bg-red-100 rounded-full">
+                 <svg className="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
+                 </svg>
+               </div>
+               <div className="mt-2 text-center">
+                 <h3 className="text-lg font-medium text-gray-900">Delete Measurement</h3>
+                 <div className="mt-2 px-7 py-3">
+                   <p className="text-sm text-gray-500">
+                     Are you sure you want to delete this measurement record? This action cannot be undone.
+                   </p>
+                   <div className="mt-3 text-xs text-gray-400">
+                     Measurement ID: {selectedMeasurement.measurement_id}
+                   </div>
+                 </div>
+                 <div className="flex justify-center space-x-4 px-4 py-3">
+                   <button
+                     onClick={() => setShowDeleteConfirmation(false)}
+                     className="px-4 py-2 bg-gray-300 text-gray-700 text-sm font-medium rounded-md hover:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-500"
+                   >
+                     Cancel
+                   </button>
+                   <button
+                     onClick={handleDelete}
+                     disabled={deleting}
+                     className="px-4 py-2 bg-red-600 text-white text-sm font-medium rounded-md hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                   >
+                     {deleting ? 'Deleting...' : 'Delete'}
+                   </button>
+                 </div>
+               </div>
              </div>
            </div>
          </div>

@@ -31,6 +31,8 @@ export function FinishedCompostTable() {
   const [isEditing, setIsEditing] = useState(false);
   const [editData, setEditData] = useState<FinishedCompostRecord | null>(null);
   const [saving, setSaving] = useState(false);
+  const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     fetchData();
@@ -145,6 +147,38 @@ export function FinishedCompostTable() {
     }
   };
 
+  const handleDelete = async () => {
+    if (!selectedCompost) return;
+
+    try {
+      setDeleting(true);
+      const supabase = createClient();
+
+      const { error } = await supabase
+        .from('Finished Compost')
+        .delete()
+        .eq('compost_id', selectedCompost.compost_id);
+
+      if (error) throw error;
+
+      // Update local state
+      setFinishedCompost(prev => prev.filter((compost: FinishedCompostRecord) => 
+        compost.compost_id !== selectedCompost.compost_id
+      ));
+
+      // Close modal
+      setSelectedCompost(null);
+      setIsEditing(false);
+      setEditData(null);
+      setShowDeleteConfirmation(false);
+    } catch (err) {
+      console.error('Error deleting finished compost record:', err);
+      setError(err instanceof Error ? err.message : 'An error occurred while deleting');
+    } finally {
+      setDeleting(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex justify-center items-center h-64">
@@ -255,18 +289,27 @@ export function FinishedCompostTable() {
                 </div>
                 <div className="flex items-center space-x-2">
                   {!isEditing && (
-                    <button
-                      onClick={handleEdit}
-                      className="px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 transition-colors"
-                    >
-                      Edit
-                    </button>
+                    <>
+                      <button
+                        onClick={handleEdit}
+                        className="px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 transition-colors"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        onClick={() => setShowDeleteConfirmation(true)}
+                        className="px-3 py-1 bg-red-600 text-white text-sm rounded hover:bg-red-700 transition-colors"
+                      >
+                        Delete
+                      </button>
+                    </>
                   )}
                   <button
                     onClick={() => {
                       setSelectedCompost(null);
                       setIsEditing(false);
                       setEditData(null);
+                      setShowDeleteConfirmation(false);
                     }}
                     className="text-gray-400 hover:text-gray-600"
                     aria-label="Close modal"
@@ -428,10 +471,51 @@ export function FinishedCompostTable() {
                   </div>
                 )}
               </div>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
+             </div>
+           </div>
+         </div>
+       )}
+
+       {/* Delete Confirmation Modal */}
+       {showDeleteConfirmation && selectedCompost && (
+         <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-[70]">
+           <div className="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+             <div className="mt-3">
+               <div className="flex items-center justify-center w-12 h-12 mx-auto bg-red-100 rounded-full">
+                 <svg className="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
+                 </svg>
+               </div>
+               <div className="mt-2 text-center">
+                 <h3 className="text-lg font-medium text-gray-900">Delete Finished Compost Record</h3>
+                 <div className="mt-2 px-7 py-3">
+                   <p className="text-sm text-gray-500">
+                     Are you sure you want to delete this finished compost record? This action cannot be undone.
+                   </p>
+                   <div className="mt-3 text-xs text-gray-400">
+                     Compost ID: {selectedCompost.compost_id}
+                   </div>
+                 </div>
+                 <div className="flex justify-center space-x-4 px-4 py-3">
+                   <button
+                     onClick={() => setShowDeleteConfirmation(false)}
+                     className="px-4 py-2 bg-gray-300 text-gray-700 text-sm font-medium rounded-md hover:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-500"
+                   >
+                     Cancel
+                   </button>
+                   <button
+                     onClick={handleDelete}
+                     disabled={deleting}
+                     className="px-4 py-2 bg-red-600 text-white text-sm font-medium rounded-md hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                   >
+                     {deleting ? 'Deleting...' : 'Delete'}
+                   </button>
+                 </div>
+               </div>
+             </div>
+           </div>
+         </div>
+       )}
+     </div>
+   );
+ }

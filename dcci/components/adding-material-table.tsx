@@ -35,6 +35,8 @@ export function AddingMaterialTable() {
   const [isEditing, setIsEditing] = useState(false);
   const [editData, setEditData] = useState<AddingMaterialRecord | null>(null);
   const [saving, setSaving] = useState(false);
+  const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     fetchData();
@@ -155,6 +157,38 @@ export function AddingMaterialTable() {
   const handleInputChange = (field: keyof AddingMaterialRecord, value: string | number | boolean | undefined) => {
     if (editData) {
       setEditData(prev => prev ? { ...prev, [field]: value } : null);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!selectedMaterial) return;
+
+    try {
+      setDeleting(true);
+      const supabase = createClient();
+
+      const { error } = await supabase
+        .from('Adding Material')
+        .delete()
+        .eq('bin_id', selectedMaterial.bin_id);
+
+      if (error) throw error;
+
+      // Update local state
+      setMaterials(prev => prev.filter(material => 
+        material.bin_id !== selectedMaterial.bin_id
+      ));
+
+      // Close modal
+      setSelectedMaterial(null);
+      setIsEditing(false);
+      setEditData(null);
+      setShowDeleteConfirmation(false);
+    } catch (err) {
+      console.error('Error deleting material record:', err);
+      setError(err instanceof Error ? err.message : 'An error occurred while deleting');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -290,18 +324,27 @@ export function AddingMaterialTable() {
                 </div>
                 <div className="flex items-center space-x-2">
                   {!isEditing && (
-                    <button
-                      onClick={handleEdit}
-                      className="px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 transition-colors"
-                    >
-                      Edit
-                    </button>
+                    <>
+                      <button
+                        onClick={handleEdit}
+                        className="px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 transition-colors"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        onClick={() => setShowDeleteConfirmation(true)}
+                        className="px-3 py-1 bg-red-600 text-white text-sm rounded hover:bg-red-700 transition-colors"
+                      >
+                        Delete
+                      </button>
+                    </>
                   )}
                   <button
                     onClick={() => {
                       setSelectedMaterial(null);
                       setIsEditing(false);
                       setEditData(null);
+                      setShowDeleteConfirmation(false);
                     }}
                     className="text-gray-400 hover:text-gray-600"
                     aria-label="Close modal"
@@ -333,7 +376,6 @@ export function AddingMaterialTable() {
                             <option value="1">Bin 1</option>
                             <option value="2">Bin 2</option>
                             <option value="3">Bin 3</option>
-                            <option value="4">Bin 4</option>
                           </select>
                         </div>
                         <div>
@@ -499,10 +541,51 @@ export function AddingMaterialTable() {
                   </div>
                 )}
               </div>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
+             </div>
+           </div>
+         </div>
+       )}
+
+       {/* Delete Confirmation Modal */}
+       {showDeleteConfirmation && selectedMaterial && (
+         <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-[70]">
+           <div className="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+             <div className="mt-3">
+               <div className="flex items-center justify-center w-12 h-12 mx-auto bg-red-100 rounded-full">
+                 <svg className="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
+                 </svg>
+               </div>
+               <div className="mt-2 text-center">
+                 <h3 className="text-lg font-medium text-gray-900">Delete Adding Material Record</h3>
+                 <div className="mt-2 px-7 py-3">
+                   <p className="text-sm text-gray-500">
+                     Are you sure you want to delete this adding material record? This action cannot be undone.
+                   </p>
+                   <div className="mt-3 text-xs text-gray-400">
+                     Bin ID: {selectedMaterial.bin_id}
+                   </div>
+                 </div>
+                 <div className="flex justify-center space-x-4 px-4 py-3">
+                   <button
+                     onClick={() => setShowDeleteConfirmation(false)}
+                     className="px-4 py-2 bg-gray-300 text-gray-700 text-sm font-medium rounded-md hover:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-500"
+                   >
+                     Cancel
+                   </button>
+                   <button
+                     onClick={handleDelete}
+                     disabled={deleting}
+                     className="px-4 py-2 bg-red-600 text-white text-sm font-medium rounded-md hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                   >
+                     {deleting ? 'Deleting...' : 'Delete'}
+                   </button>
+                 </div>
+               </div>
+             </div>
+           </div>
+         </div>
+       )}
+     </div>
+   );
+ }
