@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import Image from "next/image";
 
 interface SidebarProps {
   user?: {
@@ -29,9 +30,9 @@ export function DashboardSidebar({ user }: SidebarProps) {
   };
   
   const navigation = [
-    { name: "Home", href: "/dashboard", icon: "🏠" },
-    { name: "Reports", href: "/dashboard/reports", icon: "📊" },
-    { name: "Logs", href: "/dashboard/log", icon: "📋" },
+    { name: "Home", href: "/dashboard", icon: "🌱" },
+    { name: "Reports", href: "/dashboard/reports", icon: "📄" },
+    { name: "Logs", href: "/dashboard/log", icon: "🗂️" },
     { name: "Settings", href: "/dashboard/settings", icon: "⚙️" },
   ];
 
@@ -43,7 +44,15 @@ export function DashboardSidebar({ user }: SidebarProps) {
     <div className="w-64 bg-gray-800 border-r border-blue-500 min-h-screen">
       {/* Logo/Header */}
       <div className="p-4 border-b border-gray-700">
-        <div className="w-8 h-8 bg-red-500 rounded mb-2"></div>
+        <div className="w-8 h-8 mb-2 rounded overflow-hidden">
+          <Image 
+            src="/pfd-logo.jpg" 
+            alt="DCCI Logo" 
+            width={32} 
+            height={32}
+            className="w-full h-full object-cover"
+          />
+        </div>
         <h2 className="text-white font-semibold">DCCI Dashboard</h2>
       </div>
 
