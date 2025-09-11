@@ -203,40 +203,51 @@ export function SiteManager() {
             {sites.map((site) => (
               <div
                 key={site.site_id}
-                className="flex items-center justify-between p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+                className="flex items-center justify-between p-5 border border-gray-200 rounded-lg hover:bg-gray-50 transition-all duration-200 hover:shadow-sm bg-white"
               >
                 <div className="flex items-center space-x-4">
-                  <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
-                    <svg className="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <div className="w-12 h-12 bg-gradient-to-br from-green-100 to-green-200 rounded-xl flex items-center justify-center shadow-sm">
+                    <svg className="w-6 h-6 text-green-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                     </svg>
                   </div>
-                  <div>
-                    <h4 className="font-medium text-gray-900">{site.site_name}</h4>
-                    <p className="text-sm text-gray-500">Site ID: {site.site_id}</p>
+                  <div className="flex-1">
+                    <h4 className="font-semibold text-gray-900 text-lg">{site.site_name}</h4>
+                    <div className="flex items-center space-x-2 mt-1">
+                      <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-700">
+                        ID: {site.site_id}
+                      </span>
+                    </div>
                   </div>
                 </div>
                 <div className="flex items-center space-x-4">
                   <div className="text-right">
-                    <p className="text-sm font-mono text-gray-700 bg-gray-100 px-3 py-1 rounded">
-                      Passcode: {site.password || "None"}
-                    </p>
+                    <div className="flex flex-col items-end space-y-1">
+                      <span className="text-xs font-medium text-gray-500 uppercase tracking-wide">
+                        Passcode
+                      </span>
+                      <div className={`px-3 py-1.5 rounded-md font-mono text-sm font-semibold ${
+                        site.password 
+                          ? 'bg-blue-100 text-blue-800 border border-blue-200' 
+                          : 'bg-gray-100 text-gray-600 border border-gray-200'
+                      }`}>
+                        {site.password || "None"}
+                      </div>
+                    </div>
                   </div>
                   <div className="flex space-x-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
+                    <button
                       onClick={() => handleEditModal(site)}
+                      className="px-3 py-1.5 text-sm font-medium text-green-700 bg-green-50 border border-green-200 rounded-md hover:bg-green-100 hover:border-green-300 transition-colors focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-1"
                     >
                       Edit
-                    </Button>
-                    <Button
-                      variant="destructive"
-                      size="sm"
+                    </button>
+                    <button
                       onClick={() => showDeleteConfirmation(site)}
+                      className="px-3 py-1.5 text-sm font-medium text-white bg-red-600 border border-red-600 rounded-md hover:bg-red-700 hover:border-red-700 transition-colors focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-1"
                     >
                       Delete
-                    </Button>
+                    </button>
                   </div>
                 </div>
               </div>

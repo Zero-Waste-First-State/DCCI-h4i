@@ -61,32 +61,55 @@ export default function DnrecReportButton() {
   };
 
   return (
-    <div className="flex gap-2 items-center mb-4">
-      <input
-        type="number"
-        value={year}
-        onChange={(e) => setYear(e.target.value)}
-        placeholder="Enter year (e.g., 2025)"
-        className="border px-2 py-1 rounded w-32"
-      />
-      <select
-        value={selectedSite}
-        onChange={(e) => setSelectedSite(e.target.value)}
-        className="border px-2 py-1 rounded w-40"
-      >
-        <option value="total">All Sites (Total)</option>
-        {sites.map((site) => (
-          <option key={site.site_id} value={site.site_id.toString()}>
-            {site.site_name}
-          </option>
-        ))}
-      </select>
-      <button
-        onClick={handleClick}
-        className="bg-dcciPrettyPink-100 text-white px-4 py-2 rounded font-semibold hover:bg-dcciPrettyPink-400"
-      >
-        View DNREC Report
-      </button>
+    <div className="space-y-4">
+      <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-end">
+        <div className="flex flex-col space-y-2">
+          <label htmlFor="year-input" className="text-sm font-medium text-gray-700">
+            Year
+          </label>
+          <input
+            id="year-input"
+            type="number"
+            value={year}
+            onChange={(e) => setYear(e.target.value)}
+            placeholder="Enter year (e.g., 2025)"
+            className="border border-gray-300 px-3 py-2 rounded-md w-32 text-gray-900 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+          />
+        </div>
+        
+        <div className="flex flex-col space-y-2">
+          <label htmlFor="site-select" className="text-sm font-medium text-gray-700">
+            Site
+          </label>
+          <select
+            id="site-select"
+            value={selectedSite}
+            onChange={(e) => setSelectedSite(e.target.value)}
+            className="border border-gray-300 px-3 py-2 rounded-md w-48 text-gray-900 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+          >
+            <option value="total">All Sites (Total)</option>
+            {sites.map((site) => (
+              <option key={site.site_id} value={site.site_id.toString()}>
+                {site.site_name}
+              </option>
+            ))}
+          </select>
+        </div>
+        
+        <button
+          onClick={handleClick}
+          disabled={!year}
+          className="bg-dcciPrettyPink-600 text-white px-6 py-2 rounded-md font-semibold hover:bg-dcciPrettyPink-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors focus:ring-2 focus:ring-dcciPrettyPink-500 focus:ring-offset-2"
+        >
+          Generate Report
+        </button>
+      </div>
+      
+      {!year && (
+        <p className="text-sm text-gray-500 italic">
+          Please enter a year to generate the DNREC report
+        </p>
+      )}
     </div>
   );
 }
