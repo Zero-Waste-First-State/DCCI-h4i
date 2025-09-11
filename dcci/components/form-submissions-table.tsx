@@ -115,6 +115,12 @@ export function FormSubmissionsTable() {
   const [selectedSubmission, setSelectedSubmission] = useState<SubmissionWithDetails | null>(null);
   const [activeFilter, setActiveFilter] = useState<string | null>(null);
   const [dynamicTable, setDynamicTable] = useState<string | null>(null);
+  const [autoDeleting, setAutoDeleting] = useState(false);
+  const [dryRunResults, setDryRunResults] = useState<{
+    deletedCount: number;
+    totalChecked: number;
+    message: string;
+  } | null>(null);
 
   useEffect(() => {
     fetchSubmissions();
@@ -294,6 +300,72 @@ export function FormSubmissionsTable() {
   const handleDoubleClick = (tableType: string) => {
     setDynamicTable(tableType);
     // Keep the active filter highlighted when showing dynamic table
+  };
+
+  const handleAutoDelete = async () => {
+    if (!confirm('Are you sure you want to delete all form submissions that have no associated task data? This action cannot be undone.')) {
+      return;
+    }
+
+    try {
+      setAutoDeleting(true);
+      setError(null);
+      
+      const response = await fetch('/api/submissions/auto-delete', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({})
+      });
+
+      const result = await response.json();
+
+      if (result.success) {
+        alert(`Successfully deleted ${result.deletedCount} empty submissions`);
+        // Refresh the data
+        await fetchSubmissions();
+      } else {
+        throw new Error(result.error || 'Failed to delete submissions');
+      }
+    } catch (err) {
+      console.error('Auto-delete error:', err);
+      setError(err instanceof Error ? err.message : 'An error occurred during auto-deletion');
+    } finally {
+      setAutoDeleting(false);
+    }
+  };
+
+  const handleDryRun = async () => {
+    try {
+      setAutoDeleting(true);
+      setError(null);
+      
+      const response = await fetch('/api/submissions/auto-delete', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ dryRun: true })
+      });
+
+      const result = await response.json();
+
+      if (result.success) {
+        setDryRunResults({
+          deletedCount: result.deletedCount,
+          totalChecked: result.totalChecked,
+          message: result.message
+        });
+      } else {
+        throw new Error(result.error || 'Failed to perform dry run');
+      }
+    } catch (err) {
+      console.error('Dry run error:', err);
+      setError(err instanceof Error ? err.message : 'An error occurred during dry run');
+    } finally {
+      setAutoDeleting(false);
+    }
   };
 
   const renderDynamicTable = () => {
@@ -564,7 +636,17 @@ export function FormSubmissionsTable() {
        <div className="bg-white shadow rounded-lg overflow-hidden">
          <div className="px-6 py-4 border-b border-gray-200">
            <div className="flex justify-between items-center">
-             <h2 className="text-xl font-semibold text-gray-900">Form Submissions</h2>
+             <div className="flex items-center space-x-4">
+               <h2 className="text-xl font-semibold text-gray-900">Form Submissions</h2>
+               <button
+                 onClick={handleDryRun}
+                 disabled={loading || autoDeleting}
+                 className="bg-yellow-600 hover:bg-yellow-700 disabled:bg-yellow-400 text-white px-3 py-1 rounded-md text-sm font-medium transition-colors"
+                 title="Check which submissions would be deleted and proceed with deletion if desired"
+               >
+                 {autoDeleting ? 'Checking...' : 'Clean Up Empty Submissions'}
+               </button>
+             </div>
              {activeFilter && (
                <div className="flex items-center space-x-2">
                  <span className="text-sm text-gray-600">Filtered by:</span>
@@ -811,6 +893,103 @@ export function FormSubmissionsTable() {
                    </div>
                  )}
                </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Dry Run Results Modal */}
+      {dryRunResults && (
+        <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+          <div className="relative top-20 mx-auto p-5 border w-11/12 max-w-2xl shadow-lg rounded-md bg-white">
+            <div className="mt-3">
+              <div className="flex justify-between items-center mb-4">
+                <div>
+                  <h3 className="text-lg font-medium text-gray-900">
+                    Dry Run Results
+                  </h3>
+                  <p className="text-sm text-gray-600 mt-1">
+                    Analysis of empty form submissions
+                  </p>
+                </div>
+                <button
+                  onClick={() => setDryRunResults(null)}
+                  className="text-gray-400 hover:text-gray-600"
+                  aria-label="Close modal"
+                  title="Close modal"
+                >
+                  <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+
+              <div className="space-y-4 text-black">
+                {/* Summary Stats */}
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                  <div className="flex items-center space-x-2 mb-3">
+                    <svg className="h-5 w-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <h4 className="text-md font-medium text-blue-900">Analysis Complete</h4>
+                  </div>
+                  <p className="text-sm text-blue-800">{dryRunResults.message}</p>
+                </div>
+
+                {/* Statistics Grid */}
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="bg-gray-50 p-4 rounded-lg">
+                    <div className="flex items-center space-x-2">
+                      <div className="text-2xl font-bold text-gray-900">{dryRunResults.totalChecked}</div>
+                      <div className="text-sm text-gray-600">Total Checked</div>
+                    </div>
+                    <p className="text-xs text-gray-500 mt-1">All form submissions analyzed</p>
+                  </div>
+                  <div className="bg-red-50 p-4 rounded-lg border border-red-200">
+                    <div className="flex items-center space-x-2">
+                      <div className="text-2xl font-bold text-red-600">{dryRunResults.deletedCount}</div>
+                      <div className="text-sm text-gray-600">Would Be Deleted</div>
+                    </div>
+                    <p className="text-xs text-gray-500 mt-1">Submissions with no task data</p>
+                  </div>
+                </div>
+
+                {/* Details */}
+                <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                  <div className="flex items-center space-x-2 mb-2">
+                    <svg className="h-5 w-5 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
+                    </svg>
+                    <h4 className="text-md font-medium text-yellow-900">What This Means</h4>
+                  </div>
+                  <div className="text-sm text-yellow-800 space-y-1">
+                    <p>• Empty submissions have no associated data in any task tables</p>
+                    <p>• These include: Measurements, Adding Material, Moving Day, Finished Compost, Browns Bin, Issues, and Contamination</p>
+                    <p>• Deleting them will not affect any actual task data</p>
+                  </div>
+                </div>
+
+                {/* Action Buttons */}
+                <div className="flex justify-end space-x-3 pt-4 border-t border-gray-200">
+                  <button
+                    onClick={() => setDryRunResults(null)}
+                    className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                  >
+                    Close
+                  </button>
+                  {dryRunResults.deletedCount > 0 && (
+                    <button
+                      onClick={() => {
+                        setDryRunResults(null);
+                        handleAutoDelete();
+                      }}
+                      className="px-4 py-2 text-sm font-medium text-white bg-red-600 border border-transparent rounded-md hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+                    >
+                      Proceed with Deletion
+                    </button>
+                  )}
+                </div>
+              </div>
             </div>
           </div>
         </div>
