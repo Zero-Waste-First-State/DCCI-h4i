@@ -9,6 +9,8 @@ import Image from "next/image";
 export default function Home() {
   return (
     <main className="min-h-screen flex flex-col items-center">
+      {/* Top Divider Bar */}
+      <div className="w-full h-2 bg-gradient-to-r from-green-100 via-green-200 to-green-100"></div>
       <div className="flex-1 w-full flex flex-col gap-20 items-center">
         <nav className="w-full flex justify-center border-b border-b-foreground/10 h-16">
           <div className="w-full max-w-5xl flex justify-between items-center p-3 px-5 text-sm">
@@ -38,33 +40,74 @@ export default function Home() {
             </div>
           </div>
         </nav>
-        <div className="flex-1 flex flex-col gap-20 max-w-5xl p-5">
-          {/* Hero Section with Watermelon Mascot */}
-          <div className="flex flex-col items-center gap-8">
-            <div className="flex items-center gap-6">
-              <Image
-                src="/watermelon.jpg"
-                alt="Don't Worry Be Scrappy"
-                width={80}
-                height={80}
-                className="rounded-full"
-              />
-              <div className="text-center">
-                <h1 className="text-4xl font-bold text-green-700 mb-2">
-                  Delaware Community Composting Initiative
-                </h1>
-              </div>
-            </div>
-          </div>
+         <div className="flex-1 flex flex-col gap-20 max-w-5xl p-5">
+           {/* Hero Section with Watermelon Mascot */}
+           <div className="flex flex-col items-center gap-8">
+             {/* DCCI Header Box */}
+             <div className="bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-200 rounded-2xl p-8 shadow-lg w-full max-w-4xl">
+               <div className="flex items-center gap-6 justify-center">
+                 <Image
+                   src="/watermelon.jpg"
+                   alt="Don't Worry Be Scrappy"
+                   width={80}
+                   height={80}
+                   className="rounded-full shadow-md"
+                 />
+                 <div className="text-center">
+                   <h1 className="text-4xl font-bold text-green-700 mb-2">
+                     Delaware Community Composting Initiative
+                   </h1>
+                   <p className="text-lg text-green-600 font-medium">
+                     Data Collection Home Page
+                   </p>
+                 </div>
+               </div>
+             </div>
+           </div>
           
           <main className="flex-1 flex flex-col gap-6 px-4">
-            <h2 className="font-medium text-xl mb-4">Get Started</h2>
-            <Link
-              href="/compost-form"
-              className="inline-block bg-earthyBlue text-white px-6 py-4 rounded-lg font-semibold mb-4 w-fit hover:bg-earthyBlue/90 transition-colors text-lg shadow-md"
-            >
-              Compost Records Form
-            </Link>
+            {/* Get Started Section */}
+            <div className="bg-gradient-to-br from-blue-50 to-teal-50 border-2 border-blue-200 rounded-2xl p-8 shadow-lg w-full max-w-3xl mx-auto">
+              <div className="text-center mb-6">
+                <h2 className="text-3xl font-bold text-blue-700 mb-3">Ready to Log Your Compost Data?</h2>
+                <p className="text-lg text-blue-600 mb-2">Help us track composting efforts and make a positive impact</p>
+                <p className="text-sm text-gray-600">Click below to start recording your composting activities</p>
+              </div>
+              
+              <div className="flex justify-center">
+                <Link
+                  href="/compost-form"
+                  className="inline-flex items-center gap-3 bg-gradient-to-r from-blue-500 to-teal-500 text-white px-8 py-4 rounded-xl font-bold text-xl shadow-lg hover:from-blue-600 hover:to-teal-600 transition-all duration-300 transform hover:scale-105 hover:shadow-xl"
+                >
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                  Start Compost Records Form
+                </Link>
+              </div>
+              
+              <div className="mt-6 flex justify-center items-center gap-4 text-sm text-gray-500">
+                <div className="flex items-center gap-2">
+                  <svg className="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                  </svg>
+                  Quick & Easy
+                </div>
+                <div className="flex items-center gap-2">
+                  <svg className="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                  </svg>
+                  Secure Data
+                </div>
+                <div className="flex items-center gap-2">
+                  <svg className="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                  </svg>
+                  Environmental Impact
+                </div>
+              </div>
+            </div>
+            
             {!hasEnvVars && <ConnectSupabaseSteps />}
           </main>
         </div>
