@@ -11,35 +11,43 @@ export default function Home() {
     <main className="min-h-screen flex flex-col items-center">
       {/* Top Divider Bar */}
       <div className="w-full h-2 bg-gradient-to-r from-green-100 via-green-200 to-green-100"></div>
-      <div className="flex-1 w-full flex flex-col gap-20 items-center">
-        <nav className="w-full flex justify-center border-b border-b-foreground/10 h-16">
-          <div className="w-full max-w-5xl flex justify-between items-center p-3 px-5 text-sm">
-            <div className="flex gap-5 items-center font-semibold">
-              <Link href={"/"} className="flex items-center gap-3">
-                <Image
-                  src="/pfd-logo.jpg"
-                  alt="DCCI Logo"
-                  width={40}
-                  height={40}
-                  className="rounded-lg"
-                />
-                <span className="text-lg font-bold text-green-700">DCCI X Hack4Impact</span>
-              </Link>
-              <div className="flex items-center gap-2">
-                <DeployButton />
-              </div>
-            </div>
-            <div className="flex gap-4 items-center">
-              <Link
-                href="/dashboard"
-                className="bg-green-600 text-white px-4 py-2 rounded font-semibold hover:bg-green-700 transition-colors"
-              >
-                Staff Login
-              </Link>
-              {!hasEnvVars && <EnvVarWarning />}
-            </div>
-          </div>
-        </nav>
+      
+      {/* Side Borders */}
+      <div className="fixed left-0 top-0 w-4 h-full bg-gradient-to-b from-[#76583F] to-[#76583F]" style={{ zIndex: 10 }}></div>
+      <div className="fixed right-0 top-0 w-4 h-full bg-gradient-to-b from-[#76583F] to-[#76583F]" style={{ zIndex: 10 }}></div>
+      
+       <div className="flex-1 w-full flex flex-col gap-20 items-center">
+         {/* Navigation Container */}
+         <div className="w-full max-w-6xl mx-auto p-4">
+           <nav className="bg-gradient-to-r from-slate-50 to-gray-50 border-2 border-slate-200 rounded-2xl p-4 shadow-lg">
+             <div className="flex justify-between items-center">
+               <div className="flex gap-5 items-center font-semibold">
+                 <Link href={"/"} className="flex items-center gap-3">
+                   <Image
+                     src="/pfd-logo.jpg"
+                     alt="DCCI Logo"
+                     width={40}
+                     height={40}
+                     className="rounded-lg"
+                   />
+                   <span className="text-lg font-bold text-green-700">DCCI X Hack4Impact</span>
+                 </Link>
+                 <div className="flex items-center gap-2">
+                   <DeployButton />
+                 </div>
+               </div>
+               <div className="flex gap-4 items-center">
+                 <Link
+                   href="/dashboard"
+                   className="bg-green-600 text-white px-4 py-2 rounded font-semibold hover:bg-green-700 transition-colors"
+                 >
+                   Staff Login
+                 </Link>
+                 {!hasEnvVars && <EnvVarWarning />}
+               </div>
+             </div>
+           </nav>
+         </div>
          <div className="flex-1 flex flex-col gap-20 max-w-5xl p-5">
            {/* Hero Section with Watermelon Mascot */}
            <div className="flex flex-col items-center gap-8">
