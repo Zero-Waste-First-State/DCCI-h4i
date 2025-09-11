@@ -16,14 +16,13 @@ export async function GET(req: Request) {
   const yearParam = searchParams.get('year');
   const siteParam = searchParams.get('site');
   
-  // Build arguments for RPC function
+  // Build arguments for RPC function - always pass both parameters explicitly
   const args: any = {};
   if (yearParam) {
     args.year_input = parseInt(yearParam, 10);
   }
-  if (siteParam && siteParam !== 'total') {
-    args.site_id_input = parseInt(siteParam, 10);
-  }
+  // Always pass site_id_input, use null for "total" to avoid function ambiguity
+  args.site_id_input = (siteParam && siteParam !== 'total') ? parseInt(siteParam, 10) : null;
 
   const { data, error } = await supabase.rpc('dnrec_report', args);
   if (error) {
