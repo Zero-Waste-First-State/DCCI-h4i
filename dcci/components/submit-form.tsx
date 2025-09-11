@@ -80,6 +80,9 @@ export default function SubmitForm({ searchParams }: SubmitFormProps) {
   const [editingTaskType, setEditingTaskType] = useState<string>("");
   const [editingTaskIndex, setEditingTaskIndex] = useState<number>(-1);
   const [editFormData, setEditFormData] = useState<TaskData>({});
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deletingTaskType, setDeletingTaskType] = useState<string>("");
+  const [deletingTaskIndex, setDeletingTaskIndex] = useState<number>(-1);
 
   const fetchSiteName = async (siteId: number) => {
     try {
@@ -122,6 +125,52 @@ export default function SubmitForm({ searchParams }: SubmitFormProps) {
     setEditingTaskType("");
     setEditingTaskIndex(-1);
     setEditFormData({});
+  };
+
+  const handleDeleteTask = (taskType: string, taskIndex: number = -1) => {
+    setDeletingTaskType(taskType);
+    setDeletingTaskIndex(taskIndex);
+    setShowDeleteModal(true);
+  };
+
+  const handleCloseDeleteModal = () => {
+    setShowDeleteModal(false);
+    setDeletingTaskType("");
+    setDeletingTaskIndex(-1);
+  };
+
+  const handleConfirmDelete = () => {
+    if (!deletingTaskType) return;
+
+    const updatedTaskData = { ...taskData };
+    const currentTaskData = updatedTaskData[deletingTaskType];
+
+    if (Array.isArray(currentTaskData)) {
+      // Remove specific instance from array
+      if (deletingTaskIndex >= 0 && deletingTaskIndex < currentTaskData.length) {
+        currentTaskData.splice(deletingTaskIndex, 1);
+        // If array becomes empty, remove the task type entirely
+        if (currentTaskData.length === 0) {
+          delete updatedTaskData[deletingTaskType];
+        }
+      }
+    } else {
+      // Remove single task
+      delete updatedTaskData[deletingTaskType];
+    }
+
+    setTaskData(updatedTaskData);
+
+    // Update localStorage
+    if (formData) {
+      if (Array.isArray(currentTaskData) && currentTaskData.length > 0) {
+        localStorage.setItem(`task_${deletingTaskType}_${formData.submissionId}`, JSON.stringify(currentTaskData));
+      } else {
+        localStorage.removeItem(`task_${deletingTaskType}_${formData.submissionId}`);
+      }
+    }
+
+    handleCloseDeleteModal();
   };
 
   const handleSaveEdit = () => {
@@ -681,52 +730,114 @@ export default function SubmitForm({ searchParams }: SubmitFormProps) {
                               >
                                 Instance {index + 1}:
                               </p>
-                              <button
-                                type="button"
-                                onClick={() => handleEditTask(taskId, index)}
-                                style={{
-                                  padding: "8px 16px",
-                                  backgroundColor: "#899D5E",
-                                  color: "white",
-                                  border: "none",
-                                  borderRadius: "8px",
-                                  fontSize: "14px",
-                                  fontWeight: "bold",
-                                  cursor: "pointer",
-                                  fontFamily: "PT Sans, sans-serif",
-                                  minHeight: "40px",
-                                  minWidth: "80px",
-                                }}
-                              >
-                                Edit
-                              </button>
+                              <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+                                <button
+                                  type="button"
+                                  onClick={() => handleEditTask(taskId, index)}
+                                  style={{
+                                    padding: "8px 16px",
+                                    backgroundColor: "#899D5E",
+                                    color: "white",
+                                    border: "none",
+                                    borderRadius: "8px",
+                                    fontSize: "14px",
+                                    fontWeight: "bold",
+                                    cursor: "pointer",
+                                    fontFamily: "PT Sans, sans-serif",
+                                    minHeight: "40px",
+                                    minWidth: "80px",
+                                  }}
+                                >
+                                  Edit
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteTask(taskId, index)}
+                                  style={{
+                                    width: "40px",
+                                    height: "40px",
+                                    backgroundColor: "#FF4444",
+                                    color: "white",
+                                    border: "none",
+                                    borderRadius: "50%",
+                                    fontSize: "20px",
+                                    fontWeight: "bold",
+                                    cursor: "pointer",
+                                    display: "flex",
+                                    alignItems: "center",
+                                    justifyContent: "center",
+                                    fontFamily: "PT Sans, sans-serif",
+                                  }}
+                                >
+                                  ×
+                                </button>
+                              </div>
                             </div>
                             {renderTaskData(taskId, task)}
                           </div>
                         ))}
                       </div>
                     ) : (
-                      <div>
-                        <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: "8px" }}>
-                          <button
-                            type="button"
-                            onClick={() => handleEditTask(taskId)}
+                      <div
+                        style={{
+                          borderLeft: "3px solid #4CAF50",
+                          paddingLeft: "12px",
+                        }}
+                      >
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
+                          <p
                             style={{
-                              padding: "8px 16px",
-                              backgroundColor: "#899D5E",
-                              color: "white",
-                              border: "none",
-                              borderRadius: "8px",
                               fontSize: "14px",
                               fontWeight: "bold",
-                              cursor: "pointer",
                               fontFamily: "PT Sans, sans-serif",
-                              minHeight: "40px",
-                              minWidth: "80px",
+                              color: "#666666",
+                              margin: 0,
                             }}
                           >
-                            Edit
-                          </button>
+                            Instance 1:
+                          </p>
+                          <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+                            <button
+                              type="button"
+                              onClick={() => handleEditTask(taskId)}
+                              style={{
+                                padding: "8px 16px",
+                                backgroundColor: "#899D5E",
+                                color: "white",
+                                border: "none",
+                                borderRadius: "8px",
+                                fontSize: "14px",
+                                fontWeight: "bold",
+                                cursor: "pointer",
+                                fontFamily: "PT Sans, sans-serif",
+                                minHeight: "40px",
+                                minWidth: "80px",
+                              }}
+                            >
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteTask(taskId)}
+                              style={{
+                                width: "40px",
+                                height: "40px",
+                                backgroundColor: "#FF4444",
+                                color: "white",
+                                border: "none",
+                                borderRadius: "50%",
+                                fontSize: "20px",
+                                fontWeight: "bold",
+                                cursor: "pointer",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                fontFamily: "PT Sans, sans-serif",
+                              }}
+                            >
+                              ×
+                            </button>
+                          </div>
                         </div>
                         {renderTaskData(taskId, data)}
                       </div>
@@ -1956,6 +2067,115 @@ export default function SubmitForm({ searchParams }: SubmitFormProps) {
                  }}
                >
                  Save Changes
+               </button>
+             </div>
+           </div>
+         </div>
+       )}
+
+       {/* Delete Confirmation Modal */}
+       {showDeleteModal && (
+         <div
+           style={{
+             position: "fixed",
+             top: 0,
+             left: 0,
+             right: 0,
+             bottom: 0,
+             backgroundColor: "rgba(0, 0, 0, 0.5)",
+             display: "flex",
+             alignItems: "center",
+             justifyContent: "center",
+             zIndex: 1000,
+           }}
+         >
+           <div
+             style={{
+               backgroundColor: "#FFFFFF",
+               borderRadius: "16px",
+               padding: "24px",
+               maxWidth: "400px",
+               width: "90%",
+               border: "1px solid #E0E0E0",
+               boxShadow: "0 4px 20px rgba(0, 0, 0, 0.15)",
+             }}
+           >
+             <h3
+               style={{
+                 fontSize: "20px",
+                 fontWeight: "bold",
+                 marginBottom: "16px",
+                 fontFamily: "PT Sans, sans-serif",
+                 color: "#FF4444",
+               }}
+             >
+               Delete Instance
+             </h3>
+             
+             <p
+               style={{
+                 fontSize: "16px",
+                 marginBottom: "24px",
+                 fontFamily: "PT Sans, sans-serif",
+                 color: "#000000",
+                 lineHeight: "1.4",
+               }}
+             >
+               Are you sure you want to delete this {formatTaskName(deletingTaskType)} instance? This action cannot be undone.
+             </p>
+
+             <div style={{ display: "flex", gap: "12px", justifyContent: "flex-end" }}>
+               <button
+                 type="button"
+                 onClick={handleCloseDeleteModal}
+                 style={{
+                   padding: "12px 24px",
+                   backgroundColor: "#F5F5F5",
+                   color: "#666666",
+                   border: "2px solid #E0E0E0",
+                   borderRadius: "8px",
+                   cursor: "pointer",
+                   fontFamily: "PT Sans, sans-serif",
+                   fontSize: "14px",
+                   fontWeight: "bold",
+                   transition: "all 0.2s ease",
+                 }}
+                 onMouseOver={(e) => {
+                   e.currentTarget.style.backgroundColor = "#E0E0E0";
+                   e.currentTarget.style.borderColor = "#CCCCCC";
+                 }}
+                 onMouseOut={(e) => {
+                   e.currentTarget.style.backgroundColor = "#F5F5F5";
+                   e.currentTarget.style.borderColor = "#E0E0E0";
+                 }}
+               >
+                 Cancel
+               </button>
+               <button
+                 type="button"
+                 onClick={handleConfirmDelete}
+                 style={{
+                   padding: "12px 24px",
+                   backgroundColor: "#FF4444",
+                   color: "#FFFFFF",
+                   border: "2px solid #FF4444",
+                   borderRadius: "8px",
+                   cursor: "pointer",
+                   fontFamily: "PT Sans, sans-serif",
+                   fontSize: "14px",
+                   fontWeight: "bold",
+                   transition: "all 0.2s ease",
+                 }}
+                 onMouseOver={(e) => {
+                   e.currentTarget.style.backgroundColor = "#E03333";
+                   e.currentTarget.style.borderColor = "#E03333";
+                 }}
+                 onMouseOut={(e) => {
+                   e.currentTarget.style.backgroundColor = "#FF4444";
+                   e.currentTarget.style.borderColor = "#FF4444";
+                 }}
+               >
+                 Delete
                </button>
              </div>
            </div>
