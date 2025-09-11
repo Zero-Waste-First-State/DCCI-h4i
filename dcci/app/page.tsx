@@ -1,13 +1,10 @@
 import { DeployButton } from "@/components/deploy-button";
 import { EnvVarWarning } from "@/components/env-var-warning";
-import { AuthButton } from "@/components/auth-button";
-import { Hero } from "@/components/hero";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import { ConnectSupabaseSteps } from "@/components/tutorial/connect-supabase-steps";
-import { SignUpUserSteps } from "@/components/tutorial/sign-up-user-steps";
 import { hasEnvVars } from "@/lib/utils";
 import Link from "next/link";
-import DnrecReportButton from "@/components/dnrec-report-button";  // imported for DNREC report button
+import Image from "next/image";
 
 export default function Home() {
   return (
@@ -16,32 +13,59 @@ export default function Home() {
         <nav className="w-full flex justify-center border-b border-b-foreground/10 h-16">
           <div className="w-full max-w-5xl flex justify-between items-center p-3 px-5 text-sm">
             <div className="flex gap-5 items-center font-semibold">
-              <Link href={"/"}>Next.js Supabase Starter</Link>
+              <Link href={"/"} className="flex items-center gap-3">
+                <Image
+                  src="/pfd-logo.jpg"
+                  alt="DCCI Logo"
+                  width={40}
+                  height={40}
+                  className="rounded-lg"
+                />
+                <span className="text-lg font-bold text-green-700">DCCI X Hack4Impact</span>
+              </Link>
               <div className="flex items-center gap-2">
                 <DeployButton />
               </div>
             </div>
-            {!hasEnvVars ? <EnvVarWarning /> : <AuthButton />}
+            <div className="flex gap-4 items-center">
+              <Link
+                href="/dashboard"
+                className="bg-green-600 text-white px-4 py-2 rounded font-semibold hover:bg-green-700 transition-colors"
+              >
+                Staff Login
+              </Link>
+              {!hasEnvVars && <EnvVarWarning />}
+            </div>
           </div>
         </nav>
         <div className="flex-1 flex flex-col gap-20 max-w-5xl p-5">
-          <Hero />
+          {/* Hero Section with Watermelon Mascot */}
+          <div className="flex flex-col items-center gap-8">
+            <div className="flex items-center gap-6">
+              <Image
+                src="/watermelon.jpg"
+                alt="Don't Worry Be Scrappy"
+                width={80}
+                height={80}
+                className="rounded-full"
+              />
+              <div className="text-center">
+                <h1 className="text-4xl font-bold text-green-700 mb-2">
+                  Delaware Community Composting Initiative
+                </h1>
+              </div>
+            </div>
+          </div>
+          
           <main className="flex-1 flex flex-col gap-6 px-4">
-            <h2 className="font-medium text-xl mb-4">Next steps</h2>
+            <h2 className="font-medium text-xl mb-4">Get Started</h2>
             <Link
               href="/compost-form"
-              className="inline-block bg-earthyBlue text-white px-4 py-2 rounded font-semibold mb-4 w-fit hover:bg-earthyBlue/90"
+              className="inline-block bg-earthyBlue text-white px-6 py-4 rounded-lg font-semibold mb-4 w-fit hover:bg-earthyBlue/90 transition-colors text-lg shadow-md"
             >
               Compost Records Form
             </Link>
-            <Link
-              href="/dashboard"
-              className="inline-block bg-green-600 text-white px-4 py-2 rounded font-semibold mb-4 hover:bg-green-700 w-fit ml-4"
-            >
-              Staff Dashboard
-            </Link>
-            <DnrecReportButton /> {/* DNREC Report Button */}
-            {hasEnvVars ? <SignUpUserSteps /> : <ConnectSupabaseSteps />}
+            {!hasEnvVars && <ConnectSupabaseSteps />}
           </main>
         </div>
 
