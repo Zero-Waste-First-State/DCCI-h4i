@@ -4,6 +4,7 @@ import { DashboardSidebar } from "@/components/dashboard-sidebar";
 import { RecentActivity } from "@/components/recent-activity";
 import { AlertsPanel } from "@/components/alerts-panel";
 import { WeightDistributionGraph } from "@/components/weight-distribution-graph";
+import { DailyCalendar } from "@/components/daily-calendar";
 
 export default async function DashboardPage() {
   const supabase = await createClient();
@@ -51,6 +52,11 @@ export default async function DashboardPage() {
           {/* Bottom Section - Weight Distribution Graph */}
           <div className="mt-6">
             <WeightDistributionGraph />
+          </div>
+
+          {/* Calendar Section */}
+          <div className="mt-6">
+            <DailyCalendar />
           </div>
         </div>
       </div>
