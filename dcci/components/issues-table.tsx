@@ -29,7 +29,12 @@ interface FormSubmission {
   } | null;
 }
 
-export function IssuesTable() {
+interface IssuesTableProps {
+  highlightedEntryId?: number | null;
+  onEntryHighlighted?: (id: number | null) => void;
+}
+
+export function IssuesTable({ highlightedEntryId, onEntryHighlighted }: IssuesTableProps = {}) {
   const [issues, setIssues] = useState<IssueRecord[]>([]);
   const [submissions, setSubmissions] = useState<FormSubmission[]>([]);
   const [loading, setLoading] = useState(true);
@@ -50,6 +55,20 @@ export function IssuesTable() {
   useEffect(() => {
     fetchData();
   }, []);
+
+  // Auto-open details modal for highlighted entry
+  useEffect(() => {
+    if (highlightedEntryId && issues.length > 0) {
+      const targetIssue = issues.find(i => i.issue_id === highlightedEntryId);
+      if (targetIssue) {
+        setSelectedIssue(targetIssue);
+        // Clear the highlight after opening
+        if (onEntryHighlighted) {
+          onEntryHighlighted(null);
+        }
+      }
+    }
+  }, [highlightedEntryId, issues, onEntryHighlighted]);
 
   const showResolveConfirmation = (issue: IssueRecord) => {
     setIssueToResolve(issue);

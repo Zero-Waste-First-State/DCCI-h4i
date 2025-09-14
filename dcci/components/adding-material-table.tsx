@@ -26,7 +26,12 @@ interface FormSubmission {
   } | null;
 }
 
-export function AddingMaterialTable() {
+interface AddingMaterialTableProps {
+  highlightedEntryId?: number | null;
+  onEntryHighlighted?: (id: number | null) => void;
+}
+
+export function AddingMaterialTable({ highlightedEntryId, onEntryHighlighted }: AddingMaterialTableProps = {}) {
   const [materials, setMaterials] = useState<AddingMaterialRecord[]>([]);
   const [submissions, setSubmissions] = useState<FormSubmission[]>([]);
   const [loading, setLoading] = useState(true);
@@ -41,6 +46,20 @@ export function AddingMaterialTable() {
   useEffect(() => {
     fetchData();
   }, []);
+
+  // Auto-open details modal for highlighted entry
+  useEffect(() => {
+    if (highlightedEntryId && materials.length > 0) {
+      const targetMaterial = materials.find(m => m.bin_id === highlightedEntryId);
+      if (targetMaterial) {
+        setSelectedMaterial(targetMaterial);
+        // Clear the highlight after opening
+        if (onEntryHighlighted) {
+          onEntryHighlighted(null);
+        }
+      }
+    }
+  }, [highlightedEntryId, materials, onEntryHighlighted]);
 
   const fetchData = async () => {
     try {

@@ -22,7 +22,12 @@ interface FormSubmission {
   } | null;
 }
 
-export function FinishedCompostTable() {
+interface FinishedCompostTableProps {
+  highlightedEntryId?: number | null;
+  onEntryHighlighted?: (id: number | null) => void;
+}
+
+export function FinishedCompostTable({ highlightedEntryId, onEntryHighlighted }: FinishedCompostTableProps = {}) {
   const [finishedCompost, setFinishedCompost] = useState<FinishedCompostRecord[]>([]);
   const [submissions, setSubmissions] = useState<FormSubmission[]>([]);
   const [loading, setLoading] = useState(true);
@@ -37,6 +42,20 @@ export function FinishedCompostTable() {
   useEffect(() => {
     fetchData();
   }, []);
+
+  // Auto-open details modal for highlighted entry
+  useEffect(() => {
+    if (highlightedEntryId && finishedCompost.length > 0) {
+      const targetCompost = finishedCompost.find(c => c.compost_id === highlightedEntryId);
+      if (targetCompost) {
+        setSelectedCompost(targetCompost);
+        // Clear the highlight after opening
+        if (onEntryHighlighted) {
+          onEntryHighlighted(null);
+        }
+      }
+    }
+  }, [highlightedEntryId, finishedCompost, onEntryHighlighted]);
 
   const fetchData = async () => {
     try {

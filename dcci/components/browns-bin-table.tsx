@@ -25,7 +25,12 @@ interface FormSubmission {
   } | null;
 }
 
-export function BrownsBinTable() {
+interface BrownsBinTableProps {
+  highlightedEntryId?: number | null;
+  onEntryHighlighted?: (id: number | null) => void;
+}
+
+export function BrownsBinTable({ highlightedEntryId, onEntryHighlighted }: BrownsBinTableProps = {}) {
   const [brownsBins, setBrownsBins] = useState<BrownsBinRecord[]>([]);
   const [submissions, setSubmissions] = useState<FormSubmission[]>([]);
   const [loading, setLoading] = useState(true);
@@ -40,6 +45,20 @@ export function BrownsBinTable() {
   useEffect(() => {
     fetchData();
   }, []);
+
+  // Auto-open details modal for highlighted entry
+  useEffect(() => {
+    if (highlightedEntryId && brownsBins.length > 0) {
+      const targetBrowns = brownsBins.find(b => b.browns_id === highlightedEntryId);
+      if (targetBrowns) {
+        setSelectedBrownsBin(targetBrowns);
+        // Clear the highlight after opening
+        if (onEntryHighlighted) {
+          onEntryHighlighted(null);
+        }
+      }
+    }
+  }, [highlightedEntryId, brownsBins, onEntryHighlighted]);
 
   const fetchData = async () => {
     try {

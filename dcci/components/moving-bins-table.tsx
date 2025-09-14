@@ -25,7 +25,12 @@ interface FormSubmission {
   } | null;
 }
 
-export function MovingBinsTable() {
+interface MovingBinsTableProps {
+  highlightedEntryId?: number | null;
+  onEntryHighlighted?: (id: number | null) => void;
+}
+
+export function MovingBinsTable({ highlightedEntryId, onEntryHighlighted }: MovingBinsTableProps = {}) {
   const [movingBins, setMovingBins] = useState<MovingBinRecord[]>([]);
   const [submissions, setSubmissions] = useState<FormSubmission[]>([]);
   const [loading, setLoading] = useState(true);
@@ -40,6 +45,20 @@ export function MovingBinsTable() {
   useEffect(() => {
     fetchData();
   }, []);
+
+  // Auto-open details modal for highlighted entry
+  useEffect(() => {
+    if (highlightedEntryId && movingBins.length > 0) {
+      const targetMove = movingBins.find(m => m.moving_id === highlightedEntryId);
+      if (targetMove) {
+        setSelectedMovingBin(targetMove);
+        // Clear the highlight after opening
+        if (onEntryHighlighted) {
+          onEntryHighlighted(null);
+        }
+      }
+    }
+  }, [highlightedEntryId, movingBins, onEntryHighlighted]);
 
   const fetchData = async () => {
     try {

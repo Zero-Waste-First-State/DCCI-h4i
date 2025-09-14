@@ -32,7 +32,12 @@ interface FormSubmission {
   } | null;
 }
 
-export function MeasurementsTable() {
+interface MeasurementsTableProps {
+  highlightedEntryId?: number | null;
+  onEntryHighlighted?: (id: number | null) => void;
+}
+
+export function MeasurementsTable({ highlightedEntryId, onEntryHighlighted }: MeasurementsTableProps = {}) {
   const [measurements, setMeasurements] = useState<MeasurementRecord[]>([]);
   const [submissions, setSubmissions] = useState<FormSubmission[]>([]);
   const [loading, setLoading] = useState(true);
@@ -47,6 +52,20 @@ export function MeasurementsTable() {
   useEffect(() => {
     fetchData();
   }, []);
+
+  // Auto-open details modal for highlighted entry
+  useEffect(() => {
+    if (highlightedEntryId && measurements.length > 0) {
+      const targetMeasurement = measurements.find(m => m.measurement_id === highlightedEntryId);
+      if (targetMeasurement) {
+        setSelectedMeasurement(targetMeasurement);
+        // Clear the highlight after opening
+        if (onEntryHighlighted) {
+          onEntryHighlighted(null);
+        }
+      }
+    }
+  }, [highlightedEntryId, measurements, onEntryHighlighted]);
 
   const fetchData = async () => {
     try {

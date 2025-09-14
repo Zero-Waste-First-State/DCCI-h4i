@@ -116,6 +116,8 @@ export function FormSubmissionsTable() {
   const [activeFilter, setActiveFilter] = useState<string | null>(null);
   const [dynamicTable, setDynamicTable] = useState<string | null>(null);
   const [autoDeleting, setAutoDeleting] = useState(false);
+  const [searchTerm, setSearchTerm] = useState<string>('');
+  const [highlightedEntryId, setHighlightedEntryId] = useState<number | null>(null);
   const [dryRunResults, setDryRunResults] = useState<{
     deletedCount: number;
     totalChecked: number;
@@ -273,28 +275,64 @@ export function FormSubmissionsTable() {
   };
 
   const getFilteredSubmissions = () => {
-    if (!activeFilter) return submissions;
+    let filtered = submissions;
+    
+    // Apply search filter first
+    if (searchTerm.trim()) {
+      const searchLower = searchTerm.toLowerCase().trim();
+      filtered = filtered.filter(submission => {
+        // Check individual fields
+        const matchesSubmissionId = submission.submission_id.toString().includes(searchLower);
+        const matchesFirstName = submission.first_name && submission.first_name.toLowerCase().includes(searchLower);
+        const matchesLastName = submission.last_name && submission.last_name.toLowerCase().includes(searchLower);
+        const matchesEmail = submission.user_email && submission.user_email.toLowerCase().includes(searchLower);
+        const matchesSite = submission.Site?.site_name && submission.Site.site_name.toLowerCase().includes(searchLower);
+        
+        // Check combined full name
+        const fullName = `${submission.first_name || ''} ${submission.last_name || ''}`.trim().toLowerCase();
+        const matchesFullName = fullName.includes(searchLower);
+        
+        return matchesSubmissionId || matchesFirstName || matchesLastName || matchesEmail || matchesSite || matchesFullName;
+      });
+    }
+    
+    // Then apply task type filter
+    if (!activeFilter) return filtered;
     
     switch (activeFilter) {
       case 'measurements':
-        return submissions.filter(s => s.measurements?.length);
+        return filtered.filter(s => s.measurements?.length);
       case 'adding_material':
-        return submissions.filter(s => s.adding_material?.length);
+        return filtered.filter(s => s.adding_material?.length);
       case 'finished_compost':
-        return submissions.filter(s => s.finished_compost?.length);
+        return filtered.filter(s => s.finished_compost?.length);
       case 'browns_bin':
-        return submissions.filter(s => s.browns_bin?.length);
+        return filtered.filter(s => s.browns_bin?.length);
       case 'contamination':
-        return submissions.filter(s => s.litter?.length);
+        return filtered.filter(s => s.litter?.length);
       case 'issues':
-        return submissions.filter(s => s.issues?.length);
+        return filtered.filter(s => s.issues?.length);
       default:
-        return submissions;
+        return filtered;
     }
   };
 
   const handleFilterClick = (filter: string | null) => {
     setActiveFilter(activeFilter === filter ? null : filter);
+  };
+
+  const clearAllFilters = () => {
+    setSearchTerm('');
+    setActiveFilter(null);
+    setHighlightedEntryId(null);
+  };
+
+  const navigateToSpecificEntry = (tableType: string, entryId: number) => {
+    setSelectedSubmission(null);
+    setDynamicTable(tableType);
+    setActiveFilter(tableType);
+    setHighlightedEntryId(entryId);
+    // Don't set search term here - let the individual table handle the filtering
   };
 
   const handleDoubleClick = (tableType: string) => {
@@ -371,19 +409,19 @@ export function FormSubmissionsTable() {
   const renderDynamicTable = () => {
     switch (dynamicTable) {
       case 'adding_material':
-        return <AddingMaterialTable />;
+        return <AddingMaterialTable highlightedEntryId={highlightedEntryId} onEntryHighlighted={setHighlightedEntryId} />;
       case 'measurements':
-        return <MeasurementsTable />;
+        return <MeasurementsTable highlightedEntryId={highlightedEntryId} onEntryHighlighted={setHighlightedEntryId} />;
       case 'issues':
-        return <IssuesTable />;
+        return <IssuesTable highlightedEntryId={highlightedEntryId} onEntryHighlighted={setHighlightedEntryId} />;
       case 'moving_day':
-        return <MovingBinsTable />;
+        return <MovingBinsTable highlightedEntryId={highlightedEntryId} onEntryHighlighted={setHighlightedEntryId} />;
       case 'finished_compost':
-        return <FinishedCompostTable />;
+        return <FinishedCompostTable highlightedEntryId={highlightedEntryId} onEntryHighlighted={setHighlightedEntryId} />;
       case 'browns_bin':
-        return <BrownsBinTable />;
+        return <BrownsBinTable highlightedEntryId={highlightedEntryId} onEntryHighlighted={setHighlightedEntryId} />;
       case 'contamination':
-        return <ContaminationTable />;
+        return <ContaminationTable highlightedEntryId={highlightedEntryId} onEntryHighlighted={setHighlightedEntryId} />;
       default:
         return null;
     }
@@ -621,9 +659,30 @@ export function FormSubmissionsTable() {
                     {dynamicTable.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())} Table
                   </h2>
                   <p className="text-sm text-gray-600 mt-1">
-                    Detailed view of specific data
+                    {highlightedEntryId ? (
+                      <span>
+                        Opening specific entry (ID: {highlightedEntryId}) details...
+                        <span className="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                          Loading Entry
+                        </span>
+                      </span>
+                    ) : (
+                      "Detailed view of specific data"
+                    )}
                   </p>
                 </div>
+                {highlightedEntryId && (
+                  <button
+                    onClick={() => {
+                      setHighlightedEntryId(null);
+                      setSearchTerm('');
+                    }}
+                    className="text-sm text-gray-500 hover:text-gray-700"
+                    title="Clear entry filter and show all entries"
+                  >
+                    Show All Entries
+                  </button>
+                )}
               </div>
             </div>
             <div className="p-0">
@@ -647,17 +706,64 @@ export function FormSubmissionsTable() {
                  {autoDeleting ? 'Checking...' : 'Clean Up Empty Submissions'}
                </button>
              </div>
-             {activeFilter && (
+             
+             {/* Search Bar */}
+             <div className="flex items-center space-x-4">
+               <div className="relative">
+                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                   <svg className="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                   </svg>
+                 </div>
+                 <input
+                   type="text"
+                   placeholder="Search by ID, name, email, or site..."
+                   value={searchTerm}
+                   onChange={(e) => setSearchTerm(e.target.value)}
+                   className="block w-80 pl-10 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                 />
+                 {searchTerm && (
+                   <button
+                     onClick={() => setSearchTerm('')}
+                     className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600"
+                     title="Clear search"
+                   >
+                     <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                     </svg>
+                   </button>
+                 )}
+               </div>
+               
+               {searchTerm && (
+                 <div className="text-sm text-gray-600">
+                   {getFilteredSubmissions().length} result{getFilteredSubmissions().length !== 1 ? 's' : ''} found
+                 </div>
+               )}
+             </div>
+             {(activeFilter || searchTerm) && (
                <div className="flex items-center space-x-2">
-                 <span className="text-sm text-gray-600">Filtered by:</span>
-                 <span className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium capitalize">
-                   {activeFilter.replace('_', ' ')}
-                 </span>
+                 {activeFilter && (
+                   <>
+                     <span className="text-sm text-gray-600">Filtered by:</span>
+                     <span className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium capitalize">
+                       {activeFilter.replace('_', ' ')}
+                     </span>
+                   </>
+                 )}
+                 {searchTerm && (
+                   <>
+                     <span className="text-sm text-gray-600">Search:</span>
+                     <span className="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-medium">
+                       "{searchTerm}"
+                     </span>
+                   </>
+                 )}
                  <button
-                   onClick={() => setActiveFilter(null)}
+                   onClick={clearAllFilters}
                    className="text-gray-400 hover:text-gray-600"
-                   aria-label="Clear filter"
-                   title="Clear filter"
+                   aria-label="Clear all filters"
+                   title="Clear all filters and search"
                  >
                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -693,35 +799,64 @@ export function FormSubmissionsTable() {
               </tr>
             </thead>
                          <tbody className="bg-white divide-y divide-gray-200">
-               {getFilteredSubmissions().map((submission) => (
-                <tr key={submission.submission_id} className="hover:bg-gray-50">
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                    {formatDate(submission.timestamp)}
-                  </td>
-                                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                     {submission.first_name} {submission.last_name}
-                   </td>
-                                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      {submission.user_email}
-                    </td>
-                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                     {submission.Site?.site_name || `Site ${submission.site_id}`}
-                   </td>
-                                     <td className="px-6 py-4 text-sm text-gray-900 max-w-xs">
-                     <div className="truncate" title={getTaskTypes(submission)}>
-                       {getTaskTypes(submission)}
+               {getFilteredSubmissions().length === 0 ? (
+                 <tr>
+                   <td colSpan={6} className="px-6 py-12 text-center">
+                     <div className="flex flex-col items-center">
+                       <svg className="h-12 w-12 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                       </svg>
+                       <h3 className="text-lg font-medium text-gray-900 mb-2">
+                         {searchTerm ? 'No submissions found' : 'No submissions match the current filter'}
+                       </h3>
+                       <p className="text-gray-500">
+                         {searchTerm 
+                           ? `No submissions match "${searchTerm}". Try adjusting your search terms.`
+                           : 'Try selecting a different filter or clear the current filter.'
+                         }
+                       </p>
+                       {searchTerm && (
+                         <button
+                           onClick={() => setSearchTerm('')}
+                           className="mt-3 text-blue-600 hover:text-blue-800 text-sm font-medium"
+                         >
+                           Clear search
+                         </button>
+                       )}
                      </div>
                    </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                    <button
-                      onClick={() => setSelectedSubmission(submission)}
-                      className="text-blue-600 hover:text-blue-900"
-                    >
-                      View Details
-                    </button>
-                  </td>
-                </tr>
-              ))}
+                 </tr>
+               ) : (
+                 getFilteredSubmissions().map((submission) => (
+                  <tr key={submission.submission_id} className="hover:bg-gray-50">
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                      {formatDate(submission.timestamp)}
+                    </td>
+                                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                       {submission.first_name} {submission.last_name}
+                     </td>
+                                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        {submission.user_email}
+                      </td>
+                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                       {submission.Site?.site_name || `Site ${submission.site_id}`}
+                     </td>
+                                       <td className="px-6 py-4 text-sm text-gray-900 max-w-xs">
+                       <div className="truncate" title={getTaskTypes(submission)}>
+                         {getTaskTypes(submission)}
+                       </div>
+                     </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                      <button
+                        onClick={() => setSelectedSubmission(submission)}
+                        className="text-blue-600 hover:text-blue-900"
+                      >
+                        View Details
+                      </button>
+                    </td>
+                  </tr>
+                 ))
+               )}
             </tbody>
           </table>
         </div>
@@ -773,14 +908,39 @@ export function FormSubmissionsTable() {
                  {/* Measurements */}
                  {selectedSubmission.measurements && selectedSubmission.measurements.length > 0 && (
                    <div>
-                     <h4 className="text-md font-medium text-black mb-2">Measurements</h4>
+                     <div className="flex justify-between items-center mb-2">
+                       <h4 className="text-md font-medium text-black">Measurements</h4>
+                       <button
+                         onClick={() => {
+                           setSelectedSubmission(null);
+                           setDynamicTable('measurements');
+                           setActiveFilter('measurements');
+                           setHighlightedEntryId(null);
+                         }}
+                         className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded hover:bg-blue-200 transition-colors"
+                         title="View all measurements in table"
+                       >
+                         View All in Table
+                       </button>
+                     </div>
                      {selectedSubmission.measurements.map((measurement) => (
                        <div key={measurement.measurement_id} className="bg-gray-50 p-3 rounded text-black">
-                         <p><strong>Bin Type:</strong> {formatBinType(measurement.bin_type)}</p>
-                         {measurement.temp_left && <p><strong>Left Temp:</strong> {measurement.temp_left}°F</p>}
-                         {measurement.temp_middle && <p><strong>Middle Temp:</strong> {measurement.temp_middle}°F</p>}
-                         {measurement.temp_right && <p><strong>Right Temp:</strong> {measurement.temp_right}°F</p>}
-                         {measurement.mix && <p><strong>Mix:</strong> {measurement.mix}</p>}
+                         <div className="flex justify-between items-start mb-2">
+                           <div className="flex-1">
+                             <p><strong>Bin Type:</strong> {formatBinType(measurement.bin_type)}</p>
+                             {measurement.temp_left && <p><strong>Left Temp:</strong> {measurement.temp_left}°F</p>}
+                             {measurement.temp_middle && <p><strong>Middle Temp:</strong> {measurement.temp_middle}°F</p>}
+                             {measurement.temp_right && <p><strong>Right Temp:</strong> {measurement.temp_right}°F</p>}
+                             {measurement.mix && <p><strong>Mix:</strong> {measurement.mix}</p>}
+                           </div>
+                           <button
+                             onClick={() => navigateToSpecificEntry('measurements', measurement.measurement_id)}
+                             className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded hover:bg-blue-200 transition-colors ml-2"
+                             title="View this specific measurement in table"
+                           >
+                             View This Entry
+                           </button>
+                         </div>
                        </div>
                      ))}
                    </div>
@@ -789,13 +949,38 @@ export function FormSubmissionsTable() {
                  {/* Adding Material */}
                  {selectedSubmission.adding_material && selectedSubmission.adding_material.length > 0 && (
                    <div>
-                     <h4 className="text-md font-medium text-black mb-2">Adding Material</h4>
+                     <div className="flex justify-between items-center mb-2">
+                       <h4 className="text-md font-medium text-black">Adding Material</h4>
+                       <button
+                         onClick={() => {
+                           setSelectedSubmission(null);
+                           setDynamicTable('adding_material');
+                           setActiveFilter('adding_material');
+                           setHighlightedEntryId(null);
+                         }}
+                         className="text-xs bg-purple-100 text-purple-800 px-2 py-1 rounded hover:bg-purple-200 transition-colors"
+                         title="View all adding material entries in table"
+                       >
+                         View All in Table
+                       </button>
+                     </div>
                      {selectedSubmission.adding_material.map((material) => (
                        <div key={material.bin_id} className="bg-gray-50 p-3 rounded text-black">
-                         {material.greens_pounds && <p><strong>Greens (lbs):</strong> {material.greens_pounds}</p>}
-                         {material.greens_gallons && <p><strong>Greens (gallons):</strong> {material.greens_gallons}</p>}
-                         {material.browns_gallons && <p><strong>Browns (gallons):</strong> {material.browns_gallons}</p>}
-                         {material.red_line && <p><strong>At Red Line:</strong> {material.red_line ? 'Yes' : 'No'}</p>}
+                         <div className="flex justify-between items-start mb-2">
+                           <div className="flex-1">
+                             {material.greens_pounds && <p><strong>Greens (lbs):</strong> {material.greens_pounds}</p>}
+                             {material.greens_gallons && <p><strong>Greens (gallons):</strong> {material.greens_gallons}</p>}
+                             {material.browns_gallons && <p><strong>Browns (gallons):</strong> {material.browns_gallons}</p>}
+                             {material.red_line && <p><strong>At Red Line:</strong> {material.red_line ? 'Yes' : 'No'}</p>}
+                           </div>
+                           <button
+                             onClick={() => navigateToSpecificEntry('adding_material', material.bin_id)}
+                             className="text-xs bg-purple-100 text-purple-800 px-2 py-1 rounded hover:bg-purple-200 transition-colors ml-2"
+                             title="View this specific adding material entry in table"
+                           >
+                             View This Entry
+                           </button>
+                         </div>
                        </div>
                      ))}
                    </div>
@@ -804,10 +989,35 @@ export function FormSubmissionsTable() {
                  {/* Finished Compost */}
                  {selectedSubmission.finished_compost && selectedSubmission.finished_compost.length > 0 && (
                    <div>
-                     <h4 className="text-md font-medium text-black mb-2">Finished Compost</h4>
+                     <div className="flex justify-between items-center mb-2">
+                       <h4 className="text-md font-medium text-black">Finished Compost</h4>
+                       <button
+                         onClick={() => {
+                           setSelectedSubmission(null);
+                           setDynamicTable('finished_compost');
+                           setActiveFilter('finished_compost');
+                           setHighlightedEntryId(null);
+                         }}
+                         className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded hover:bg-green-200 transition-colors"
+                         title="View all finished compost entries in table"
+                       >
+                         View All in Table
+                       </button>
+                     </div>
                      {selectedSubmission.finished_compost.map((compost) => (
                        <div key={compost.compost_id} className="bg-green-50 p-3 rounded border border-green-200 text-black">
-                         {compost.gallons_compost_taken && <p><strong>Gallons of Compost Taken:</strong> {compost.gallons_compost_taken}</p>}
+                         <div className="flex justify-between items-start mb-2">
+                           <div className="flex-1">
+                             {compost.gallons_compost_taken && <p><strong>Gallons of Compost Taken:</strong> {compost.gallons_compost_taken}</p>}
+                           </div>
+                           <button
+                             onClick={() => navigateToSpecificEntry('finished_compost', compost.compost_id)}
+                             className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded hover:bg-green-200 transition-colors ml-2"
+                             title="View this specific finished compost entry in table"
+                           >
+                             View This Entry
+                           </button>
+                         </div>
                        </div>
                      ))}
                    </div>
@@ -816,13 +1026,38 @@ export function FormSubmissionsTable() {
                  {/* Browns Bin */}
                  {selectedSubmission.browns_bin && selectedSubmission.browns_bin.length > 0 && (
                    <div>
-                     <h4 className="text-md font-medium text-black mb-2">Browns Bin</h4>
+                     <div className="flex justify-between items-center mb-2">
+                       <h4 className="text-md font-medium text-black">Browns Bin</h4>
+                       <button
+                         onClick={() => {
+                           setSelectedSubmission(null);
+                           setDynamicTable('browns_bin');
+                           setActiveFilter('browns_bin');
+                           setHighlightedEntryId(null);
+                         }}
+                         className="text-xs bg-amber-100 text-amber-800 px-2 py-1 rounded hover:bg-amber-200 transition-colors"
+                         title="View all browns bin entries in table"
+                       >
+                         View All in Table
+                       </button>
+                     </div>
                      {selectedSubmission.browns_bin.map((browns) => (
                        <div key={browns.browns_id} className="bg-amber-50 p-3 rounded border border-amber-200 text-black">
-                         {browns.bin_a_browns_gallons && <p><strong>Bin A Browns (gallons):</strong> {browns.bin_a_browns_gallons}</p>}
-                         {browns.bin_b_browns_gallons && <p><strong>Bin B Browns (gallons):</strong> {browns.bin_b_browns_gallons}</p>}
-                         {browns.bin_a_red_line && <p><strong>Bin A at Red Line:</strong> {browns.bin_a_red_line ? 'Yes' : 'No'}</p>}
-                         {browns.bin_b_red_line && <p><strong>Bin B at Red Line:</strong> {browns.bin_b_red_line ? 'Yes' : 'No'}</p>}
+                         <div className="flex justify-between items-start mb-2">
+                           <div className="flex-1">
+                             {browns.bin_a_browns_gallons && <p><strong>Bin A Browns (gallons):</strong> {browns.bin_a_browns_gallons}</p>}
+                             {browns.bin_b_browns_gallons && <p><strong>Bin B Browns (gallons):</strong> {browns.bin_b_browns_gallons}</p>}
+                             {browns.bin_a_red_line && <p><strong>Bin A at Red Line:</strong> {browns.bin_a_red_line ? 'Yes' : 'No'}</p>}
+                             {browns.bin_b_red_line && <p><strong>Bin B at Red Line:</strong> {browns.bin_b_red_line ? 'Yes' : 'No'}</p>}
+                           </div>
+                           <button
+                             onClick={() => navigateToSpecificEntry('browns_bin', browns.browns_id)}
+                             className="text-xs bg-amber-100 text-amber-800 px-2 py-1 rounded hover:bg-amber-200 transition-colors ml-2"
+                             title="View this specific browns bin entry in table"
+                           >
+                             View This Entry
+                           </button>
+                         </div>
                        </div>
                      ))}
                    </div>
@@ -831,13 +1066,38 @@ export function FormSubmissionsTable() {
                  {/* Moving Day */}
                  {selectedSubmission.moving_day && selectedSubmission.moving_day.length > 0 && (
                    <div>
-                     <h4 className="text-md font-medium text-black mb-2">Moving Day</h4>
+                     <div className="flex justify-between items-center mb-2">
+                       <h4 className="text-md font-medium text-black">Moving Day</h4>
+                       <button
+                         onClick={() => {
+                           setSelectedSubmission(null);
+                           setDynamicTable('moving_day');
+                           setActiveFilter('moving_day');
+                           setHighlightedEntryId(null);
+                         }}
+                         className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded hover:bg-blue-200 transition-colors"
+                         title="View all moving day entries in table"
+                       >
+                         View All in Table
+                       </button>
+                     </div>
                      {selectedSubmission.moving_day.map((moving) => (
                        <div key={moving.moving_id} className="bg-blue-50 p-3 rounded border border-blue-200 text-black">
-                         {moving.move_bin1_bin2 && <p>• Moved from Bin 1 to Bin 2</p>}
-                         {moving.move_bin2_bin3 && <p>• Moved from Bin 2 to Bin 3</p>}
-                         {moving.move_bin3_bin4 && <p>• Moved from Bin 3 to Bin 4</p>}
-                         {moving.move_bin4_steel_bins && <p>• Moved from Bin 4 to Steel Bins</p>}
+                         <div className="flex justify-between items-start mb-2">
+                           <div className="flex-1">
+                             {moving.move_bin1_bin2 && <p>• Moved from Bin 1 to Bin 2</p>}
+                             {moving.move_bin2_bin3 && <p>• Moved from Bin 2 to Bin 3</p>}
+                             {moving.move_bin3_bin4 && <p>• Moved from Bin 3 to Bin 4</p>}
+                             {moving.move_bin4_steel_bins && <p>• Moved from Bin 4 to Steel Bins</p>}
+                           </div>
+                           <button
+                             onClick={() => navigateToSpecificEntry('moving_day', moving.moving_id)}
+                             className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded hover:bg-blue-200 transition-colors ml-2"
+                             title="View this specific moving day entry in table"
+                           >
+                             View This Entry
+                           </button>
+                         </div>
                        </div>
                      ))}
                    </div>
@@ -846,14 +1106,39 @@ export function FormSubmissionsTable() {
                  {/* Issues */}
                  {selectedSubmission.issues && selectedSubmission.issues.length > 0 && (
                    <div>
-                     <h4 className="text-md font-medium text-black mb-2">Issues Reported</h4>
+                     <div className="flex justify-between items-center mb-2">
+                       <h4 className="text-md font-medium text-black">Issues Reported</h4>
+                       <button
+                         onClick={() => {
+                           setSelectedSubmission(null);
+                           setDynamicTable('issues');
+                           setActiveFilter('issues');
+                           setHighlightedEntryId(null);
+                         }}
+                         className="text-xs bg-red-100 text-red-800 px-2 py-1 rounded hover:bg-red-200 transition-colors"
+                         title="View all issues in table"
+                       >
+                         View All in Table
+                       </button>
+                     </div>
                      {selectedSubmission.issues.map((issue) => (
                        <div key={issue.issue_id} className="bg-red-50 p-3 rounded border border-red-200 text-black">
-                         {issue.broken_tools && <p>• Broken tools</p>}
-                         {issue.bin_holes && <p>• Bin holes</p>}
-                         {issue.bad_odors && <p>• Bad odors</p>}
-                         {issue.fruit_flies_mice_other_vectors && <p>• Fruit flies/mice/other vectors</p>}
-                         {issue.other && <p>• Other: {issue.other}</p>}
+                         <div className="flex justify-between items-start mb-2">
+                           <div className="flex-1">
+                             {issue.broken_tools && <p>• Broken tools</p>}
+                             {issue.bin_holes && <p>• Bin holes</p>}
+                             {issue.bad_odors && <p>• Bad odors</p>}
+                             {issue.fruit_flies_mice_other_vectors && <p>• Fruit flies/mice/other vectors</p>}
+                             {issue.other && <p>• Other: {issue.other}</p>}
+                           </div>
+                           <button
+                             onClick={() => navigateToSpecificEntry('issues', issue.issue_id)}
+                             className="text-xs bg-red-100 text-red-800 px-2 py-1 rounded hover:bg-red-200 transition-colors ml-2"
+                             title="View this specific issue in table"
+                           >
+                             View This Entry
+                           </button>
+                         </div>
                        </div>
                      ))}
                    </div>
@@ -862,31 +1147,56 @@ export function FormSubmissionsTable() {
                  {/* Contamination/Litter */}
                  {selectedSubmission.litter && selectedSubmission.litter.length > 0 && (
                    <div>
-                     <h4 className="text-md font-medium text-black mb-2">Contamination Assessment</h4>
+                     <div className="flex justify-between items-center mb-2">
+                       <h4 className="text-md font-medium text-black">Contamination Assessment</h4>
+                       <button
+                         onClick={() => {
+                           setSelectedSubmission(null);
+                           setDynamicTable('contamination');
+                           setActiveFilter('contamination');
+                           setHighlightedEntryId(null);
+                         }}
+                         className="text-xs bg-orange-100 text-orange-800 px-2 py-1 rounded hover:bg-orange-200 transition-colors"
+                         title="View all contamination entries in table"
+                       >
+                         View All in Table
+                       </button>
+                     </div>
                      {selectedSubmission.litter.map((litter) => (
                        <div key={litter.litter_id} className="bg-orange-50 p-3 rounded border border-orange-200 text-black">
-                         <div className="mb-2">
-                           <strong>Contaminated Bins:</strong>
-                           <div className="ml-4">
-                             {litter.bin_1_contaminated && <p>• Bin 1</p>}
-                             {litter.bin_2_contaminated && <p>• Bin 2</p>}
-                             {litter.bin_3_contaminated && <p>• Bin 3</p>}
-                             {litter.bin_4_contaminated && <p>• Bin 4</p>}
+                         <div className="flex justify-between items-start mb-2">
+                           <div className="flex-1">
+                             <div className="mb-2">
+                               <strong>Contaminated Bins:</strong>
+                               <div className="ml-4">
+                                 {litter.bin_1_contaminated && <p>• Bin 1</p>}
+                                 {litter.bin_2_contaminated && <p>• Bin 2</p>}
+                                 {litter.bin_3_contaminated && <p>• Bin 3</p>}
+                                 {litter.bin_4_contaminated && <p>• Bin 4</p>}
+                               </div>
+                             </div>
+                             
+                             <div className="mb-2">
+                               <strong>Contamination Types:</strong>
+                               <div className="ml-4">
+                                 {litter.plastic_trash && <p>• Plastic trash</p>}
+                                 {litter.food_stickers && <p>• Food stickers</p>}
+                                 {litter.prohibited_organics && <p>• Prohibited organics (meat, bones, dairy, etc.)</p>}
+                                 {litter.other_trash && <p>• Other: {litter.other_trash}</p>}
+                               </div>
+                             </div>
+                             
+                             <div>
+                               <strong>Contamination Removed:</strong> {litter.contamination_removed ? 'Yes' : 'No'}
+                             </div>
                            </div>
-                         </div>
-                         
-                         <div className="mb-2">
-                           <strong>Contamination Types:</strong>
-                           <div className="ml-4">
-                             {litter.plastic_trash && <p>• Plastic trash</p>}
-                             {litter.food_stickers && <p>• Food stickers</p>}
-                             {litter.prohibited_organics && <p>• Prohibited organics (meat, bones, dairy, etc.)</p>}
-                             {litter.other_trash && <p>• Other: {litter.other_trash}</p>}
-                           </div>
-                         </div>
-                         
-                         <div>
-                           <strong>Contamination Removed:</strong> {litter.contamination_removed ? 'Yes' : 'No'}
+                           <button
+                             onClick={() => navigateToSpecificEntry('contamination', litter.litter_id)}
+                             className="text-xs bg-orange-100 text-orange-800 px-2 py-1 rounded hover:bg-orange-200 transition-colors ml-2"
+                             title="View this specific contamination entry in table"
+                           >
+                             View This Entry
+                           </button>
                          </div>
                        </div>
                      ))}

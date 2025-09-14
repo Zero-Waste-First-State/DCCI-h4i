@@ -31,7 +31,12 @@ interface FormSubmission {
   } | null;
 }
 
-export function ContaminationTable() {
+interface ContaminationTableProps {
+  highlightedEntryId?: number | null;
+  onEntryHighlighted?: (id: number | null) => void;
+}
+
+export function ContaminationTable({ highlightedEntryId, onEntryHighlighted }: ContaminationTableProps = {}) {
   const [contaminations, setContaminations] = useState<ContaminationRecord[]>([]);
   const [submissions, setSubmissions] = useState<FormSubmission[]>([]);
   const [loading, setLoading] = useState(true);
@@ -53,6 +58,20 @@ export function ContaminationTable() {
   useEffect(() => {
     fetchData();
   }, []);
+
+  // Auto-open details modal for highlighted entry
+  useEffect(() => {
+    if (highlightedEntryId && contaminations.length > 0) {
+      const targetContamination = contaminations.find(c => c.litter_id === highlightedEntryId);
+      if (targetContamination) {
+        setSelectedContamination(targetContamination);
+        // Clear the highlight after opening
+        if (onEntryHighlighted) {
+          onEntryHighlighted(null);
+        }
+      }
+    }
+  }, [highlightedEntryId, contaminations, onEntryHighlighted]);
 
   const showResolveConfirmation = (contamination: ContaminationRecord) => {
     setContaminationToResolve(contamination);

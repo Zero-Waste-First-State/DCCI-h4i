@@ -22,6 +22,7 @@ interface DayDetails {
   date: string;
   submissions: Array<{
     id: number;
+    submissionId: number;
     time: string;
     volunteer: string;
     site: string;
@@ -208,9 +209,10 @@ export function DailyCalendar() {
 
         dayDetails.submissions.push({
           id: submission.submission_id,
+          submissionId: submission.submission_id,
           time: new Date(submission.timestamp).toLocaleTimeString(),
           volunteer: `${submission.first_name} ${submission.last_name}`,
-          site: submission.Site?.site_name || `Site ${submission.site_id}`,
+          site: (submission.Site as any)?.site_name || `Site ${submission.site_id}`,
           tasks
         });
       });
@@ -373,6 +375,7 @@ export function DailyCalendar() {
                         <div>
                           <div className="font-medium text-gray-900">{submission.volunteer}</div>
                           <div className="text-sm text-gray-600">{submission.site}</div>
+                          <div className="text-xs text-gray-500">ID: {submission.submissionId}</div>
                         </div>
                         <div className="text-sm text-gray-500">{submission.time}</div>
                       </div>
