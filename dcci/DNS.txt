@@ -20,3 +20,12 @@ Type: TXT
 Name: _dmarc
 Value: v=DMARC1; p=none;
 TTL: Auto
+
+Vercel
+Type: CNAME
+Name: h4i
+Value: b4c69a77e3fe6efe.vercel-dns-017.com
+
+Nameservers:
+ns1.vercel-dns.com
+ns2.vercel-dns.com

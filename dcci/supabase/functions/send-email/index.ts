@@ -21,7 +21,7 @@ serve(async (req) => {
 
   try {
     // Get the request body
-    const { to, subject, html, from = 'onboarding@resend.dev' }: EmailRequest = await req.json();
+    const { to, subject, html, from = 'alerts@plasticfreedelaware.org' }: EmailRequest = await req.json();
 
     // Validate required fields
     if (!to || !subject || !html) {

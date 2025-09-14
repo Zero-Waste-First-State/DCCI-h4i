@@ -14,7 +14,7 @@ async function testResendDirect() {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        from: 'onboarding@resend.dev',
+        from: 'alerts@plasticfreedelaware.org',
         to: 'manuelmena8@gmail.com',
         subject: 'Test from Node.js',
         html: '<p>This is a test email sent directly from Node.js!</p>'
