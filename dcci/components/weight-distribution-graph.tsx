@@ -168,7 +168,7 @@ export function WeightDistributionGraph() {
           <select
             value={selectedSite || ''}
             onChange={(e) => setSelectedSite(Number(e.target.value))}
-            className="px-3 py-1 border border-gray-300 rounded-md text-sm"
+            className="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-900 bg-white hover:bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors shadow-sm"
             title="Select site to view weight distribution"
             aria-label="Select site to view weight distribution"
           >
