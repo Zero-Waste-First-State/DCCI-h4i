@@ -149,10 +149,10 @@ export function PDFManager() {
   return (
     <div className="space-y-8">
       {/* Upload Section */}
-      <div className="bg-white border border-gray-200 rounded-xl shadow-sm p-6">
+      <div className="bg-earthyBlue border border-gray-200 rounded-xl shadow-sm p-6">
         <div className="mb-4">
           <h3 className="text-xl font-semibold text-gray-900 mb-2">Upload PDF</h3>
-          <p className="text-gray-600">Select a PDF file to upload to the DNREC storage bucket</p>
+          <p className="text-white">Select a PDF file to upload to the DNREC storage bucket</p>
         </div>
         <div>
           <Input
@@ -167,10 +167,10 @@ export function PDFManager() {
       </div>
 
       {/* PDF List */}
-      <div className="bg-white border border-gray-200 rounded-xl shadow-sm p-6">
+      <div className="bg-earthyLightGreen border border-gray-200 rounded-xl shadow-sm p-6">
         <div className="mb-6">
           <h3 className="text-xl font-semibold text-gray-900 mb-2">PDF Documents ({files.length})</h3>
-          <p className="text-gray-600">Manage your PDF files in the DNREC storage bucket</p>
+          <p className="text-white">Manage your PDF files in the DNREC storage bucket</p>
         </div>
         {files.length === 0 ? (
           <div className="text-center py-12">
@@ -186,17 +186,17 @@ export function PDFManager() {
             {files.map((file) => (
               <div
                 key={file.id}
-                className="flex items-center justify-between p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+                className="flex items-center justify-between p-4 border border-earthyLightGreen rounded-lg hover:bg-earthyGreen transition-colors"
               >
                 <div className="flex items-center space-x-4">
-                  <div className="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
+                  <div className="w-10 h-10 bg-white rounded-lg flex items-center justify-center">
                     <svg className="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                     </svg>
                   </div>
                   <div>
                     <h4 className="font-medium text-gray-900">{file.name}</h4>
-                    <p className="text-sm text-gray-500">
+                    <p className="text-sm text-white">
                       {formatFileSize(file.size)} • {new Date(file.created_at).toLocaleDateString()}
                     </p>
                   </div>

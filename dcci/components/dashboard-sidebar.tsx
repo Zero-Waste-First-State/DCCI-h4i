@@ -41,9 +41,9 @@ export function DashboardSidebar({ user }: SidebarProps) {
   ];
 
   return (
-    <div className="w-64 bg-gray-800 border-r border-blue-500 min-h-screen">
+    <div className="w-64 bg-earthyGreen border-r border-blue-500 min-h-screen">
       {/* Logo/Header */}
-      <div className="p-4 border-b border-gray-700">
+      <div className="p-4 border-b border-earthyGreen">
         <div className="w-8 h-8 mb-2 rounded overflow-hidden">
           <Image 
             src="/pfd-logo.jpg" 
@@ -66,8 +66,8 @@ export function DashboardSidebar({ user }: SidebarProps) {
               href={item.href}
               className={`flex items-center px-4 py-3 text-sm font-medium transition-colors ${
                 isActive
-                  ? "bg-gray-700 text-white border-r-2 border-blue-500"
-                  : "text-gray-300 hover:bg-gray-700 hover:text-white"
+                  ? "bg-earthyBlue text-white border-r-2 border-blue-500"
+                  : "text-white hover:bg-gray-700 hover:text-white"
               }`}
             >
               <span className="mr-3 text-lg">{item.icon}</span>
@@ -78,16 +78,16 @@ export function DashboardSidebar({ user }: SidebarProps) {
       </nav>
 
       {/* External Links */}
-      <div className="mt-8 border-t border-gray-700 pt-4">
+      <div className="mt-8 border-t border-earthyGreen pt-4">
         <div className="px-4 mb-2">
-          <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider">External</h3>
+          <h3 className="text-xs font-semibold text-white uppercase tracking-wider">External</h3>
         </div>
         {externalLinks.map((item) => (
           item.name === "Back to Website" ? (
             <button
               key={item.name}
               onClick={handleBackToWebsite}
-              className="flex items-center px-4 py-3 text-sm font-medium text-gray-300 hover:bg-gray-700 hover:text-white transition-colors w-full text-left"
+              className="flex items-center px-4 py-3 text-sm font-medium text-white hover:bg-gray-700 hover:text-white transition-colors w-full text-left"
             >
               <span className="mr-3 text-lg">{item.icon}</span>
               {item.name}

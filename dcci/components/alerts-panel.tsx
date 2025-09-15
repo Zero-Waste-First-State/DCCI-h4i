@@ -195,7 +195,7 @@ export function AlertsPanel() {
         issuesResult.data.forEach((issue: any) => {
           const submission = submissionsResult.data?.find(s => s.submission_id === issue.submission_id);
           if (submission) {
-            const siteName = submission.Site?.site_name || `Site ${submission.site_id}`;
+            const siteName = submission.Site[0]?.site_name || `Site ${submission.site_id}`;
             const userName = `${submission.first_name} ${submission.last_name}`;
             const dateTime = new Date(submission.timestamp).toLocaleString();
 
@@ -228,7 +228,7 @@ export function AlertsPanel() {
         contaminationResult.data.forEach((contamination: any) => {
           const submission = submissionsResult.data?.find(s => s.submission_id === contamination.submission_id);
           if (submission) {
-            const siteName = submission.Site?.site_name || `Site ${submission.site_id}`;
+            const siteName = submission.Site[0]?.site_name || `Site ${submission.site_id}`;
             const userName = `${submission.first_name} ${submission.last_name}`;
             const dateTime = new Date(submission.timestamp).toLocaleString();
 
@@ -279,7 +279,7 @@ export function AlertsPanel() {
 
   if (loading) {
     return (
-      <div className="bg-white shadow rounded-lg">
+      <div className="bg-earthyBrown shadow rounded-lg">
         <div className="px-6 py-4 border-b border-gray-200">
           <h3 className="text-lg font-medium text-gray-900">New Alerts</h3>
         </div>
@@ -291,9 +291,9 @@ export function AlertsPanel() {
   }
 
   return (
-    <div className="bg-white shadow rounded-lg">
-      <div className="px-6 py-4 border-b border-gray-200">
-        <h3 className="text-lg font-medium text-gray-900">New Alerts</h3>
+    <div className="bg-earthyBrown">
+      <div className="px-6 py-4 border-b border-earthyBrown">
+        <h3 className="text-lg font-medium text-white">New Alerts</h3>
       </div>
       <div className="p-6 space-y-4">
         {alerts.length === 0 ? (

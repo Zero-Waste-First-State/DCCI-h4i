@@ -52,7 +52,7 @@ export function RecentActivity() {
       const activityRecords: ActivityRecord[] = [];
       
       submissions?.forEach((submission) => {
-        const siteName = submission.Site?.site_name || `Site ${submission.site_id}`;
+        const siteName = submission.Site[0]?.site_name || `Site ${submission.site_id}`;
         const userName = `${submission.first_name} ${submission.last_name}`;
         const dateTime = new Date(submission.timestamp).toLocaleString();
 
@@ -138,12 +138,12 @@ export function RecentActivity() {
   }
 
   return (
-    <div className="bg-white shadow rounded-lg h-full flex flex-col">
-      <div className="px-6 py-4 border-b border-gray-200">
+    <div className="bg-earthyLightBrown shadow rounded-lg h-full flex flex-col">
+      <div className="px-6 py-4 border-b border-black">
         <h3 className="text-lg font-medium text-gray-900">Recent Activity</h3>
       </div>
       <div className="flex-1 overflow-x-auto">
-        <table className="min-w-full divide-y divide-gray-200" style={{ height: '100%' }}>
+        <table className="min-w-full divide-y divide-black" style={{ height: '100%' }}>
           <thead className="bg-gray-50">
             <tr>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -160,16 +160,16 @@ export function RecentActivity() {
               </th>
             </tr>
           </thead>
-          <tbody className="bg-white divide-y divide-gray-200">
+          <tbody className="bg-white divide-y divide-black">
             {activities.map((activity) => (
               <tr key={activity.id} className="hover:bg-gray-50">
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                <td className="px-6 py-4 whitespace-nowrap text-sm text-earthyLightGreen font-semibold">
                   {activity.activity}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                   {activity.date_time}
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-semibold">
                   {activity.site}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">

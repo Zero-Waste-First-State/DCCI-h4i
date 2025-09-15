@@ -692,15 +692,15 @@ export function FormSubmissionsTable() {
         ) : (
           <>
              {/* Submissions Table */}
-       <div className="bg-white shadow rounded-lg overflow-hidden">
-         <div className="px-6 py-4 border-b border-gray-200">
+       <div className="bg-earthyBrown shadow rounded-lg overflow-hidden">
+         <div className="px-6 py-4 border-b border-earthyBrown">
            <div className="flex justify-between items-center">
              <div className="flex items-center space-x-4">
                <h2 className="text-xl font-semibold text-gray-900">Form Submissions</h2>
                <button
                  onClick={handleDryRun}
                  disabled={loading || autoDeleting}
-                 className="bg-yellow-600 hover:bg-yellow-700 disabled:bg-yellow-400 text-white px-3 py-1 rounded-md text-sm font-medium transition-colors"
+                 className="bg-earthyLightBrown hover:bg-earthyLightBrown disabled:bg-yellow-400 text-white px-3 py-1 rounded-md text-sm font-medium transition-colors"
                  title="Check which submissions would be deleted and proceed with deletion if desired"
                >
                  {autoDeleting ? 'Checking...' : 'Clean Up Empty Submissions'}

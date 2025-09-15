@@ -64,7 +64,7 @@ export default function DnrecReportButton() {
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-end">
         <div className="flex flex-col space-y-2">
-          <label htmlFor="year-input" className="text-sm font-medium text-gray-700">
+          <label htmlFor="year-input" className="text-sm font-medium text-white">
             Year
           </label>
           <input
@@ -78,14 +78,14 @@ export default function DnrecReportButton() {
         </div>
         
         <div className="flex flex-col space-y-2">
-          <label htmlFor="site-select" className="text-sm font-medium text-gray-700">
+          <label htmlFor="site-select" className="text-sm font-medium text-white">
             Site
           </label>
           <select
             id="site-select"
             value={selectedSite}
             onChange={(e) => setSelectedSite(e.target.value)}
-            className="border border-gray-300 px-3 py-2 rounded-md w-48 text-gray-900 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+            className="border border-gray-300 px-3 py-2 rounded-md w-48 text-black bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
           >
             <option value="total">All Sites (Total)</option>
             {sites.map((site) => (
@@ -99,14 +99,14 @@ export default function DnrecReportButton() {
         <button
           onClick={handleClick}
           disabled={!year}
-          className="bg-dcciPrettyPink-600 text-white px-6 py-2 rounded-md font-semibold hover:bg-dcciPrettyPink-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors focus:ring-2 focus:ring-dcciPrettyPink-500 focus:ring-offset-2"
+          className="bg-earthyGreen text-white px-6 py-2 rounded-md font-semibold hover:bg-dcciPrettyPink-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors focus:ring-2 focus:ring-dcciPrettyPink-500 focus:ring-offset-2"
         >
           Generate Report
         </button>
       </div>
       
       {!year && (
-        <p className="text-sm text-gray-500 italic">
+        <p className="text-sm text-white italic">
           Please enter a year to generate the DNREC report
         </p>
       )}

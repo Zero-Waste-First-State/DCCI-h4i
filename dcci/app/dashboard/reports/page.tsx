@@ -26,10 +26,10 @@ export default async function ReportsPage() {
           </div>
 
           {/* DNREC Report Generator */}
-          <div className="bg-white border border-gray-200 rounded-xl shadow-sm p-6 mb-8">
+          <div className="bg-earthyBrown border border-gray-200 rounded-xl shadow-sm p-6 mb-8">
             <div className="mb-4">
               <h3 className="text-xl font-semibold text-gray-900 mb-2">Generate DNREC Report</h3>
-              <p className="text-gray-600">Generate official DNREC compliance reports by year</p>
+              <p className="text-white">Generate official DNREC compliance reports by year</p>
             </div>
             <DnrecReportButton />
           </div>

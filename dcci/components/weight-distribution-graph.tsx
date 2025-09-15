@@ -162,13 +162,13 @@ export function WeightDistributionGraph() {
 
   return (
     <div className="bg-white shadow rounded-lg">
-      <div className="px-6 py-4 border-b border-gray-200">
+      <div className="px-6 py-4 border-b border-white">
         <div className="flex justify-between items-center">
           <h3 className="text-lg font-medium text-gray-900">{selectedSiteName}</h3>
           <select
             value={selectedSite || ''}
             onChange={(e) => setSelectedSite(Number(e.target.value))}
-            className="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-900 bg-white hover:bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors shadow-sm"
+            className="px-4 py-2 border border-white rounded-lg text-sm font-medium text-gray-900 bg-white hover:bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors shadow-sm"
             title="Select site to view weight distribution"
             aria-label="Select site to view weight distribution"
           >
