@@ -5,7 +5,7 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
-// Volunteer form utilities
+// User form utilities
 export interface FormData {
   site: number;
   firstName: string;
@@ -48,10 +48,10 @@ export function createFormDataURL(formData: FormData, taskPath?: string): string
   });
 
   if (taskPath) {
-    return `/volunteer-form/task-selection/${taskPath}?${params.toString()}`;
+    return `/compost-form/task-selection/${taskPath}?${params.toString()}`;
   }
   
-  return `/volunteer-form/task-selection?${params.toString()}`;
+  return `/compost-form/task-selection?${params.toString()}`;
 }
 
 export function getNextTask(currentTask: string, allTasks: string[]): string | null {

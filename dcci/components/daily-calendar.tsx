@@ -24,7 +24,7 @@ interface DayDetails {
     id: number;
     submissionId: number;
     time: string;
-    volunteer: string;
+    user: string;
     site: string;
     tasks: string[];
   }>;
@@ -211,7 +211,7 @@ export function DailyCalendar() {
           id: submission.submission_id,
           submissionId: submission.submission_id,
           time: new Date(submission.timestamp).toLocaleTimeString(),
-          volunteer: `${submission.first_name} ${submission.last_name}`,
+          user: `${submission.first_name} ${submission.last_name}`,
           site: (submission.Site as any)?.site_name || `Site ${submission.site_id}`,
           tasks
         });
@@ -373,7 +373,7 @@ export function DailyCalendar() {
                     <div key={submission.id} className="border border-gray-200 rounded-lg p-4">
                       <div className="flex justify-between items-start mb-2">
                         <div>
-                          <div className="font-medium text-gray-900">{submission.volunteer}</div>
+                          <div className="font-medium text-gray-900">{submission.user}</div>
                           <div className="text-sm text-gray-600">{submission.site}</div>
                           <div className="text-xs text-gray-500">ID: {submission.submissionId}</div>
                         </div>

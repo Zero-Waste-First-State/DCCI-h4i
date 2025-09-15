@@ -202,7 +202,7 @@ export function EmailRecipientsManager() {
           <h3 className="text-xl font-semibold text-gray-900 mb-4">Alert Emails</h3>
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
             <p className="text-sm text-blue-700">
-              All recipients in this list will receive email alerts when volunteers report contamination or site issues.
+              All recipients in this list will receive email alerts when users report contamination or site issues.
             </p>
           </div>
         </div>

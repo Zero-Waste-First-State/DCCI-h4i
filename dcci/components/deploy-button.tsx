@@ -5,7 +5,7 @@ export function DeployButton() {
   return (
     <>
       <Link
-        href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fvercel%2Fnext.js%2Ftree%2Fcanary%2Fexamples%2Fwith-supabase&project-name=nextjs-with-supabase&repository-name=nextjs-with-supabase&demo-title=nextjs-with-supabase&demo-description=This+starter+configures+Supabase+Auth+to+use+cookies%2C+making+the+user%27s+session+available+throughout+the+entire+Next.js+app+-+Client+Components%2C+Server+Components%2C+Route+Handlers%2C+Server+Actions+and+Middleware.&demo-url=https%3A%2F%2Fdemo-nextjs-with-supabase.vercel.app%2F&external-id=https%3A%2F%2Fgithub.com%2Fvercel%2Fnext.js%2Ftree%2Fcanary%2Fexamples%2Fwith-supabase&demo-image=https%3A%2F%2Fdemo-nextjs-with-supabase.vercel.app%2Fopengraph-image.png"
+        href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FJOMaMe%2Fdcci-h4i&project-name=dcci-h4i&repository-name=dcci-h4i&demo-title=DCCI+H4I+Compost+Management+System&demo-description=A+comprehensive+compost+management+system+for+tracking+user+activities%2C+compost+data%2C+and+generating+reports+for+the+DCCI+Hack+for+Impact+project.&demo-url=&external-id=https%3A%2F%2Fgithub.com%2FJOMaMe%2Fdcci-h4i&demo-image="
         target="_blank"
       >
         <Button className="flex items-center gap-2" size="sm">

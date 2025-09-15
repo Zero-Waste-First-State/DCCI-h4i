@@ -72,7 +72,7 @@ export function createStaffNotificationEmail(formData: any) {
             <p style="margin: 0; color: #856404;"><strong>Submission Details:</strong></p>
             <ul style="margin: 10px 0 0 0; padding-left: 20px; color: #333;">
               <li><strong>Site:</strong> ${formData.siteName}</li>
-              <li><strong>Volunteer:</strong> ${formData.firstName} ${formData.lastName}</li>
+              <li><strong>User:</strong> ${formData.firstName} ${formData.lastName}</li>
               <li><strong>Email:</strong> ${formData.email}</li>
               <li><strong>Task Type:</strong> ${taskTypeMap[formData.selectedTask] || formData.selectedTask}</li>
               <li><strong>Submission Date:</strong> ${new Date().toLocaleDateString()}</li>

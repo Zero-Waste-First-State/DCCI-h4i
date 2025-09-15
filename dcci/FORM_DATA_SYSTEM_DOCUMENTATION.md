@@ -1,8 +1,8 @@
-# Volunteer Form Data System Documentation
+# User Form Data System Documentation
 
 ## Overview
 
-This document explains the architecture and implementation of the volunteer form data system in the DCCI application. The system manages multi-step form data collection for various composting tasks while maintaining data persistence across page navigation.
+This document explains the architecture and implementation of the user form data system in the DCCI application. The system manages multi-step form data collection for various composting tasks while maintaining data persistence across page navigation.
 
 ## Architecture Overview
 
@@ -19,7 +19,7 @@ The application uses a **hybrid storage approach** combining URL parameters and 
 2. **localStorage (Task-Specific Data)**
    - **Purpose**: Stores detailed task-specific form data
    - **Keys**: 
-     - `volunteer_form_${siteId}` - Basic volunteer info
+     - `user_form_${siteId}` - Basic user info
      - `task_${taskType}_${submissionId}` - Task-specific data
    - **Persistence**: Survives page refreshes, cleared on submission
 
@@ -34,21 +34,21 @@ localStorage: -    localStorage: +    localStorage: + localStorage: +
 
 ### Step-by-Step Flow
 
-1. **Site Selection** (`/volunteer-form`)
+1. **Site Selection** (`/compost-form`)
    - User selects a composting site
    - Data passed via URL to task selection
 
-2. **Task Selection** (`/volunteer-form/task-selection`)
+2. **Task Selection** (`/compost-form/task-selection`)
    - User enters name and selects task
    - Basic info saved to localStorage
    - All data passed via URL to specific task
 
-3. **Task Form** (`/volunteer-form/task-selection/{task}`)
+3. **Task Form** (`/compost-form/task-selection/{task}`)
    - Receives core data via URL
    - Loads/saves task-specific data to localStorage
    - Validates and collects task-specific information
 
-4. **Submit** (`/volunteer-form/submit`)
+4. **Submit** (`/compost-form/submit`)
    - Combines URL data and localStorage data
    - Saves to database
    - Clears localStorage
@@ -81,7 +81,7 @@ createFormDataURL(formData: FormData, taskPath?: string): string
 
 ### 3. Task Selection (`components/task-selection.tsx`)
 - Collects name and task choice
-- **localStorage**: Saves volunteer info (`volunteer_form_${siteId}`)
+- **localStorage**: Saves user info (`user_form_${siteId}`)
 - **URL**: Passes all data to task-specific page
 
 ### 4. Task Components (e.g., `measuring-bin.tsx`)
@@ -91,7 +91,7 @@ createFormDataURL(formData: FormData, taskPath?: string): string
   - Saves task data on every change
   - Key: `task_${taskType}_${submissionId}`
 
-### 5. Submit Page (`app/volunteer-form/submit/page.tsx`)
+### 5. Submit Page (`app/compost-form/submit/page.tsx`)
 - **URL**: Receives all core form data
 - **localStorage**: Loads task-specific data
 - **Database**: Saves everything and clears localStorage
@@ -101,7 +101,7 @@ createFormDataURL(formData: FormData, taskPath?: string): string
 The system saves data to multiple Supabase tables:
 
 ### Main Tables
-- **Form Submission**: Core volunteer information
+- **Form Submission**: Core user information
 - **Measurements**: Measuring bin task data
 - **Bin 1 (Lasagna Layer) / Bin 2**: Adding material task data
 - **Moving Day**: Moving bins task data
@@ -200,7 +200,7 @@ export default function YourTask({ searchParams }: YourTaskProps) {
 
     setMessage("");
     // Navigate to final submission
-    router.push(`/volunteer-form/submit?${searchParams.toString()}`);
+    router.push(`/compost-form/submit?${searchParams.toString()}`);
   };
 
   const handleBack = () => {
@@ -213,7 +213,7 @@ export default function YourTask({ searchParams }: YourTaskProps) {
       tasks: formData.tasks,
       submissionId: formData.submissionId
     });
-    router.push(`/volunteer-form/task-selection?${params.toString()}`);
+    router.push(`/compost-form/task-selection?${params.toString()}`);
   };
 
   const updateTaskData = (field: keyof YourTaskData, value: string) => {
@@ -276,7 +276,7 @@ export default function YourTask({ searchParams }: YourTaskProps) {
 
 ### Step 3: Create Page Route
 
-Create `app/volunteer-form/task-selection/your-task/page.tsx`:
+Create `app/compost-form/task-selection/your-task/page.tsx`:
 
 ```typescript
 "use client";
@@ -305,7 +305,7 @@ const taskOptions = [
 
 ### Step 5: Update Submit Page
 
-Add your task handling in the switch statement in `app/volunteer-form/submit/page.tsx`:
+Add your task handling in the switch statement in `app/compost-form/submit/page.tsx`:
 
 ```typescript
 case 'your_task':
@@ -385,7 +385,7 @@ export const taskPathMap: Record<string, string> = {
 ## File Structure Reference
 
 ```
-app/volunteer-form/
+app/compost-form/
 ├── page.tsx                    # Site selection
 ├── task-selection/
 │   ├── page.tsx               # Task selection
@@ -403,7 +403,7 @@ app/volunteer-form/
     └── page.tsx               # Final submission
 
 components/
-├── volunteer-form.tsx         # Site selection logic
+├── volunteer-form.tsx         # Site selection logic (functional component name)
 ├── task-selection.tsx         # Task selection form
 ├── adding-material.tsx        # Task components
 ├── measuring-bin.tsx
@@ -415,4 +415,4 @@ lib/
 └── utils.ts                  # Data management utilities
 ```
 
-This documentation should help future maintainers understand the system architecture and easily add new tasks to the volunteer form system. 
+This documentation should help future maintainers understand the system architecture and easily add new tasks to the user form system. 

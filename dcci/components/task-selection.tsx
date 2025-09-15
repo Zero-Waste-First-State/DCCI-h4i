@@ -179,7 +179,7 @@ export default function TaskSelection({ siteId }: TaskSelectionProps) {
             }}
           />
           <p style={{ fontSize: "14px", color: COLORS.grayText, marginTop: "5px", fontFamily: "PT Sans, sans-serif" }}>
-            Used to uniquely identify volunteers with similar names
+            Used to uniquely identify users with similar names
           </p>
         </div>
 
