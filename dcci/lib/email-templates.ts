@@ -85,7 +85,7 @@ export function createStaffNotificationEmail(formData: any) {
           </p>
           
           <div style="text-align: center; margin: 30px 0;">
-            <a href="${process.env.NEXT_PUBLIC_SITE_URL || 'https://h4i.plasticfreedelaware.org'}/protected" 
+            <a href="https://h4i.plasticfreedelaware.org/protected" 
                style="background-color: #2c5530; color: white; padding: 12px 24px; text-decoration: none; border-radius: 5px; display: inline-block;">
               View in Dashboard
             </a>
@@ -132,7 +132,7 @@ export function createContaminationAlertEmail(formData: any) {
           </div>
           
           <div style="text-align: center; margin: 30px 0;">
-            <a href="${process.env.NEXT_PUBLIC_SITE_URL || 'https://h4i.plasticfreedelaware.org'}/protected" 
+            <a href="https://h4i.plasticfreedelaware.org/protected" 
                style="background-color: #dc3545; color: white; padding: 12px 24px; text-decoration: none; border-radius: 5px; display: inline-block;">
               View in Dashboard
             </a>
@@ -179,7 +179,7 @@ export function createIssueAlertEmail(formData: any) {
           </div>
           
           <div style="text-align: center; margin: 30px 0;">
-            <a href="${process.env.NEXT_PUBLIC_SITE_URL || 'https://h4i.plasticfreedelaware.org'}/protected" 
+            <a href="https://h4i.plasticfreedelaware.org/protected" 
                style="background-color: #fd7e14; color: white; padding: 12px 24px; text-decoration: none; border-radius: 5px; display: inline-block;">
               View in Dashboard
             </a>
