@@ -1,4 +1,3 @@
-import { DeployButton } from "@/components/deploy-button";
 import { EnvVarWarning } from "@/components/env-var-warning";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import { ConnectSupabaseSteps } from "@/components/tutorial/connect-supabase-steps";
@@ -33,9 +32,6 @@ export default function Home() {
                    />
                    <span className="text-lg font-bold text-green-700">DCCI X Hack4Impact</span>
                  </Link>
-                 <div className="flex items-center gap-2">
-                   <DeployButton />
-                 </div>
                </div>
                <div className="flex gap-4 items-center">
                  <Link
