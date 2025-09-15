@@ -2,11 +2,11 @@
 import { useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { FaArrowLeft } from "react-icons/fa";
+import { Suspense } from "react";
 import MeasuringBin from "@/components/measuring-bin";
 import { parseFormDataFromURL } from "@/lib/utils";
-export const dynamic = 'force-dynamic';
 
-export default function MeasuringBinPage() {
+function MeasuringBinContent() {
   const searchParams = useSearchParams();
   const formData = parseFormDataFromURL(searchParams);
 
@@ -185,5 +185,13 @@ export default function MeasuringBinPage() {
       </div>
     </motion.main>
     </>
+  );
+}
+
+export default function MeasuringBinPage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <MeasuringBinContent />
+    </Suspense>
   );
 }

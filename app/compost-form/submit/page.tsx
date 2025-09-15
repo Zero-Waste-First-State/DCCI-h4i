@@ -2,10 +2,10 @@
 import { useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { FaArrowLeft } from "react-icons/fa";
+import { Suspense } from "react";
 import SubmitForm from "@/components/submit-form";
 
-export const dynamic = 'force-dynamic';
-export default function SubmitPage() {
+function SubmitPageContent() {
   const searchParams = useSearchParams();
 
   const handleBack = () => {
@@ -97,5 +97,13 @@ export default function SubmitPage() {
       </div>
     </motion.main>
     </>
+  );
+}
+
+export default function SubmitPage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <SubmitPageContent />
+    </Suspense>
   );
 }

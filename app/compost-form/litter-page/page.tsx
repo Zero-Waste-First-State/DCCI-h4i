@@ -2,11 +2,10 @@
 import { useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { FaArrowLeft } from "react-icons/fa";
+import { Suspense } from "react";
 import LitterPage from "@/components/litter-page";
 
-export const dynamic = 'force-dynamic';
-
-export default function LitterPagePage() {
+function LitterPageContent() {
   const searchParams = useSearchParams();
 
   const handleBack = () => {
@@ -99,5 +98,13 @@ export default function LitterPagePage() {
           <LitterPage searchParams={searchParams} />
         </div>
       </motion.main>
+  );
+}
+
+export default function LitterPagePage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <LitterPageContent />
+    </Suspense>
   );
 }

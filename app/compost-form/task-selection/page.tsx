@@ -3,10 +3,10 @@
 import { useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { FaArrowLeft } from "react-icons/fa";
+import { Suspense } from "react";
 import TaskSelection from "@/components/task-selection";
-export const dynamic = 'force-dynamic';
 
-export default function TaskSelectionPage() {
+function TaskSelectionContent() {
   const searchParams = useSearchParams();
   const siteId = searchParams.get("site");
 
@@ -152,5 +152,13 @@ export default function TaskSelectionPage() {
         </div>
       </motion.main>
     </>
+  );
+}
+
+export default function TaskSelectionPage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <TaskSelectionContent />
+    </Suspense>
   );
 }

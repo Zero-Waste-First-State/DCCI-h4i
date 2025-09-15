@@ -2,10 +2,10 @@
 import { useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { FaArrowLeft } from "react-icons/fa";
+import { Suspense } from "react";
 import FinishedCompost from "@/components/finished-compost";
 
-export const dynamic = 'force-dynamic';
-export default function FinishedCompostPage() {
+function FinishedCompostContent() {
   const searchParams = useSearchParams();
 
   const handleBack = () => {
@@ -89,5 +89,13 @@ export default function FinishedCompostPage() {
         <FinishedCompost searchParams={searchParams} />
       </div>
     </motion.main>
+  );
+}
+
+export default function FinishedCompostPage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <FinishedCompostContent />
+    </Suspense>
   );
 }

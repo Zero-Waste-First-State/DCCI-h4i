@@ -2,10 +2,10 @@
 import { useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { FaArrowLeft } from "react-icons/fa";
+import { Suspense } from "react";
 import MovingBins from "@/components/moving-bins";
 
-export const dynamic = 'force-dynamic';
-export default function MovingBinsPage() {
+function MovingBinsContent() {
   const searchParams = useSearchParams();
 
   const handleBack = () => {
@@ -89,5 +89,13 @@ export default function MovingBinsPage() {
         <MovingBins searchParams={searchParams} />
       </div>
     </motion.main>
+  );
+}
+
+export default function MovingBinsPage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <MovingBinsContent />
+    </Suspense>
   );
 }

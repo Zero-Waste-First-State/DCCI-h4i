@@ -2,11 +2,11 @@
 import { useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { FaArrowLeft } from "react-icons/fa";
+import { Suspense } from "react";
 import AddingMaterial from "@/components/adding-material";
 import { parseFormDataFromURL } from "@/lib/utils";
-export const dynamic = 'force-dynamic';
 
-export default function AddingMaterialPage() {
+function AddingMaterialContent() {
   const searchParams = useSearchParams();
   const formData = parseFormDataFromURL(searchParams);
 
@@ -186,6 +186,14 @@ export default function AddingMaterialPage() {
       </div>
     </motion.main>
     </>
+  );
+}
+
+export default function AddingMaterialPage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <AddingMaterialContent />
+    </Suspense>
   );
 }
 
