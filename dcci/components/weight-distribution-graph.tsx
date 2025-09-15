@@ -3,10 +3,14 @@
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
 
+// Conversion factor: 1 gallon of compost ≈ 8 pounds
+const COMPOST_GALLONS_TO_POUNDS = 8;
+
 interface WeightData {
   date: string;
-  weight: number;
-  type: 'added' | 'removed';
+  added: number;
+  removed: number;
+  net: number;
 }
 
 interface Site {
@@ -19,6 +23,7 @@ export function WeightDistributionGraph() {
   const [sites, setSites] = useState<Site[]>([]);
   const [weightData, setWeightData] = useState<WeightData[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     fetchSites();
@@ -32,6 +37,7 @@ export function WeightDistributionGraph() {
 
   const fetchSites = async () => {
     try {
+      setError(null);
       const supabase = createClient();
       const { data, error } = await supabase
         .from('Site')
@@ -45,35 +51,51 @@ export function WeightDistributionGraph() {
       }
     } catch (err) {
       console.error('Error fetching sites:', err);
+      setError('Failed to load sites. Please refresh the page.');
     }
   };
 
   const fetchWeightData = async (siteId: number) => {
+    if (!siteId) return;
+    
     try {
       setLoading(true);
+      setError(null);
       const supabase = createClient();
 
-      // Fetch adding material data (weight added)
-      const { data: addingData, error: addingError } = await supabase
-        .from('Adding Material')
-        .select('*')
-        .order('bin_id', { ascending: false })
-        .limit(100);
-
-      // Fetch finished compost data (weight removed)
-      const { data: compostData, error: compostError } = await supabase
-        .from('Finished Compost')
-        .select('*')
-        .order('compost_id', { ascending: false })
-        .limit(100);
-
-      // Fetch form submissions for context
+      // Fetch form submissions for the specific site first
       const { data: submissionsData, error: submissionsError } = await supabase
         .from('Form Submission')
         .select('submission_id, timestamp, site_id')
         .eq('site_id', siteId)
         .order('timestamp', { ascending: false })
         .limit(100);
+
+      if (submissionsError) {
+        console.error('Error fetching submissions data:', submissionsError);
+        throw submissionsError;
+      }
+
+      if (!submissionsData || submissionsData.length === 0) {
+        setWeightData([]);
+        return;
+      }
+
+      const submissionIds = submissionsData.map(s => s.submission_id);
+
+      // Fetch adding material data for this site's submissions only
+      const { data: addingData, error: addingError } = await supabase
+        .from('Adding Material')
+        .select('*')
+        .in('submission_id', submissionIds)
+        .order('bin_id', { ascending: false });
+
+      // Fetch finished compost data for this site's submissions only
+      const { data: compostData, error: compostError } = await supabase
+        .from('Finished Compost')
+        .select('*')
+        .in('submission_id', submissionIds)
+        .order('compost_id', { ascending: false });
 
       if (addingError) {
         console.error('Error fetching adding material data:', addingError);
@@ -83,68 +105,47 @@ export function WeightDistributionGraph() {
         console.error('Error fetching compost data:', compostError);
         throw compostError;
       }
-      if (submissionsError) {
-        console.error('Error fetching submissions data:', submissionsError);
-        throw submissionsError;
-      }
 
       console.log('Adding data:', addingData);
       console.log('Compost data:', compostData);
       console.log('Submissions data:', submissionsData);
 
-      const weightRecords: WeightData[] = [];
-
-      // Process adding material data
-      addingData?.forEach((record: any) => {
-        if (record.greens_pounds && record.greens_pounds > 0) {
-          const submission = submissionsData?.find(s => s.submission_id === record.submission_id);
-          if (submission) {
-            weightRecords.push({
-              date: new Date(submission.timestamp).toISOString().split('T')[0],
-              weight: record.greens_pounds,
-              type: 'added'
-            });
-          }
-        }
-      });
-
-      // Process finished compost data (convert gallons to approximate pounds)
-      // Assuming 1 gallon of compost ≈ 8 pounds
-      compostData?.forEach((record: any) => {
-        if (record.gallons_compost_taken && record.gallons_compost_taken > 0) {
-          const submission = submissionsData?.find(s => s.submission_id === record.submission_id);
-          if (submission) {
-            weightRecords.push({
-              date: new Date(submission.timestamp).toISOString().split('T')[0],
-              weight: record.gallons_compost_taken * 8,
-              type: 'removed'
-            });
-          }
-        }
-      });
-
       // Group by date and sum weights
-      const groupedData = weightRecords.reduce((acc, record) => {
-        const date = record.date;
+      const groupedData = submissionsData.reduce((acc, submission) => {
+        const date = new Date(submission.timestamp).toISOString().split('T')[0];
         if (!acc[date]) {
           acc[date] = { added: 0, removed: 0 };
         }
-        if (record.type === 'added') {
-          acc[date].added += record.weight;
-        } else {
-          acc[date].removed += record.weight;
-        }
+        
+        // Add weights from adding material records for this submission
+        const addingRecords = addingData?.filter(record => record.submission_id === submission.submission_id) || [];
+        addingRecords.forEach(record => {
+          if (record.greens_pounds && record.greens_pounds > 0) {
+            acc[date].added += record.greens_pounds;
+          }
+        });
+
+        // Add weights from finished compost records for this submission
+        // Convert gallons to pounds
+        const compostRecords = compostData?.filter(record => record.submission_id === submission.submission_id) || [];
+        compostRecords.forEach(record => {
+          if (record.gallons_compost_taken && record.gallons_compost_taken > 0) {
+            acc[date].removed += record.gallons_compost_taken * COMPOST_GALLONS_TO_POUNDS;
+          }
+        });
+
         return acc;
       }, {} as Record<string, { added: number; removed: number }>);
 
       // Convert to array and sort by date
-      const processedData = Object.entries(groupedData)
+      const processedData: WeightData[] = Object.entries(groupedData)
         .map(([date, weights]) => ({
           date,
           added: weights.added,
           removed: weights.removed,
           net: weights.added - weights.removed
         }))
+        .filter(day => day.added > 0 || day.removed > 0) // Only include days with activity
         .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
         .slice(-30); // Last 30 days
 
@@ -153,6 +154,7 @@ export function WeightDistributionGraph() {
 
     } catch (err) {
       console.error('Error fetching weight data:', err);
+      setError('Failed to load weight data. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -182,7 +184,17 @@ export function WeightDistributionGraph() {
       </div>
       
       <div className="p-6">
-        {loading ? (
+        {error ? (
+          <div className="text-center text-red-600 py-8">
+            <div className="mb-2">⚠️ {error}</div>
+            <button 
+              onClick={() => selectedSite && fetchWeightData(selectedSite)}
+              className="text-sm text-blue-600 hover:text-blue-800 underline"
+            >
+              Try again
+            </button>
+          </div>
+        ) : loading ? (
           <div className="text-center text-gray-500 py-8">
             Loading weight data...
           </div>
