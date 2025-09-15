@@ -1,3 +1,4 @@
+EMAIL CONFIGURATION
 DKIM and SPF (Enable email signing and specify authorized senders.)
 Type: MX
 Name: alerts
