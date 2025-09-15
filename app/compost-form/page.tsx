@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Lalezar } from "next/font/google";
+export const dynamic = 'force-dynamic';
 import { motion } from "framer-motion";
 import { FaArrowRight, FaArrowLeft } from "react-icons/fa";
 import { createClient } from "@/lib/supabase/client";

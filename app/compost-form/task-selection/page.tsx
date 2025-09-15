@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { FaArrowLeft } from "react-icons/fa";
 import TaskSelection from "@/components/task-selection";
+export const dynamic = 'force-dynamic';
 
 export default function TaskSelectionPage() {
   const searchParams = useSearchParams();

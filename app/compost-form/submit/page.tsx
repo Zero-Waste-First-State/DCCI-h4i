@@ -2,9 +2,10 @@
 import { useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { FaArrowLeft } from "react-icons/fa";
-import FinishedCompost from "@/components/finished-compost";
+import SubmitForm from "@/components/submit-form";
 
-export default function FinishedCompostPage() {
+export const dynamic = 'force-dynamic';
+export default function SubmitPage() {
   const searchParams = useSearchParams();
 
   const handleBack = () => {
@@ -12,23 +13,24 @@ export default function FinishedCompostPage() {
   };
 
   return (
-    <motion.main
-      initial={{ x: 300, opacity: 0 }}
-      animate={{ x: 0, opacity: 1 }}
-      exit={{ x: -300, opacity: 0 }}
-      transition={{ duration: 0.4, ease: "easeInOut" }}
-      className="relative"
-      style={{
-        width: "428px",
-        height: "1132px",
-        margin: "0 auto",
-        backgroundColor: "#E1CAB2", // tan background
-        border: "4px solid #76583F", // earthy brown border
-        borderRadius: "21px",
-        padding: "24px",
-        fontFamily: "PT Sans, sans-serif",
-      }}
-    >
+    <>
+      <motion.main
+        initial={{ x: 300, opacity: 0 }}
+        animate={{ x: 0, opacity: 1 }}
+        exit={{ x: -300, opacity: 0 }}
+        transition={{ duration: 0.4, ease: "easeInOut" }}
+        className="relative"
+        style={{
+          width: "428px",
+          minHeight: "100vh",
+          margin: "0 auto",
+          backgroundColor: "#E1CAB2",
+          border: "4px solid #76583F",
+          borderRadius: "21px",
+          padding: "24px",
+          fontFamily: "PT Sans, sans-serif",
+        }}
+      >
       <button
         onClick={handleBack}
         aria-label="Go back"
@@ -39,7 +41,7 @@ export default function FinishedCompostPage() {
           width: "78px",
           height: "78px",
           borderRadius: "50%",
-          backgroundColor: "#2B7180", // earthy blue
+          backgroundColor: "#2B7180",
           opacity: 0.84,
           display: "flex",
           alignItems: "center",
@@ -81,12 +83,19 @@ export default function FinishedCompostPage() {
           color: "#758A48",
         }}
       >
-        Finished Compost
+        Review & Submit
       </h2>
 
-      <div style={{ position: "absolute", top: "150px", left: "0px", width: "100%", padding: "0 24px" }}>
-        <FinishedCompost searchParams={searchParams} />
+      <div 
+        style={{
+          marginTop: "151px",
+          width: "100%",
+          paddingBottom: "50px",
+        }}
+      >
+        <SubmitForm searchParams={searchParams} />
       </div>
     </motion.main>
+    </>
   );
 }

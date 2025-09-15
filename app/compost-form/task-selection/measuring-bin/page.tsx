@@ -2,17 +2,17 @@
 import { useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { FaArrowLeft } from "react-icons/fa";
-import AddingMaterial from "@/components/adding-material";
+import MeasuringBin from "@/components/measuring-bin";
 import { parseFormDataFromURL } from "@/lib/utils";
+export const dynamic = 'force-dynamic';
 
-export default function AddingMaterialPage() {
+export default function MeasuringBinPage() {
   const searchParams = useSearchParams();
   const formData = parseFormDataFromURL(searchParams);
 
   const handleBack = () => {
     window.history.back();
   };
-
 
   if (!formData) {
     return (
@@ -24,7 +24,7 @@ export default function AddingMaterialPage() {
         className="relative"
         style={{
           width: "428px",
-          minHeight: "1132px",
+          height: "1132px",
           margin: "0 auto",
           backgroundColor: "#E1CAB2", // earthyTan
           border: "4px solid #76583F", // earthyBrown
@@ -43,7 +43,7 @@ export default function AddingMaterialPage() {
             width: "78px",
             height: "78px",
             borderRadius: "50%",
-            backgroundColor: "#2B7180",   // earthyGreen
+            backgroundColor: "#2B7180", // earthyBlue
             opacity: 0.84,
             display: "flex",
             alignItems: "center",
@@ -131,7 +131,7 @@ export default function AddingMaterialPage() {
           width: "78px",
           height: "78px",
           borderRadius: "50%",
-          backgroundColor: "#2B7180", // earthyGreen
+          backgroundColor: "#2B7180", // earthyBlue
           opacity: 0.84,
           display: "flex",
           alignItems: "center",
@@ -149,7 +149,7 @@ export default function AddingMaterialPage() {
           left: "117px",
           fontSize: "48px",
           fontFamily: "Lalezar, sans-serif",
-          color: "#76583F", // earthyBrown
+          color: "#76583F", // earthyBrown,
         }}
       >
         Compost Log:
@@ -165,7 +165,7 @@ export default function AddingMaterialPage() {
           color: "#758A48", // earthyGreen
         }}
       >
-        Add Material
+        Measure Bin
       </h2>
 
       <div 
@@ -181,10 +181,9 @@ export default function AddingMaterialPage() {
           scrollbarWidth: "none", // Firefox
           msOverflowStyle: "none", // IE/Edge
         }}>
-        <AddingMaterial searchParams={searchParams} />
+        <MeasuringBin searchParams={searchParams} />
       </div>
     </motion.main>
     </>
   );
 }
-

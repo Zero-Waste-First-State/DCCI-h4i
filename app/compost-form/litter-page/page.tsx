@@ -4,6 +4,8 @@ import { motion } from "framer-motion";
 import { FaArrowLeft } from "react-icons/fa";
 import LitterPage from "@/components/litter-page";
 
+export const dynamic = 'force-dynamic';
+
 export default function LitterPagePage() {
   const searchParams = useSearchParams();
 

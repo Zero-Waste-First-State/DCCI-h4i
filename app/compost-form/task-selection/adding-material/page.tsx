@@ -2,16 +2,18 @@
 import { useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { FaArrowLeft } from "react-icons/fa";
-import MeasuringBin from "@/components/measuring-bin";
+import AddingMaterial from "@/components/adding-material";
 import { parseFormDataFromURL } from "@/lib/utils";
+export const dynamic = 'force-dynamic';
 
-export default function MeasuringBinPage() {
+export default function AddingMaterialPage() {
   const searchParams = useSearchParams();
   const formData = parseFormDataFromURL(searchParams);
 
   const handleBack = () => {
     window.history.back();
   };
+
 
   if (!formData) {
     return (
@@ -23,7 +25,7 @@ export default function MeasuringBinPage() {
         className="relative"
         style={{
           width: "428px",
-          height: "1132px",
+          minHeight: "1132px",
           margin: "0 auto",
           backgroundColor: "#E1CAB2", // earthyTan
           border: "4px solid #76583F", // earthyBrown
@@ -42,7 +44,7 @@ export default function MeasuringBinPage() {
             width: "78px",
             height: "78px",
             borderRadius: "50%",
-            backgroundColor: "#2B7180", // earthyBlue
+            backgroundColor: "#2B7180",   // earthyGreen
             opacity: 0.84,
             display: "flex",
             alignItems: "center",
@@ -130,7 +132,7 @@ export default function MeasuringBinPage() {
           width: "78px",
           height: "78px",
           borderRadius: "50%",
-          backgroundColor: "#2B7180", // earthyBlue
+          backgroundColor: "#2B7180", // earthyGreen
           opacity: 0.84,
           display: "flex",
           alignItems: "center",
@@ -148,7 +150,7 @@ export default function MeasuringBinPage() {
           left: "117px",
           fontSize: "48px",
           fontFamily: "Lalezar, sans-serif",
-          color: "#76583F", // earthyBrown,
+          color: "#76583F", // earthyBrown
         }}
       >
         Compost Log:
@@ -164,7 +166,7 @@ export default function MeasuringBinPage() {
           color: "#758A48", // earthyGreen
         }}
       >
-        Measure Bin
+        Add Material
       </h2>
 
       <div 
@@ -180,9 +182,10 @@ export default function MeasuringBinPage() {
           scrollbarWidth: "none", // Firefox
           msOverflowStyle: "none", // IE/Edge
         }}>
-        <MeasuringBin searchParams={searchParams} />
+        <AddingMaterial searchParams={searchParams} />
       </div>
     </motion.main>
     </>
   );
 }
+

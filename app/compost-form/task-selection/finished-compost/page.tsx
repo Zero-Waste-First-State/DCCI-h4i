@@ -2,9 +2,10 @@
 import { useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { FaArrowLeft } from "react-icons/fa";
-import IssueCorner from "@/components/issue-corner";
+import FinishedCompost from "@/components/finished-compost";
 
-export default function IssueCornerPage() {
+export const dynamic = 'force-dynamic';
+export default function FinishedCompostPage() {
   const searchParams = useSearchParams();
 
   const handleBack = () => {
@@ -18,16 +19,16 @@ export default function IssueCornerPage() {
       exit={{ x: -300, opacity: 0 }}
       transition={{ duration: 0.4, ease: "easeInOut" }}
       className="relative"
-        style={{
-          width: "428px",
-          minHeight: "1300px",
-          margin: "0 auto",
-          backgroundColor: "#E1CAB2",
-          border: "4px solid #916A4F",
-          borderRadius: "21px",
-          padding: "24px",
-          fontFamily: "PT Sans, sans-serif",
-        }}
+      style={{
+        width: "428px",
+        height: "1132px",
+        margin: "0 auto",
+        backgroundColor: "#E1CAB2", // tan background
+        border: "4px solid #76583F", // earthy brown border
+        borderRadius: "21px",
+        padding: "24px",
+        fontFamily: "PT Sans, sans-serif",
+      }}
     >
       <button
         onClick={handleBack}
@@ -39,7 +40,7 @@ export default function IssueCornerPage() {
           width: "78px",
           height: "78px",
           borderRadius: "50%",
-          backgroundColor: "#2B7180", // blue arrow
+          backgroundColor: "#2B7180", // earthy blue
           opacity: 0.84,
           display: "flex",
           alignItems: "center",
@@ -65,7 +66,7 @@ export default function IssueCornerPage() {
           left: "117px",
           fontSize: "48px",
           fontFamily: "Lalezar, sans-serif",
-          color: "#916A4F",
+          color: "#76583F",
         }}
       >
         Compost Log:
@@ -81,21 +82,12 @@ export default function IssueCornerPage() {
           color: "#758A48",
         }}
       >
-        Issue Corner
+        Finished Compost
       </h2>
 
-      <div 
-        style={{
-          position: "absolute",
-          top: "151px",
-          left: "0px",
-          width: "100%",
-          padding: "0 24px",
-          paddingBottom: "40px",
-        }}
-      >
-        <IssueCorner searchParams={searchParams} />
+      <div style={{ position: "absolute", top: "150px", left: "0px", width: "100%", padding: "0 24px" }}>
+        <FinishedCompost searchParams={searchParams} />
       </div>
     </motion.main>
   );
-} 
+}

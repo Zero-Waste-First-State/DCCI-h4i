@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 import { FaCheck } from "react-icons/fa";
 import { FaArrowRight } from "react-icons/fa";
+export const dynamic = 'force-dynamic';
 import { useRouter } from "next/navigation";
 
 export default function ThankYouPage() {

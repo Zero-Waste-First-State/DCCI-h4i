@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { FaArrowLeft } from "react-icons/fa";
 import MovingBins from "@/components/moving-bins";
 
+export const dynamic = 'force-dynamic';
 export default function MovingBinsPage() {
   const searchParams = useSearchParams();
 
