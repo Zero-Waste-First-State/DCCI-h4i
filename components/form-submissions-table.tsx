@@ -692,8 +692,8 @@ export function FormSubmissionsTable() {
         ) : (
           <>
              {/* Submissions Table */}
-       <div className="bg-earthyBrown shadow rounded-lg overflow-hidden">
-         <div className="px-6 py-4 border-b border-earthyBrown">
+       <div className="bg-cyan-100 border-4 border-cyan-400 shadow rounded-lg overflow-hidden">
+         <div className="px-6 py-4 border-b-4 border-cyan-400">
            <div className="flex justify-between items-center">
              <div className="flex items-center space-x-4">
                <h2 className="text-xl font-semibold text-gray-900">Form Submissions</h2>
@@ -775,8 +775,8 @@ export function FormSubmissionsTable() {
          </div>
         
                  <div className="overflow-x-auto">
-           <table className="min-w-full divide-y divide-gray-200" style={{ minWidth: '800px' }}>
-            <thead className="bg-gray-50">
+           <table className="min-w-full divide-y divide-cyan-200" style={{ minWidth: '800px' }}>
+            <thead className="bg-cyan-50">
               <tr>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Date/Time
@@ -828,7 +828,7 @@ export function FormSubmissionsTable() {
                  </tr>
                ) : (
                  getFilteredSubmissions().map((submission) => (
-                  <tr key={submission.submission_id} className="hover:bg-gray-50">
+                  <tr key={submission.submission_id} className="hover:bg-cyan-50">
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                       {formatDate(submission.timestamp)}
                     </td>

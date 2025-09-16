@@ -223,8 +223,8 @@ export function BrownsBinTable({ highlightedEntryId, onEntryHighlighted }: Brown
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="bg-white shadow rounded-lg overflow-hidden">
-        <div className="px-6 py-4 border-b border-gray-200">
+      <div className="bg-amber-100 border-4 border-amber-400 shadow rounded-lg overflow-hidden">
+        <div className="px-6 py-4 border-b-4 border-amber-400">
           <div className="flex justify-between items-center">
             <div>
               <h2 className="text-xl font-semibold text-gray-900">Browns Bin Records</h2>
@@ -237,8 +237,8 @@ export function BrownsBinTable({ highlightedEntryId, onEntryHighlighted }: Brown
 
         {/* Table */}
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200" style={{ minWidth: '1000px' }}>
-            <thead className="bg-gray-50">
+          <table className="min-w-full divide-y divide-amber-200" style={{ minWidth: '1000px' }}>
+            <thead className="bg-amber-50">
               <tr>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Date/Time
@@ -270,7 +270,7 @@ export function BrownsBinTable({ highlightedEntryId, onEntryHighlighted }: Brown
               {brownsBins.map((brownsBin) => {
                 const submission = getSubmissionInfo(brownsBin.submission_id);
                 return (
-                  <tr key={brownsBin.browns_id} className="hover:bg-gray-50">
+                  <tr key={brownsBin.browns_id} className="hover:bg-amber-50">
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                       {submission ? formatDate(submission.timestamp) : 'N/A'}
                     </td>
