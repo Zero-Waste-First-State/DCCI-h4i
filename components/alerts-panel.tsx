@@ -279,8 +279,8 @@ export function AlertsPanel() {
 
   if (loading) {
     return (
-      <div className="bg-earthyBrown shadow rounded-lg">
-        <div className="px-6 py-4 border-b border-gray-200">
+      <div className="bg-purple-100 border-4 border-purple-400 shadow rounded-lg">
+        <div className="px-6 py-4 border-b-4 border-purple-400">
           <h3 className="text-lg font-medium text-gray-900">New Alerts</h3>
         </div>
         <div className="p-6">
@@ -291,9 +291,9 @@ export function AlertsPanel() {
   }
 
   return (
-    <div className="bg-earthyBrown">
-      <div className="px-6 py-4 border-b border-earthyBrown">
-        <h3 className="text-lg font-medium text-white">New Alerts</h3>
+    <div className="bg-purple-100 border-4 border-purple-400 shadow rounded-lg">
+      <div className="px-6 py-4 border-b-4 border-purple-400">
+        <h3 className="text-lg font-medium text-gray-900">New Alerts</h3>
       </div>
       <div className="p-6 space-y-4">
         {alerts.length === 0 ? (
@@ -304,10 +304,10 @@ export function AlertsPanel() {
           alerts.map((alert) => (
             <div
               key={alert.id}
-              className={`p-4 rounded-lg border-l-4 ${
+              className={`p-4 rounded-lg border-2 ${
                 alert.type === 'issue'
-                  ? 'bg-red-50 border-red-400'
-                  : 'bg-orange-50 border-orange-400'
+                  ? 'bg-red-100 border-red-400'
+                  : 'bg-orange-100 border-orange-400'
               }`}
             >
               <div className="flex justify-between items-start">
@@ -315,8 +315,8 @@ export function AlertsPanel() {
                   <div className="flex items-center space-x-2">
                     <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
                       alert.type === 'issue'
-                        ? 'bg-red-100 text-red-800'
-                        : 'bg-orange-100 text-orange-800'
+                        ? 'bg-red-200 text-red-800'
+                        : 'bg-orange-200 text-orange-800'
                     }`}>
                       {alert.type === 'issue' ? 'Issue' : 'Contamination'}
                     </span>

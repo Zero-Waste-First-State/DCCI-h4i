@@ -138,13 +138,13 @@ export function RecentActivity() {
   }
 
   return (
-    <div className="bg-earthyLightBrown shadow rounded-lg h-full flex flex-col">
-      <div className="px-6 py-4 border-b border-black">
+    <div className="bg-blue-100 border-4 border-blue-400 shadow rounded-lg h-full flex flex-col">
+      <div className="px-6 py-4 border-b-4 border-blue-400">
         <h3 className="text-lg font-medium text-gray-900">Recent Activity</h3>
       </div>
       <div className="flex-1 overflow-x-auto">
-        <table className="min-w-full divide-y divide-black" style={{ height: '100%' }}>
-          <thead className="bg-gray-50">
+        <table className="min-w-full divide-y divide-blue-200" style={{ height: '100%' }}>
+          <thead className="bg-blue-50">
             <tr>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Activity
@@ -160,10 +160,10 @@ export function RecentActivity() {
               </th>
             </tr>
           </thead>
-          <tbody className="bg-white divide-y divide-black">
+          <tbody className="bg-white divide-y divide-blue-200">
             {activities.map((activity) => (
               <tr key={activity.id} className="hover:bg-gray-50">
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-earthyLightGreen font-semibold">
+                <td className="px-6 py-4 whitespace-nowrap text-sm text-blue-700 font-semibold">
                   {activity.activity}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
