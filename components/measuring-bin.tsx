@@ -202,21 +202,40 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
   const updateTaskData = (field: keyof TaskData, value: string) => {
     console.log(`Updating ${field} to: ${value}`);
     setTaskData(prev => {
-      // If bin type is changing, clear all form data
+      // If bin type is changing, apply smart clearing logic
       if (field === 'binType') {
-        return {
-          binType: value,
-          tempLeft: "",
-          tempMiddle: "",
-          tempRight: "",
-          leftSqueeze: "",
-          middleSqueeze: "",
-          rightSqueeze: "",
-          leftCorrectiveActions: "",
-          middleCorrectiveActions: "",
-          rightCorrectiveActions: "",
-          mix: ""
-        };
+        const currentBinType = prev.binType;
+        const newBinType = value;
+        
+        // Preserve data when switching between bins 1, 2, 3
+        // Clear data when switching to/from bin 4 or steel bins
+        const isRegularBin = (bin: string) => bin === "bin_1" || bin === "bin_2" || bin === "bin_3";
+        const isSpecialBin = (bin: string) => bin === "bin_4" || bin === "steel_bins";
+        
+        const shouldPreserveData = isRegularBin(currentBinType) && isRegularBin(newBinType);
+        
+        if (shouldPreserveData) {
+          // Keep existing data when switching between regular bins
+          return {
+            ...prev,
+            binType: newBinType
+          };
+        } else {
+          // Clear all form data when switching to/from special bins
+          return {
+            binType: newBinType,
+            tempLeft: "",
+            tempMiddle: "",
+            tempRight: "",
+            leftSqueeze: "",
+            middleSqueeze: "",
+            rightSqueeze: "",
+            leftCorrectiveActions: "",
+            middleCorrectiveActions: "",
+            rightCorrectiveActions: "",
+            mix: ""
+          };
+        }
       }
       
       // For other fields, just update the specific field

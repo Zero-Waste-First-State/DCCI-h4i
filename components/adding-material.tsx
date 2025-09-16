@@ -139,19 +139,36 @@ export default function AddingMaterial({ searchParams }: AddingMaterialProps) {
 
   const handleBinTypeChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const newBinType = e.target.value;
+    const currentBinType = taskData.binType;
+    
     setTaskData(() => {
-      // Clear all form data when bin type changes
-      return {
-        binType: newBinType,
-        greensPounds: "",
-        greensGallons: "",
-        brownsGallons: "",
-        redLine: false,
-        brownsBinAGallons: "",
-        brownsBinBGallons: "",
-        binARedLine: false,
-        binBRedLine: false
-      };
+      // Preserve data when switching between bins 1, 2, 3
+      // Clear data when switching to/from browns bins
+      const isRegularBin = (bin: string) => bin === "bin1" || bin === "bin2" || bin === "bin3";
+      const isBrownsBin = (bin: string) => bin === "browns";
+      
+      const shouldPreserveData = isRegularBin(currentBinType) && isRegularBin(newBinType);
+      
+      if (shouldPreserveData) {
+        // Keep existing data when switching between regular bins
+        return {
+          ...taskData,
+          binType: newBinType
+        };
+      } else {
+        // Clear all form data when switching to/from browns bins
+        return {
+          binType: newBinType,
+          greensPounds: "",
+          greensGallons: "",
+          brownsGallons: "",
+          redLine: false,
+          brownsBinAGallons: "",
+          brownsBinBGallons: "",
+          binARedLine: false,
+          binBRedLine: false
+        };
+      }
     });
     setMessage("");
   };
