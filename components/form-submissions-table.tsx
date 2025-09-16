@@ -497,7 +497,7 @@ export function FormSubmissionsTable() {
               activeFilter === null && !dynamicTable ? 'ring-2 ring-blue-500' : ''
             }`}
           >
-            <div className="text-2xl font-bold text-blue-600">{submissions.length}</div>
+            <div className="text-2xl font-bold text-cyan-600">{submissions.length}</div>
             <div className="text-gray-600">Total Submissions</div>
           </button>
           <button 
@@ -535,7 +535,7 @@ export function FormSubmissionsTable() {
                activeFilter === 'adding_material' ? 'ring-2 ring-purple-500 hover:bg-purple-50' : 'hover:bg-purple-50'
              }`}
            >
-             <div className="text-2xl font-bold text-purple-600">
+             <div className="text-2xl font-bold text-emerald-600">
                {submissions.filter(s => s.adding_material?.length).length}
              </div>
              <div className="text-gray-600">
@@ -556,7 +556,7 @@ export function FormSubmissionsTable() {
               activeFilter === 'moving_day' ? 'ring-2 ring-blue-500 hover:bg-blue-50' : 'hover:bg-blue-50'
             }`}
           >
-            <div className="text-2xl font-bold text-blue-600">
+            <div className="text-2xl font-bold text-indigo-600">
               {submissions.filter(s => s.moving_day?.length).length}
             </div>
             <div className="text-gray-600">
@@ -577,7 +577,7 @@ export function FormSubmissionsTable() {
               activeFilter === 'finished_compost' ? 'ring-2 ring-green-500 hover:bg-green-50' : 'hover:bg-green-50'
             }`}
           >
-            <div className="text-2xl font-bold text-green-600">
+            <div className="text-2xl font-bold text-lime-600">
               {submissions.filter(s => s.finished_compost?.length).length}
             </div>
             <div className="text-gray-600">
@@ -700,7 +700,7 @@ export function FormSubmissionsTable() {
                <button
                  onClick={handleDryRun}
                  disabled={loading || autoDeleting}
-                 className="bg-earthyLightBrown hover:bg-earthyLightBrown disabled:bg-yellow-400 text-white px-3 py-1 rounded-md text-sm font-medium transition-colors"
+                 className="bg-cyan-600 hover:bg-cyan-700 disabled:bg-cyan-400 text-white px-3 py-1 rounded-md text-sm font-medium transition-colors"
                  title="Check which submissions would be deleted and proceed with deletion if desired"
                >
                  {autoDeleting ? 'Checking...' : 'Clean Up Empty Submissions'}
