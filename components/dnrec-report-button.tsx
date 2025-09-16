@@ -73,7 +73,7 @@ export default function DnrecReportButton() {
             value={year}
             onChange={(e) => setYear(e.target.value)}
             placeholder="Enter year (e.g., 2025)"
-            className="border border-gray-300 px-3 py-2 rounded-md w-32 text-gray-900 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+            className="border-2 border-earthyBrown px-3 py-2 rounded-md w-32 text-gray-900 bg-amber-50 focus:ring-2 focus:ring-amber-300 focus:border-amber-400 transition-colors"
           />
         </div>
         
@@ -85,7 +85,7 @@ export default function DnrecReportButton() {
             id="site-select"
             value={selectedSite}
             onChange={(e) => setSelectedSite(e.target.value)}
-            className="border border-gray-300 px-3 py-2 rounded-md w-48 text-black bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+            className="border-2 border-earthyBrown px-3 py-2 rounded-md w-48 text-black bg-amber-50 focus:ring-2 focus:ring-amber-300 focus:border-amber-400 transition-colors"
           >
             <option value="total">All Sites (Total)</option>
             {sites.map((site) => (

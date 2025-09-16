@@ -160,7 +160,7 @@ export function PDFManager() {
             accept=".pdf"
             onChange={handleFileUpload}
             disabled={uploading}
-            className="mb-4"
+            className="mb-4 border-2 border-earthyBlue bg-cyan-50 focus:ring-2 focus:ring-cyan-300 focus:border-cyan-400"
           />
           {uploading && <p className="text-sm text-blue-600">Uploading...</p>}
         </div>
