@@ -64,7 +64,7 @@ export default function DnrecReportButton() {
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-end">
         <div className="flex flex-col space-y-2">
-          <label htmlFor="year-input" className="text-sm font-medium text-white">
+          <label htmlFor="year-input" className="text-sm font-medium text-gray-700">
             Year
           </label>
           <input
@@ -78,7 +78,7 @@ export default function DnrecReportButton() {
         </div>
         
         <div className="flex flex-col space-y-2">
-          <label htmlFor="site-select" className="text-sm font-medium text-white">
+          <label htmlFor="site-select" className="text-sm font-medium text-gray-700">
             Site
           </label>
           <select
@@ -106,7 +106,7 @@ export default function DnrecReportButton() {
       </div>
       
       {!year && (
-        <p className="text-sm text-white italic">
+        <p className="text-sm text-gray-600 italic">
           Please enter a year to generate the DNREC report
         </p>
       )}

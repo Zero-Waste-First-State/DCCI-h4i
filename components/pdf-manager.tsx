@@ -149,10 +149,10 @@ export function PDFManager() {
   return (
     <div className="space-y-8">
       {/* Upload Section */}
-      <div className="bg-earthyBlue border border-gray-200 rounded-xl shadow-sm p-6">
+      <div className="bg-cyan-100 border-4 border-earthyBlue rounded-xl shadow-sm p-6">
         <div className="mb-4">
           <h3 className="text-xl font-semibold text-gray-900 mb-2">Upload PDF</h3>
-          <p className="text-white">Select a PDF file to upload to the DNREC storage bucket</p>
+          <p className="text-gray-700">Select a PDF file to upload to the DNREC storage bucket</p>
         </div>
         <div>
           <Input
@@ -167,10 +167,10 @@ export function PDFManager() {
       </div>
 
       {/* PDF List */}
-      <div className="bg-earthyLightGreen border border-gray-200 rounded-xl shadow-sm p-6">
+      <div className="bg-green-100 border-4 border-earthyLightGreen rounded-xl shadow-sm p-6">
         <div className="mb-6">
           <h3 className="text-xl font-semibold text-gray-900 mb-2">PDF Documents ({files.length})</h3>
-          <p className="text-white">Manage your PDF files in the DNREC storage bucket</p>
+          <p className="text-gray-700">Manage your PDF files in the DNREC storage bucket</p>
         </div>
         {files.length === 0 ? (
           <div className="text-center py-12">
@@ -196,7 +196,7 @@ export function PDFManager() {
                   </div>
                   <div>
                     <h4 className="font-medium text-gray-900">{file.name}</h4>
-                    <p className="text-sm text-white">
+                    <p className="text-sm text-gray-600">
                       {formatFileSize(file.size)} • {new Date(file.created_at).toLocaleDateString()}
                     </p>
                   </div>
