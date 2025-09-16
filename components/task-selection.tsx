@@ -53,6 +53,7 @@ export default function TaskSelection({ siteId }: TaskSelectionProps) {
     { id: "measure_bin", label: "Measure Bin", path: "measuring-bin" },
     { id: "move_bins", label: "Move Bins", path: "moving-bins" },
     { id: "finished_compost", label: "Finished Compost", path: "finished-compost" },
+    { id: "report_issue", label: "Report Contamination/Issue", path: "litter-page" },
   ];
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -73,7 +74,14 @@ export default function TaskSelection({ siteId }: TaskSelectionProps) {
     });
 
     const task = taskOptions.find(task => task.id === selectedTask);
-    if (task) router.push(`/compost-form/task-selection/${task.path}?${params.toString()}`);
+    if (task) {
+      // Special case: Report Contamination/Issue skips directly to litter page
+      if (selectedTask === "report_issue") {
+        router.push(`/compost-form/litter-page?${params.toString()}`);
+      } else {
+        router.push(`/compost-form/task-selection/${task.path}?${params.toString()}`);
+      }
+    }
   };
 
   const clearSavedData = () => {
