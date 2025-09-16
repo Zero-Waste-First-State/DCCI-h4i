@@ -195,7 +195,7 @@ export function AlertsPanel() {
         issuesResult.data.forEach((issue: any) => {
           const submission = submissionsResult.data?.find(s => s.submission_id === issue.submission_id);
           if (submission) {
-            const siteName = submission.Site?.[0]?.site_name || `Site ${submission.site_id}`;
+            const siteName = (submission.Site as any)?.site_name || `Site ${submission.site_id}`;
             const userName = `${submission.first_name} ${submission.last_name}`;
             const dateTime = new Date(submission.timestamp).toLocaleString();
 
@@ -228,7 +228,7 @@ export function AlertsPanel() {
         contaminationResult.data.forEach((contamination: any) => {
           const submission = submissionsResult.data?.find(s => s.submission_id === contamination.submission_id);
           if (submission) {
-            const siteName = submission.Site?.[0]?.site_name || `Site ${submission.site_id}`;
+            const siteName = (submission.Site as any)?.site_name || `Site ${submission.site_id}`;
             const userName = `${submission.first_name} ${submission.last_name}`;
             const dateTime = new Date(submission.timestamp).toLocaleString();
 

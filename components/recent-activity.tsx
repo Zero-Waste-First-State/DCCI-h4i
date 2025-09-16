@@ -52,7 +52,7 @@ export function RecentActivity() {
       const activityRecords: ActivityRecord[] = [];
       
       submissions?.forEach((submission) => {
-        const siteName = submission.Site?.[0]?.site_name || `Site ${submission.site_id}`;
+        const siteName = (submission.Site as any)?.site_name || `Site ${submission.site_id}`;
         const userName = `${submission.first_name} ${submission.last_name}`;
         const dateTime = new Date(submission.timestamp).toLocaleString();
 
