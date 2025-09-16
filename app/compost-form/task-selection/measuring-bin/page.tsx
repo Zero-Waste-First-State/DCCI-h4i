@@ -112,6 +112,10 @@ function MeasuringBinContent() {
         borderRadius: "21px",
         padding: "24px",
         fontFamily: "PT Sans, sans-serif",
+        overscrollBehavior: "contain",
+        overscrollBehaviorY: "contain",
+        touchAction: "pan-y",
+        WebkitOverflowScrolling: "touch",
       }}
     >
       <button

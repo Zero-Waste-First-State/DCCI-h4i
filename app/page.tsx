@@ -12,9 +12,6 @@ export default function Home() {
       {/* Top Divider Bar */}
       <div className="w-full h-2 bg-gradient-to-r from-green-100 via-green-200 to-green-100"></div>
       
-      {/* Side Borders */}
-      <div className="fixed left-0 top-0 w-4 h-full bg-gradient-to-b from-[#76583F] to-[#76583F]" style={{ zIndex: 10 }}></div>
-      <div className="fixed right-0 top-0 w-4 h-full bg-gradient-to-b from-[#76583F] to-[#76583F]" style={{ zIndex: 10 }}></div>
       
        <div className="flex-1 w-full flex flex-col gap-20 items-center">
          {/* Navigation Container */}

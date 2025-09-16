@@ -55,6 +55,25 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
     console.log("Parsed form data:", data);
     setFormData(data);
 
+    // Prevent overscroll behavior for Chrome
+    const preventOverscroll = (e: TouchEvent) => {
+      const target = e.target as Element;
+      const container = target.closest('[style*="overscroll"]') || document.body;
+      
+      if (container.scrollTop === 0 && e.touches[0].clientY > e.touches[0].clientY) {
+        e.preventDefault();
+      }
+      
+      const maxScroll = container.scrollHeight - container.clientHeight;
+      if (container.scrollTop >= maxScroll && e.touches[0].clientY < e.touches[0].clientY) {
+        e.preventDefault();
+      }
+    };
+
+    // Add touch event listeners
+    document.addEventListener('touchstart', preventOverscroll, { passive: false });
+    document.addEventListener('touchmove', preventOverscroll, { passive: false });
+
     // Check if this is a new instance of the task (coming from additional tasks)
     const isNewInstance = searchParams.get('newInstance') === 'true';
     
@@ -74,6 +93,12 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
         }
       }
     }
+
+    // Cleanup
+    return () => {
+      document.removeEventListener('touchstart', preventOverscroll);
+      document.removeEventListener('touchmove', preventOverscroll);
+    };
   }, [searchParams]);
 
   // Save task data to localStorage only when form is submitted
@@ -293,7 +318,13 @@ export default function MeasuringBin({ searchParams }: MeasuringBinProps) {
   const formIsValid = isFormValid(); // compute once per render. trying to fix issue where button doesn't work
 
   return (
-    <div style={{ width: "100%" }}>
+    <div style={{ 
+      width: "100%",
+      overscrollBehavior: "contain",
+      overscrollBehaviorY: "contain",
+      touchAction: "pan-y",
+      WebkitOverflowScrolling: "touch",
+    }}>
       <form onSubmit={handleSubmit}>
         {/* Bin Type */}
         <div style={{ marginBottom: "30px" }}>
