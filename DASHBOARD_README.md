@@ -1,7 +1,7 @@
 # DCCI Staff Dashboard
 
 ## Overview
-The DCCI Staff Dashboard is a comprehensive protected interface that allows authenticated staff members to view, manage, and analyze form submissions from the compost form system. The dashboard provides real-time insights into user activities, site operations, and data trends.
+The DCCI Staff Dashboard is a comprehensive protected interface that allows authenticated staff members to view, manage, and analyze form submissions from the compost form system. The dashboard provides insights into user activities.
 
 ## Dashboard Layout
 
@@ -25,6 +25,7 @@ The DCCI Staff Dashboard is a comprehensive protected interface that allows auth
 - **Issue Alerts**: Problems like broken tools, odors, pests, or other site issues
 - **Alert Management**: Mark alerts as resolved with confirmation workflow
 - **Priority System**: Critical issues highlighted for immediate attention
+- **Email Notifications**: Automatic email alerts sent to configured recipients when issues are reported
 
 #### 📈 Weight Distribution Graph
 - **Visual Analytics**: Interactive chart showing weight distribution across sites
@@ -55,6 +56,7 @@ The DCCI Staff Dashboard is a comprehensive protected interface that allows auth
 
 ### ⚙️ Settings Page (`/dashboard/settings`)
 - **Site Manager**: Add, edit, and configure composting sites
+- **Email Alert Recipients**: Manage email addresses that receive alerts for contamination and issues
 - **User Management**: Manage staff accounts and permissions
 - **System Configuration**: Configure email settings, notifications, and preferences
 - **Data Management**: Backup, restore, and maintenance operations
@@ -77,19 +79,20 @@ The dashboard fetches data from these Supabase tables:
 - `Form Submission` - Main submission records
 - `Site` - Site information and configuration
 - `Measurements` - Bin temperature and moisture measurements
-- `Adding Material` - Material addition tracking (greens/browns)
+- `Adding Material` - Material addition tracking (1, 2, 3/browns)
 - `Moving Day` - Moving operations between bins
-- `Finished Compost` - Compost collection data
+- `Finished Compost` - Compost taken data
 - `Browns Bin` - Browns bin management
 - `Issues` - Problem reports and resolutions
-- `Litter` - Contamination and litter tracking
+- `Litter` - Contamination tracking and resolutions
+- `alert_email_recipients` - Email addresses for alert notifications
 
 ## Access Control
 
 - **Authentication Required**: Only authenticated users can access `/dashboard/*`
 - **Login Redirect**: Unauthenticated users are redirected to `/auth/login`
 - **Public Forms**: The compost form remains publicly accessible at `/compost-form`
-- **Session Management**: Automatic logout after inactivity
+- **Session Management**: Automatic logout after inactivity, exiting tab, or refreshing the page
 
 ## Navigation
 
@@ -103,208 +106,305 @@ The dashboard fetches data from these Supabase tables:
 ### Core Components
 
 #### Main Dashboard (`app/dashboard/page.tsx`)
-- **Function**: `DashboardPage()` - Server component with authentication check
-- **Key Variables**: `user` from `supabase.auth.getUser()`
-- **Layout**: Flex layout with `DashboardSidebar` and main content area
-- **Grid Structure**: `grid-cols-1 lg:grid-cols-3` for responsive layout
+- **Component**: `DashboardPage()` - Main dashboard page that checks if user is logged in
+- **Key Variables**: `user` from authentication check
+- **Layout**: Sidebar navigation + main content area with responsive grid
 
 #### Navigation Sidebar (`components/dashboard-sidebar.tsx`)
-- **Function**: `DashboardSidebar({ user })` - Client component
+- **Component**: `DashboardSidebar({ user })` - Left sidebar with navigation menu
 - **Key Functions**: 
-  - `handleBackToWebsite()` - Handles logout and navigation
-  - `navigation` array - Defines sidebar menu items
-- **Props**: `user` object with `name` and `email`
-- **Styling**: `bg-earthyGreen` with active state highlighting
+  - `handleBackToWebsite()` - Logs out user and returns to home page
+  - `navigation` array - Defines all menu items (Home, Reports, Logs, Settings)
+- **Props**: `user` object with name and email
 
 #### Recent Activity (`components/recent-activity.tsx`)
-- **Function**: `RecentActivity()` - Client component with state management
+- **Component**: `RecentActivity()` - Shows the 50 most recent user activities
 - **Key Variables**: 
-  - `activities` state array
-  - `loading` state boolean
+  - `activities` - Array of recent activities
+  - `loading` - Shows spinner while loading data
 - **Key Functions**: 
-  - `fetchRecentActivity()` - Fetches last 50 submissions
-  - `generateActivityText()` - Creates human-readable activity descriptions
-- **Query**: Joins multiple tables with specific select fields
+  - `fetchRecentActivity()` - Gets last 50 submissions from database
+  - `generateActivityText()` - Converts database data into readable text
+- **Code Logic**:
+  ```typescript
+  // Fetches submissions with joined data from all tables
+  const { data: submissions } = await supabase
+    .from('Form Submission')
+    .select(`
+      submission_id, timestamp, first_name, last_name, site_id,
+      Site(site_name), Measurements(bin_type), "Adding Material"(bin_id),
+      "Moving Day"(moving_id), "Finished Compost"(compost_id),
+      "Browns Bin"(browns_id), Issues(issue_id), Litter(litter_id)
+    `)
+    .order('timestamp', { ascending: false })
+    .limit(50);
+
+  // Transforms each submission into activity records
+  submissions?.forEach((submission) => {
+    if (submission.Measurements?.length > 0) {
+      activityRecords.push({
+        id: `measurement-${submission.submission_id}`,
+        activity: "Measuring",
+        date_time: new Date(submission.timestamp).toLocaleString(),
+        site: submission.Site?.site_name || `Site ${submission.site_id}`,
+        user: `${submission.first_name} ${submission.last_name}`,
+        submission_id: submission.submission_id
+      });
+    }
+    // Similar logic for other activity types...
+  });
+  ```
 
 #### Alerts Panel (`components/alerts-panel.tsx`)
-- **Function**: `AlertsPanel()` - Complex client component with modal management
+- **Component**: `AlertsPanel()` - Shows contamination and issue alerts
 - **Key Variables**: 
-  - `alerts` state array
-  - `resolving` state for loading states
-  - `showConfirmModal` boolean for modal control
+  - `alerts` - Array of current alerts
+  - `resolving` - Loading state when resolving alerts
+  - `showConfirmModal` - Controls modal visibility
 - **Key Functions**: 
-  - `fetchAlerts()` - Fetches contamination and issue alerts
-  - `showResolveConfirmation()` - Shows resolution modal with details
+  - `fetchAlerts()` - Gets contamination and issue alerts from database
+  - `showResolveConfirmation()` - Shows confirmation modal before resolving
   - `resolveAlert()` - Marks alerts as resolved
-- **Alert Types**: `'contamination' | 'issue'`
+- **Code Logic**:
+  ```typescript
+  // Shows confirmation modal with detailed alert info
+  const showResolveConfirmation = async (alert: Alert) => {
+    if (alert.type === 'issue') {
+      const { data: issueData } = await supabase
+        .from('Issues')
+        .select('*')
+        .eq('issue_id', parseInt(alert.id.split('-')[1]))
+        .single();
+      setAlertDetails(issueData);
+    } else {
+      const { data: contaminationData } = await supabase
+        .from('Litter')
+        .select('*')
+        .eq('litter_id', parseInt(alert.id.split('-')[1]))
+        .single();
+      setAlertDetails(contaminationData);
+    }
+    setSelectedAlert(alert);
+    setShowConfirmModal(true);
+  };
+
+  // Resolves alert by updating database
+  const confirmResolve = async () => {
+    const tableName = selectedAlert.type === 'issue' ? 'Issues' : 'Litter';
+    const idField = selectedAlert.type === 'issue' ? 'issue_id' : 'litter_id';
+    const recordId = parseInt(selectedAlert.id.split('-')[1]);
+    
+    const updateData = selectedAlert.type === 'contamination' 
+      ? { resolved: true, contamination_removed: contaminationRemoved }
+      : { resolved: true };
+    
+    await supabase
+      .from(tableName)
+      .update(updateData)
+      .eq(idField, recordId);
+  };
+  ```
 
 #### Weight Distribution Graph (`components/weight-distribution-graph.tsx`)
-- **Function**: `WeightDistributionGraph()` - Data visualization component
+- **Component**: `WeightDistributionGraph()` - Shows weight data in chart format
 - **Key Variables**: 
-  - `chartData` state for processed data
-  - `selectedSite` for filtering
+  - `chartData` - Processed data for the chart
+  - `selectedSite` - Currently selected site for filtering
 - **Key Functions**: 
-  - `fetchWeightData()` - Aggregates weight data by site
-  - `processChartData()` - Transforms data for chart display
-- **Dependencies**: Chart.js or similar visualization library
+  - `fetchWeightData()` - Gets weight data from database
+  - `processChartData()` - Formats data for chart display
 
 #### Daily Calendar (`components/daily-calendar.tsx`)
-- **Function**: `DailyCalendar()` - Calendar interface component
+- **Component**: `DailyCalendar()` - Shows daily activity calendar
 - **Key Variables**: 
-  - `calendarData` state for events
-  - `selectedDate` for navigation
+  - `calendarData` - Events and activities for each day
+  - `selectedDate` - Currently selected date
 - **Key Functions**: 
-  - `fetchCalendarData()` - Gets daily activity summaries
-  - `handleDateClick()` - Navigates to daily details
+  - `fetchCalendarData()` - Gets daily activity data
+  - `handleDateClick()` - Handles date selection
 
 #### Form Submissions Table (`components/form-submissions-table.tsx`)
-- **Function**: `FormSubmissionsTable()` - Main data table component
+- **Component**: `FormSubmissionsTable()` - Main table showing all form submissions
 - **Key Variables**: 
-  - `submissions` state array
-  - `loading` and `error` states
+  - `submissions` - Array of all form submissions
+  - `loading` - Shows loading spinner
+  - `error` - Shows error messages
 - **Key Functions**: 
-  - `fetchSubmissions()` - Complex query with joins
-  - `handleViewDetails()` - Opens detailed modal
-- **Features**: Pagination, filtering, search functionality
+  - `fetchSubmissions()` - Gets all submissions from database
+  - `handleViewDetails()` - Opens detailed view modal
+- **Features**: Filtering, search, and cleanup functionality
+- **Code Logic**:
+  ```typescript
+  // Fetches all submissions with site information
+  const fetchSubmissions = async () => {
+    const { data, error } = await supabase
+      .from('Form Submission')
+      .select(`
+        submission_id, timestamp, site_id, first_name, last_name, user_email,
+        Site(site_name)
+      `)
+      .order('timestamp', { ascending: false });
+    
+    if (error) throw error;
+    setSubmissions(data || []);
+  };
+
+  // Cleanup function removes empty submissions
+  const handleDryRun = async () => {
+    const emptySubmissions = submissions.filter(submission => {
+      // Check if submission has no related data in any table
+      return !hasRelatedData(submission.submission_id);
+    });
+    
+    if (emptySubmissions.length > 0) {
+      const { error } = await supabase
+        .from('Form Submission')
+        .delete()
+        .in('submission_id', emptySubmissions.map(s => s.submission_id));
+    }
+  };
+  ```
 
 #### PDF Manager (`components/pdf-manager.tsx`)
-- **Function**: `PDFManager()` - PDF management component
+- **Component**: `PDFManager()` - Manages PDF file uploads and storage
 - **Key Variables**: 
-  - `files` state array
-  - `uploading` state boolean
+  - `files` - Array of uploaded PDF files
+  - `uploading` - Shows upload progress
 - **Key Functions**: 
-  - `fetchFiles()` - Lists PDF documents
-  - `handleUpload()` - Uploads new documents
-  - `handleDelete()` - Removes documents
+  - `fetchFiles()` - Gets list of PDF files from storage
+  - `handleUpload()` - Uploads new PDF files
+  - `handleDelete()` - Removes PDF files
 
 #### Site Manager (`components/site-manager.tsx`)
-- **Function**: `SiteManager()` - Site configuration component
+- **Component**: `SiteManager()` - Manages composting site information
 - **Key Variables**: 
-  - `sites` state array
-  - `editing` state for form control
+  - `sites` - Array of all composting sites
+  - `editing` - Controls edit mode for forms
 - **Key Functions**: 
-  - `fetchSites()` - Gets all composting sites
-  - `handleSave()` - Creates/updates sites
-  - `handleDelete()` - Removes sites
+  - `fetchSites()` - Gets all sites from database
+  - `handleSave()` - Saves new or updated site information
+  - `handleDelete()` - Removes sites from database
+
+#### Email Recipients Manager (`components/email-recipients-manager.tsx`)
+- **Component**: `EmailRecipientsManager()` - Manages email addresses for alerts
+- **Key Variables**: 
+  - `recipients` - Array of email addresses that receive alerts
+  - `newEmail` - Form input for adding new emails
+  - `loading` - Shows loading spinner
+  - `saving` - Shows save progress
+- **Key Functions**: 
+  - `fetchRecipients()` - Gets all email recipients from database
+  - `addRecipient()` - Adds new email address for alerts
+  - `deleteRecipient()` - Removes email address from alerts
+- **Code Logic**:
+  ```typescript
+  // Adds new email recipient
+  const addRecipient = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const { data, error } = await supabase
+      .from('alert_email_recipients')
+      .insert({ email: newEmail.trim() })
+      .select()
+      .single();
+
+    if (error) throw error;
+    setRecipients(prev => [data, ...prev]);
+    setNewEmail("");
+  };
+
+  // Removes email recipient
+  const deleteRecipient = async (id: number) => {
+    const { error } = await supabase
+      .from('alert_email_recipients')
+      .delete()
+      .eq('id', id);
+
+    if (error) throw error;
+    setRecipients(prev => prev.filter(recipient => recipient.id !== id));
+  };
+  ```
 
 ### Data Fetching Patterns
 
-#### Supabase Client Usage
-The dashboard uses different Supabase clients depending on where the code runs:
+#### Database Connection
+The dashboard connects to Supabase database in two ways:
 
-- **Server Components** (pages that render on the server): 
-  - Use `createClient()` from `@/lib/supabase/server`
-  - These run before the page is sent to the user's browser
-  - Good for authentication checks and initial data loading
+- **Server Components** (pages): Use `createClient()` from `@/lib/supabase/server`
+  - Run on the server before sending to browser
+  - Used for authentication checks and initial data loading
 
-- **Client Components** (interactive components):
-  - Use `createClient()` from `@/lib/supabase/client` 
-  - These run in the user's browser after the page loads
-  - Good for user interactions, real-time updates, and dynamic data
+- **Client Components** (interactive parts): Use `createClient()` from `@/lib/supabase/client`
+  - Run in the user's browser
+  - Used for user interactions and dynamic data updates
 
-- **Authentication**: `supabase.auth.getUser()` checks if someone is logged in
-  - Returns user info if logged in, or redirects to login page if not
+- **Authentication**: `supabase.auth.getUser()` checks if user is logged in
 
-#### Common Query Patterns
-These examples show how the dashboard fetches data from the database:
+#### Database Queries
+The dashboard uses Supabase queries to get data:
 
 ```typescript
-// Recent Activity Query - Gets the 50 most recent user activities
+// Get recent activities - joins multiple tables
 const { data: submissions } = await supabase
-  .from('Form Submission')                    // Start with main submissions table
-  .select(`                                   // Choose which columns to get
+  .from('Form Submission')
+  .select(`
     submission_id, timestamp, first_name, last_name, site_id,
-    Site(site_name),                          // Join with Site table to get site name
-    Measurements(bin_type),                   // Join with Measurements table
-    "Adding Material"(bin_id),                // Join with Adding Material table
-    Issues(issue_id)                          // Join with Issues table
+    Site(site_name),
+    Measurements(bin_type),
+    "Adding Material"(bin_id),
+    Issues(issue_id)
   `)
-  .order('timestamp', { ascending: false })   // Sort by newest first
-  .limit(50);                                 // Only get 50 records
+  .order('timestamp', { ascending: false })
+  .limit(50);
 
-// Alert Query - Gets specific issue details when user clicks on an alert
+// Get specific issue details
 const { data: issues } = await supabase
-  .from('Issues')                             // Query the Issues table
-  .select('*')                                // Get all columns
-  .eq('issue_id', issueId)                    // Where issue_id matches clicked alert
-  .single();                                  // Expect only one result
+  .from('Issues')
+  .select('*')
+  .eq('issue_id', issueId)
+  .single();
 ```
 
-#### Key Interfaces
-These TypeScript interfaces define the structure of data used in the dashboard:
+#### Data Types
+The dashboard uses these data structures:
 
 ```typescript
-// Defines what data structure we expect for activity records
+// Activity record structure
 interface ActivityRecord {
-  id: string;              // Unique identifier for the activity
-  activity: string;        // Human-readable description (e.g., "Added material to Bin 1")
-  date_time: string;       // When the activity happened
-  site: string;           // Which composting site (e.g., "Site A")
-  user: string;           // User's name
-  submission_id: number;  // Links back to the original form submission
+  id: string;
+  activity: string;        // Description like "Added material to Bin 1"
+  date_time: string;
+  site: string;
+  user: string;
+  submission_id: number;
 }
 
-// Defines what data structure we expect for alerts
+// Alert structure
 interface Alert {
-  id: string;                    // Unique identifier for the alert
-  type: 'contamination' | 'issue'; // Either contamination or issue alert
-  site: string;                  // Which site has the problem
-  date_time: string;             // When the problem was reported
-  user: string;                  // Who reported it
-  description: string;           // Details about the problem
-  submission_id: number;         // Links back to the original submission
+  id: string;
+  type: 'contamination' | 'issue';
+  site: string;
+  date_time: string;
+  user: string;
+  description: string;
+  submission_id: number;
 }
 ```
 
 #### State Management
-The dashboard uses React's built-in state management to handle data:
+Components use React state to manage data:
 
-- **React useState**: Each component manages its own data using `useState()`
-  - Example: `const [activities, setActivities] = useState([])` stores the activity list
-  - When data changes, React automatically re-renders the component
+- **useState**: Each component stores its own data
+  - Example: `const [activities, setActivities] = useState([])`
+  - React automatically updates the UI when data changes
 
-- **Loading States**: Boolean flags that show spinners while data loads
-  - Example: `const [loading, setLoading] = useState(true)` shows a loading spinner
-  - Set to `false` when data finishes loading
+- **Loading States**: Show spinners while data loads
+  - Example: `const [loading, setLoading] = useState(true)`
 
-- **Error Handling**: Try-catch blocks that show error messages to users
-  - If database query fails, show user-friendly error message instead of crashing
-  - Example: "Unable to load data. Please try again."
+- **Error Handling**: Show user-friendly error messages
+  - Try-catch blocks handle database errors
 
-- **Data Transformation**: Functions that convert raw database data into user-friendly format
-  - Database might store "2024-01-15T10:30:00Z", but we display "Jan 15, 2024 at 10:30 AM"
-  - Makes the data easier for staff to understand
-
-### Styling & UI
-- **Tailwind CSS**: Responsive design system
-- **Component Library**: Custom UI components with consistent styling
-- **Color Scheme**: Earthy green theme matching DCCI branding
-- **Accessibility**: WCAG compliant with keyboard navigation
-- **Mobile Responsive**: Optimized for all screen sizes
-- **Interactive Elements**: Hover effects, modals, and smooth transitions
-
-## Troubleshooting
-
-### Common Issues
-
-#### Dashboard Not Loading
-1. **Check Authentication**: Ensure user is logged in
-2. **Verify Database Connection**: Check Supabase connection in browser dev tools
-3. **Clear Browser Cache**: Hard refresh (Ctrl+F5) or clear cache
-4. **Check RLS Policies**: Verify Row Level Security policies are properly configured
-
-#### Missing Data in Components
-1. **Check Database Tables**: Verify all required tables exist in Supabase
-2. **Review RLS Policies**: Ensure authenticated users can access all tables
-3. **Check Console Errors**: Look for JavaScript errors in browser dev tools
-4. **Verify Data Format**: Ensure data matches expected schema
-
-#### Performance Issues
-1. **Check Query Performance**: Use Supabase dashboard to monitor slow queries
-2. **Reduce Data Limits**: Limit the number of records fetched (currently 50 for activity)
-3. **Implement Pagination**: For large datasets, add pagination controls
-
-### Development Notes
+- **Data Formatting**: Convert database data to readable format
+  - Example: "2024-01-15T10:30:00Z" becomes "Jan 15, 2024 at 10:30 AM"
 
 #### Adding New Dashboard Components
 1. Create component in `components/` directory
@@ -323,4 +423,5 @@ The dashboard uses React's built-in state management to handle data:
 - `app/dashboard/page.tsx` - Main dashboard structure
 - `components/dashboard-sidebar.tsx` - Navigation system
 - `components/form-submissions-table.tsx` - Core data display
+- `components/email-recipients-manager.tsx` - Email alert management
 - `lib/supabase/` - Database connection utilities
