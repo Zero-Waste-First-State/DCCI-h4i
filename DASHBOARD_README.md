@@ -428,7 +428,7 @@ The dashboard provides **edit functionality** for various components that allows
 #### 5. Form Submissions Cleanup (`components/form-submissions-table.tsx`)
 - **Purpose**: Remove empty or invalid form submissions
 - **Edit Operations**: Bulk delete empty submissions
-- **Key Functions**:
+- **Key Functions**: 
   - `handleDryRun()` - Identifies and removes empty submissions
 - **Code Logic**:
   ```typescript
