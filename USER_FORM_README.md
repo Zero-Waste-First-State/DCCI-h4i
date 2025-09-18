@@ -387,6 +387,85 @@ useEffect(() => {
 - **Component Used**: Built-in success page (no separate component)
 - **Key Logic**: Shows success message and option to start new form
 
+## Mobile-Friendly Design
+
+### Mobile Optimization Features
+
+The DCCI user form system is designed with mobile users in mind, as many composting volunteers will be using mobile devices while at the composting sites. The system includes several mobile-friendly features:
+
+#### 1. Responsive Form Layouts
+```typescript
+// Form containers that adapt to screen size
+<div className="max-w-md mx-auto p-4 md:p-6">
+  {/* max-w-md: Maximum width for mobile-friendly forms */}
+  {/* mx-auto: Center the form on larger screens */}
+  {/* p-4 md:p-6: Smaller padding on mobile, larger on desktop */}
+  
+  <form className="space-y-4 md:space-y-6">
+    {/* space-y-4: Reduced vertical spacing on mobile */}
+    {/* md:space-y-6: More spacing on larger screens */}
+  </form>
+</div>
+```
+
+#### 2. Touch-Friendly Input Fields
+```typescript
+// Input fields optimized for mobile touch interaction
+<Input 
+  className="h-12 md:h-10 px-4 text-base"
+  // h-12: 48px height on mobile (minimum touch target size)
+  // md:h-10: 40px height on larger screens
+  // px-4: Adequate horizontal padding for touch
+  // text-base: Readable font size on mobile
+/>
+```
+
+#### 3. Mobile-Optimized Navigation
+```typescript
+// Navigation buttons that work well on mobile
+<div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
+  {/* flex-col: Stack buttons vertically on mobile */}
+  {/* sm:flex-row: Horizontal layout on larger screens */}
+  
+  <Button className="w-full sm:w-auto">
+    {/* w-full: Full width on mobile for easier tapping */}
+    {/* sm:w-auto: Auto width on larger screens */}
+    Continue
+  </Button>
+</div>
+```
+
+#### 4. Responsive Data Display
+```typescript
+// Data tables that adapt to mobile screens
+<div className="overflow-x-auto">
+  {/* overflow-x-auto: Horizontal scroll on mobile for wide tables */}
+  <table className="min-w-full">
+    {/* min-w-full: Ensure table takes full width */}
+  </table>
+</div>
+
+// Card layouts that stack on mobile
+<div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+  {/* grid-cols-1: Single column on mobile */}
+  {/* md:grid-cols-2: Two columns on medium screens and up */}
+</div>
+```
+
+#### 5. Mobile-Specific Considerations
+- **Large Touch Targets**: All interactive elements meet the 44px minimum touch target size
+- **Readable Typography**: Font sizes scale appropriately for mobile readability
+- **Simplified Navigation**: Form steps are clearly indicated and easy to navigate on mobile
+- **Optimized Images**: Images are sized appropriately for mobile bandwidth and display
+- **Gesture Support**: Swipe gestures and mobile-specific interactions are supported where appropriate
+
+### Mobile User Experience
+The form system prioritizes the mobile experience because:
+- **Field Use Case**: Many users will be filling out forms while physically at composting sites
+- **Device Access**: Volunteers may primarily use mobile devices for quick data entry
+- **Portability**: Mobile devices are more convenient for on-site data collection
+- **Accessibility**: Mobile-friendly design improves accessibility for all users
+
 ## Data Management Utilities
 
 ### Core Utilities (`lib/utils.ts`)

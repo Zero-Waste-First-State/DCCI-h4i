@@ -193,6 +193,8 @@ export default function DashboardSidebar() {
 ## Responsive Design
 
 ### Mobile-First Approach
+The DCCI application follows a **mobile-first design philosophy**, ensuring that all interfaces work seamlessly across devices from mobile phones to desktop computers. This approach prioritizes the mobile experience while progressively enhancing for larger screens.
+
 ```typescript
 // Responsive grid layout - starts with 1 column, expands on larger screens
 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -224,6 +226,73 @@ export default function DashboardSidebar() {
   {/* md:p-6: 24px padding on medium screens */}
   {/* lg:p-8: 32px padding on large screens */}
   Content with responsive padding
+</div>
+```
+
+### Mobile-Friendly Design Principles
+
+#### 1. Touch-Friendly Interface
+```typescript
+// Buttons sized appropriately for touch interaction
+<button className="px-6 py-3 md:px-8 md:py-4 text-lg md:text-xl">
+  {/* px-6 py-3: 24px horizontal, 12px vertical padding on mobile */}
+  {/* md:px-8 md:py-4: 32px horizontal, 16px vertical padding on larger screens */}
+  {/* text-lg: 18px font size on mobile, md:text-xl: 20px on larger screens */}
+  Touch-Friendly Button
+</button>
+
+// Input fields with adequate touch targets
+<input className="h-12 md:h-10 px-4 text-base" />
+{/* h-12: 48px height on mobile (minimum touch target) */}
+{/* md:h-10: 40px height on larger screens (standard) */}
+```
+
+#### 2. Responsive Navigation
+```typescript
+// Mobile-friendly navigation that stacks on small screens
+<nav className="flex flex-col sm:flex-row items-center gap-4 sm:gap-0">
+  {/* flex-col: Stack vertically on mobile */}
+  {/* sm:flex-row: Horizontal layout on small screens and up */}
+  
+  <div className="flex gap-3 md:gap-5 items-center">
+    <Image src="/logo.jpg" width={32} height={32} className="sm:w-10 sm:h-10" />
+    {/* Smaller logo on mobile, larger on desktop */}
+    <span className="text-base md:text-lg">DCCI Branding</span>
+  </div>
+</nav>
+```
+
+#### 3. Content Prioritization
+```typescript
+// Hide less important content on mobile, show on larger screens
+<div className="hidden sm:block">
+  {/* Hidden on mobile, visible on small screens and up */}
+  Secondary Information
+</div>
+
+// Show abbreviated content on mobile, full content on desktop
+<span className="hidden sm:inline">Full Button Text</span>
+<span className="sm:hidden">Short</span>
+{/* Full text on desktop, abbreviated on mobile */}
+```
+
+#### 4. Mobile-Optimized Forms
+```typescript
+// Form layouts that work well on mobile
+<div className="space-y-4 md:space-y-6">
+  {/* Reduced spacing on mobile for better fit */}
+  
+  <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
+    {/* Stack form elements vertically on mobile */}
+    <div className="flex-1">
+      <Label htmlFor="firstName">First Name</Label>
+      <Input id="firstName" className="w-full" />
+    </div>
+    <div className="flex-1">
+      <Label htmlFor="lastName">Last Name</Label>
+      <Input id="lastName" className="w-full" />
+    </div>
+  </div>
 </div>
 ```
 

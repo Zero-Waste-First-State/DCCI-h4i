@@ -52,6 +52,7 @@ The application consists of two main interfaces:
 - Task-specific forms (adding material, measurements, moving bins, etc.)
 - Data persistence across page navigation
 - Contamination and issue reporting
+- **Mobile-optimized interface** for on-site data collection
 
 **Staff Dashboard:**
 - Real-time activity monitoring
@@ -59,6 +60,7 @@ The application consists of two main interfaces:
 - PDF report generation (DNREC compliance)
 - Site and user management
 - Email alert system for issues and contamination
+- **Desktop-focused design** for detailed data management
 
 **Backend Infrastructure:**
 - PostgreSQL database with Row Level Security
@@ -66,6 +68,13 @@ The application consists of two main interfaces:
 - File storage for PDF reports
 - Real-time data synchronization
 - Automated email notifications
+
+**Mobile-Friendly Design:**
+- **Responsive layouts** that work seamlessly across all devices
+- **Touch-optimized interface** with appropriately sized buttons and inputs
+- **Mobile-first approach** for user forms (primary use case)
+- **Progressive enhancement** for larger screens
+- **Accessibility features** including mobile accessibility standards
 
 ## Quick Start
 

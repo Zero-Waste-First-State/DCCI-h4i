@@ -248,13 +248,49 @@ function useFormSubmissions() {
 
 ### Tailwind CSS Integration
 - **Utility-first**: Consistent styling with Tailwind classes
-- **Responsive design**: Mobile-first approach
+- **Responsive design**: Mobile-first approach with comprehensive breakpoint system
 - **Component styling**: Combined with shadcn/ui components
+
+### Mobile-First Responsive Design
+The DCCI application prioritizes mobile users, as many composting volunteers use mobile devices while at sites:
+
+```typescript
+// Mobile-first responsive patterns used throughout the app
+<div className="flex flex-col md:flex-row items-center gap-4 md:gap-6">
+  {/* flex-col: Stack vertically on mobile (default) */}
+  {/* md:flex-row: Switch to horizontal layout on medium screens (768px+) */}
+  {/* gap-4: Smaller gaps on mobile, md:gap-6: larger gaps on desktop */}
+</div>
+
+// Responsive typography that scales appropriately
+<h1 className="text-2xl sm:text-3xl md:text-4xl font-bold">
+  {/* text-2xl: 24px on mobile */}
+  {/* sm:text-3xl: 30px on small screens (640px+) */}
+  {/* md:text-4xl: 36px on medium screens (768px+) */}
+  Responsive Heading
+</h1>
+
+// Touch-friendly button sizing
+<Button className="px-6 py-3 md:px-8 md:py-4 text-lg md:text-xl">
+  {/* px-6 py-3: Adequate touch target on mobile */}
+  {/* md:px-8 md:py-4: Larger padding on desktop */}
+  {/* text-lg: Readable size on mobile, md:text-xl: larger on desktop */}
+  Touch-Friendly Button
+</Button>
+```
+
+### Breakpoint System
+- **sm**: 640px and up (small tablets)
+- **md**: 768px and up (tablets)
+- **lg**: 1024px and up (laptops)
+- **xl**: 1280px and up (desktops)
+- **2xl**: 1536px and up (large desktops)
 
 ### shadcn/ui Components
 - **Pre-built components**: Button, Input, Card, etc.
-- **Customizable**: Easy to modify and extend
-- **Accessible**: Built with accessibility in mind
+- **Mobile-optimized**: All components designed with mobile touch targets in mind
+- **Customizable**: Easy to modify and extend for responsive behavior
+- **Accessible**: Built with accessibility in mind, including mobile accessibility features
 
 ## Development Workflow
 
