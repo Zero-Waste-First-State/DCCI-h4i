@@ -45,12 +45,11 @@ async function getAllEmailRecipients(): Promise<string[]> {
 
   if (error) {
     console.error('❌ Error fetching email recipients:', error)
-    // Fallback to hardcoded email if database fails
-    console.log('📧 Using fallback email: manuelmena8@gmail.com')
-    return ['manuelmena8@gmail.com']
+    console.log('📧 No email recipients found - alerts will not be sent')
+    return []
   }
 
-  const emails = data?.map(recipient => recipient.email) || ['manuelmena8@gmail.com']
+  const emails = data?.map(recipient => recipient.email) || []
   console.log('📧 Retrieved email recipients:', emails)
   return emails
 }

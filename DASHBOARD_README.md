@@ -324,6 +324,165 @@ The dashboard fetches data from these Supabase tables:
   };
   ```
 
+## Edit Functionality
+
+### Dashboard Edit Capabilities
+The dashboard provides **edit functionality** for various components that allows staff to modify data **after** it has been submitted to the database. This is different from the user form system, where users edit their entries before submission.
+
+### Edit Methods in Dashboard
+
+#### 1. Site Management (`components/site-manager.tsx`)
+- **Purpose**: Add, edit, and configure composting sites
+- **Edit Mode**: Toggle between view and edit modes for site information
+- **Key Functions**:
+  - `handleSave()` - Saves new or updated site information
+  - `handleDelete()` - Removes sites from database
+- **Code Logic**:
+  ```typescript
+  // Edit mode controls form visibility
+  const [editing, setEditing] = useState(false);
+  
+  // Save site changes to database
+  const handleSave = async (siteData) => {
+    if (editing) {
+      // Update existing site
+      const { error } = await supabase
+        .from('Site')
+        .update(siteData)
+        .eq('site_id', siteData.site_id);
+    } else {
+      // Create new site
+      const { error } = await supabase
+        .from('Site')
+        .insert(siteData);
+    }
+  };
+  ```
+
+#### 2. Email Recipients Management (`components/email-recipients-manager.tsx`)
+- **Purpose**: Manage email addresses that receive alert notifications
+- **Edit Operations**: Add new recipients, delete existing ones
+- **Key Functions**:
+  - `addRecipient()` - Adds new email address for alerts
+  - `deleteRecipient()` - Removes email address from alerts
+- **Code Logic**:
+  ```typescript
+  // Add new email recipient
+  const addRecipient = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const { data, error } = await supabase
+      .from('alert_email_recipients')
+      .insert({ email: newEmail.trim() })
+      .select()
+      .single();
+
+    if (error) throw error;
+    setRecipients(prev => [data, ...prev]);
+    setNewEmail("");
+  };
+
+  // Remove email recipient
+  const deleteRecipient = async (id: number) => {
+    const { error } = await supabase
+      .from('alert_email_recipients')
+      .delete()
+      .eq('id', id);
+
+    if (error) throw error;
+    setRecipients(prev => prev.filter(recipient => recipient.id !== id));
+  };
+  ```
+
+#### 3. Alert Resolution (`components/alerts-panel.tsx`)
+- **Purpose**: Mark contamination and issue alerts as resolved
+- **Edit Operations**: Update alert status, add resolution details
+- **Key Functions**:
+  - `showResolveConfirmation()` - Shows confirmation modal before resolving
+  - `resolveAlert()` - Marks alerts as resolved in database
+- **Code Logic**:
+  ```typescript
+  // Resolves alert by updating database
+  const confirmResolve = async () => {
+    const tableName = selectedAlert.type === 'issue' ? 'Issues' : 'Litter';
+    const idField = selectedAlert.type === 'issue' ? 'issue_id' : 'litter_id';
+    const recordId = parseInt(selectedAlert.id.split('-')[1]);
+    
+    const updateData = selectedAlert.type === 'contamination' 
+      ? { resolved: true, contamination_removed: contaminationRemoved }
+      : { resolved: true };
+    
+    await supabase
+      .from(tableName)
+      .update(updateData)
+      .eq(idField, recordId);
+  };
+  ```
+
+#### 4. PDF Management (`components/pdf-manager.tsx`)
+- **Purpose**: Upload, manage, and organize PDF documents
+- **Edit Operations**: Upload new files, delete existing files
+- **Key Functions**:
+  - `handleUpload()` - Uploads new PDF files to storage
+  - `handleDelete()` - Removes PDF files from storage
+
+#### 5. Form Submissions Cleanup (`components/form-submissions-table.tsx`)
+- **Purpose**: Remove empty or invalid form submissions
+- **Edit Operations**: Bulk delete empty submissions
+- **Key Functions**:
+  - `handleDryRun()` - Identifies and removes empty submissions
+- **Code Logic**:
+  ```typescript
+  // Cleanup function removes empty submissions
+  const handleDryRun = async () => {
+    const emptySubmissions = submissions.filter(submission => {
+      // Check if submission has no related data in any table
+      return !hasRelatedData(submission.submission_id);
+    });
+    
+    if (emptySubmissions.length > 0) {
+      const { error } = await supabase
+        .from('Form Submission')
+        .delete()
+        .in('submission_id', emptySubmissions.map(s => s.submission_id));
+    }
+  };
+  ```
+
+### What Staff Can Edit
+
+**Site Configuration:**
+- Site names, locations, and settings
+- Add new composting sites
+- Remove inactive sites
+
+**Alert Management:**
+- Mark contamination alerts as resolved
+- Mark issue reports as resolved
+- Add resolution details and notes
+
+**Email Notifications:**
+- Add new email recipients for alerts
+- Remove email addresses from alert list
+- Manage notification preferences
+
+**File Management:**
+- Upload new PDF documents
+- Delete outdated or incorrect PDFs
+- Organize document storage
+
+**Data Cleanup:**
+- Remove empty form submissions
+- Clean up invalid or duplicate entries
+- Maintain data integrity
+
+### Key Points
+- **Post-Submission Editing**: Dashboard editing happens after data is already in the database
+- **Staff-Only Access**: Only authenticated staff can perform edit operations
+- **Data Integrity**: All edits are logged and tracked in the database
+- **Confirmation Workflows**: Critical operations require confirmation before execution
+- **Real-Time Updates**: Changes are immediately reflected in the dashboard interface
+- **Audit Trail**: All modifications are tracked with timestamps and user information
+
 ### Data Fetching Patterns
 
 #### Database Connection
@@ -368,7 +527,8 @@ const { data: issues } = await supabase
 The dashboard uses these data structures:
 
 ```typescript
-// Activity record structure
+// Activity record structure - used by Recent Activity component
+// Defines the format for displaying user activities in the dashboard
 interface ActivityRecord {
   id: string;
   activity: string;        // Description like "Added material to Bin 1"
@@ -378,7 +538,8 @@ interface ActivityRecord {
   submission_id: number;
 }
 
-// Alert structure
+// Alert structure - used by Alerts Panel component
+// Defines the format for contamination and issue alerts
 interface Alert {
   id: string;
   type: 'contamination' | 'issue';
@@ -389,6 +550,12 @@ interface Alert {
   submission_id: number;
 }
 ```
+
+**Where these interfaces are defined:**
+- `ActivityRecord` - Defined in `components/recent-activity.tsx` (lines 6-13)
+- `Alert` - Defined in `components/alerts-panel.tsx` (lines 6-14)
+
+These TypeScript interfaces ensure type safety and help developers understand the expected data structure when working with these components.
 
 #### State Management
 Components use React state to manage data:
@@ -405,19 +572,6 @@ Components use React state to manage data:
 
 - **Data Formatting**: Convert database data to readable format
   - Example: "2024-01-15T10:30:00Z" becomes "Jan 15, 2024 at 10:30 AM"
-
-#### Adding New Dashboard Components
-1. Create component in `components/` directory
-2. Import and add to main dashboard page
-3. Update this documentation
-4. Test with sample data
-
-#### Modifying Database Schema
-1. Update Supabase tables
-2. Modify RLS policies if needed
-3. Update TypeScript interfaces
-4. Test all dashboard components
-5. Update documentation
 
 ### Key Files to Understand
 - `app/dashboard/page.tsx` - Main dashboard structure

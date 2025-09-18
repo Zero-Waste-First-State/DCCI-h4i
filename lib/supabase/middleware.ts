@@ -46,7 +46,7 @@ export async function updateSession(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   // Only redirect to login if accessing protected routes without authentication
-  const protectedRoutes = ["/dashboard", "/protected"];
+  const protectedRoutes = ["/dashboard"];
   const isProtectedRoute = protectedRoutes.some(route => 
     request.nextUrl.pathname.startsWith(route)
   );
