@@ -3,6 +3,11 @@
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
 
+// DCCI Weight Estimation Constants
+const COMPOST_GALLONS_TO_POUNDS = 8; // TODO: Verify with DCCI if this is accurate
+const BUCKET_WEIGHT = 1.8; // Bucket weight in pounds (from DCCI instructions)
+const BROWNS_GALLONS_TO_POUNDS = 1.2; // 1 gallon browns = 1.2 pounds (from DCCI instructions)
+
 interface DailyData {
   date: string;
   submissions: number;
@@ -109,11 +114,27 @@ export function DailyCalendar() {
       dayData.submissions++;
       dayData.hasActivity = true;
       
-      // Calculate added weight (greens pounds from Adding Material)
+      // Calculate added weight using DCCI's accurate methods
+      
+      // Greens from Adding Material (with bucket adjustment)
       if (submission["Adding Material"] && submission["Adding Material"].length > 0) {
         submission["Adding Material"].forEach((material: any) => {
           if (material.greens_pounds && material.greens_pounds > 0) {
-            dayData.added += material.greens_pounds;
+            // DCCI method: Subtract bucket weight (1.8 lbs per drop-off)
+            const greensWithBucketAdjustment = Math.max(0, material.greens_pounds - BUCKET_WEIGHT);
+            dayData.added += greensWithBucketAdjustment;
+          }
+        });
+      }
+      
+      // Browns from Browns Bin (with DCCI conversion and bucket adjustment)
+      if (submission["Browns Bin"] && submission["Browns Bin"].length > 0) {
+        submission["Browns Bin"].forEach((browns: any) => {
+          const brownsGallons = (browns.bin_a_browns_gallons || 0) + (browns.bin_b_browns_gallons || 0);
+          if (brownsGallons > 0) {
+            // DCCI method: (gallons × 1.2) - bucket weight
+            const brownsWeight = Math.max(0, (brownsGallons * BROWNS_GALLONS_TO_POUNDS) - BUCKET_WEIGHT);
+            dayData.added += brownsWeight;
           }
         });
       }
@@ -122,8 +143,8 @@ export function DailyCalendar() {
       if (submission["Finished Compost"] && submission["Finished Compost"].length > 0) {
         submission["Finished Compost"].forEach((compost: any) => {
           if (compost.gallons_compost_taken && compost.gallons_compost_taken > 0) {
-            // Assuming 1 gallon of compost ≈ 8 pounds
-            dayData.removed += compost.gallons_compost_taken * 8;
+            // Convert gallons to pounds (TODO: Verify 8 lbs/gallon with DCCI)
+            dayData.removed += compost.gallons_compost_taken * COMPOST_GALLONS_TO_POUNDS;
           }
         });
       }

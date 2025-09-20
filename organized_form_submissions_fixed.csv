@@ -1,0 +1,447 @@
+submission_id,timestamp,first_name,last_name,user_email,site_id,task_type
+1,2024-01-03 14:15:48,Brigid,Gregory,placeholder@dcci.org,1,Adding material to the Browns Bins
+2,2024-01-04 14:17:09,Brigid,Gregory,placeholder@dcci.org,1,Adding material to the Browns Bins
+3,2024-01-13 09:58:43,Brigid,gregory,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+4,2024-01-24 11:16:12,Kathy,Tyrrell,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+5,2024-01-27 10:06:34,Brigid,Gregory site training day,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+6,2024-01-27 10:19:32,Laura,Flynn,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+7,2024-01-29 15:45:58,Joy,Legreid,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+8,2024-01-30 10:33:58,Brigid,,placeholder@dcci.org,1,Adding material to the Browns Bins
+9,2024-02-02 15:23:30,Pauletta,tinkepaugh,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+10,2024-02-03 10:12:51,Ihor,Rak,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+11,2024-02-03 10:17:10,Marci,Muskin,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+12,2024-02-03 10:18:12,Marian,Henderson,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+13,2024-02-03 10:22:23,Marty,Mills,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+14,2024-02-05 16:01:01,Bethany,Parnell,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+15,2024-02-05 16:07:19,Brigid,gregory,placeholder@dcci.org,1,Adding material to the Browns Bins
+16,2024-02-07 11:18:23,Lauri,Rodowsky,placeholder@dcci.org,1,Adding material to the Browns Bins
+17,2024-02-07 11:29:07,Joy,Legreid,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+18,2024-02-10 09:36:11,Bethany,Parnell,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+19,2024-02-10 09:42:09,Marian,Henderson,placeholder@dcci.org,1,Adding material to the Browns Bins
+20,2024-02-10 09:46:21,Amy,whitman,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+21,2024-02-10 11:13:53,Brigid,gregory,placeholder@dcci.org,1,Adding material to the Browns Bins
+22,2024-02-12 16:25:11,Brigid,gregory,placeholder@dcci.org,1,Bin 2 Measurements
+23,2024-02-14 11:16:13,Renee,Blakeley,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+24,2024-02-14 11:37:04,Brigid,grehory,placeholder@dcci.org,1,Bin 2 Measurements
+25,2024-02-16 12:14:16,Brigid,gregory,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+26,2024-02-17 10:09:35,Ihor,Rak,placeholder@dcci.org,1,Bin 2 Measurements
+27,2024-02-17 10:16:53,Laura,Flynn,placeholder@dcci.org,1,Adding material to the Browns Bins
+28,2024-02-17 10:19:05,Chris,Whitman,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+29,2024-02-17 10:28:56,Bethany,Parnell,placeholder@dcci.org,1,Bin 2 Measurements
+30,2024-02-21 11:02:04,Brigid,gregory,placeholder@dcci.org,1,Adding material to the Browns Bins
+31,2024-02-26 15:50:01,Joy,Legreid,placeholder@dcci.org,1,Bin 2 Measurements
+32,2024-02-26 15:52:51,Phyllis,Reynolds,placeholder@dcci.org,1,Bin 2 Measurements
+33,2024-02-26 15:54:41,Bethany,Parnell,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+34,2024-02-26 15:55:39,Debra,Siegel,placeholder@dcci.org,1,Bin 2 Measurements
+35,2024-02-26 15:59:59,Brigid,gregory,placeholder@dcci.org,1,Bin 2 Measurements
+36,2024-02-28 09:28:45,Lauri,Rodowsky,placeholder@dcci.org,1,Bin 2 Measurements
+37,2024-03-02 10:06:51,Kristie,Arlotta,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+38,2024-03-02 10:08:32,Marian,Henderson,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+39,2024-03-02 10:15:52,Marci,Muskin,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+40,2024-03-02 10:21:57,Phyllis,reynolds,placeholder@dcci.org,1,Bin 2 Measurements
+41,2024-03-06 10:31:48,Joy,Legreid,placeholder@dcci.org,1,Bin 2 Measurements
+42,2024-03-08 15:49:27,Mike,Whitman,placeholder@dcci.org,1,Bin 2 Measurements
+43,2024-03-09 10:09:49,Laura,Flynn,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+44,2024-03-11 15:44:43,Nancy,Weishew,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+45,2024-03-11 15:54:00,Bethany,Parnell,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+46,2024-03-11 17:39:55,Brigid,Gregory,placeholder@dcci.org,1,Bin 2 Measurements
+47,2024-03-13 11:00:27,Debra,Siegel,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+48,2024-03-13 15:51:41,Brigid,Gregory,placeholder@dcci.org,1,Bin 2 Measurements
+49,2024-03-14 16:54:34,Brigid,gregory,placeholder@dcci.org,1,Adding material to the Browns Bins
+50,2024-03-16 09:19:58,Kristie,Arlotta,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+51,2024-03-16 09:24:59,Marty,Mills,placeholder@dcci.org,1,Bin 2 Measurements
+52,2024-03-16 09:46:40,Tre,Sullivan,placeholder@dcci.org,1,Bin 2 Measurements
+53,2024-03-16 10:19:04,Amy,Whitman,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+54,2024-03-16 10:25:16,Joy,Legreid,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+55,2024-03-16 10:29:44,Kristie,Arlotta,placeholder@dcci.org,1,Adding material to the Browns Bins
+56,2024-03-17 10:58:53,Brigid,Gregory,placeholder@dcci.org,1,Bin 2 Measurements
+57,2024-03-16 14:41:06,Brigid,Gregory,placeholder@dcci.org,1,Bin 2 Measurements
+58,2024-03-18 15:39:30,Lauri,Rodowsky,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+59,2024-03-18 15:51:00,Brigid,gregory,placeholder@dcci.org,1,Bin 2 Measurements
+60,2024-03-20 10:29:50,Debra,Siegel,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+61,2024-03-20 10:38:15,Renee,Blakeley,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+62,2024-03-20 11:37:43,Brigid,gregoryy,placeholder@dcci.org,1,Bin 2 Measurements
+63,2024-03-22 16:52:48,Brigid,gregory,placeholder@dcci.org,1,Bin 2 Measurements
+64,2024-03-25 15:53:56,Marci,Muskin,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+65,2024-03-25 15:55:38,Nancy,Weishew,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+66,2024-03-25 15:58:05,Amy,Whitman,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+67,2024-03-25 15:59:14,Brigid,gregory,placeholder@dcci.org,1,Bin 2 Measurements
+68,2024-03-25 16:07:07,Kathy,Tyrrell,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+69,2024-03-25 16:15:35,Phyllis,Reynolds,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+70,2024-03-27 10:10:08,Brigid,gregory,placeholder@dcci.org,1,Bin 2 Measurements
+71,2024-03-27 10:10:35,Nancy,Weishew,placeholder@dcci.org,1,Bin 2 Measurements
+72,2024-03-27 10:13:17,Renee,blakeley,placeholder@dcci.org,1,Bin 2 Measurements
+73,2024-03-27 10:15:58,Marian,Henderson,placeholder@dcci.org,1,Bin 2 Measurements
+74,2024-03-27 10:23:46,Ihor,Rak,placeholder@dcci.org,1,Bin 2 Measurements
+75,2024-03-27 11:36:48,Brigid,gregory,placeholder@dcci.org,1,Adding material to the Browns Bins
+76,2024-03-30 10:07:07,Brigid,gregory,placeholder@dcci.org,1,Bin 2 Measurements
+77,2024-03-30 10:08:29,Sarah,Dodd,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+78,2024-04-01 16:02:06,Brigid,gregory,placeholder@dcci.org,1,Bin 2 Measurements
+79,2024-04-07 13:10:57,Christopher,Whitman,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+80,2024-04-07 13:34:43,Brigid,gregory,placeholder@dcci.org,1,Bin 2 Measurements
+81,2024-04-07 13:35:49,Ihor,Rak,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+82,2024-04-07 13:43:31,Christopher,Whitman,placeholder@dcci.org,1,Adding material to the Browns Bins
+83,2024-04-07 13:45:17,Laura,Flynn,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+84,2024-04-08 15:44:49,Joy,Legreid,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+85,2024-04-08 15:46:28,Brigid,Gregory,placeholder@dcci.org,1,Bin 2 Measurements
+86,2024-04-09 16:51:59,Brigid,Gregory,placeholder@dcci.org,1,Bin 2 Measurements
+87,2024-04-10 10:28:56,Nancy,Weishew,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+88,2024-04-10 10:44:17,Debra,siegel,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+89,2024-04-10 17:25:42,Brigid,gregory,placeholder@dcci.org,1,Bin 2 Measurements
+90,2024-04-13 09:12:05,Marci,Muskin,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+91,2024-04-13 09:15:31,Phyllis,Reynolds,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+92,2024-04-13 12:32:36,Brigid,gregory,placeholder@dcci.org,1,Bin 2 Measurements
+93,2024-04-15 11:30:58,Brigid,hregory,placeholder@dcci.org,1,Bin 2 Measurements
+94,2024-04-17 10:27:04,Joy,Legreid,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+95,2024-04-17 10:39:46,Marian,Henderson,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+96,2024-04-17 11:32:03,Brigid,gregory,placeholder@dcci.org,1,Bin 2 Measurements
+97,2024-04-20 09:26:52,Kristie,Arlotta,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+98,2024-04-20 10:48:03,Kathy,Tyrrell,placeholder@dcci.org,1,Adding material to the Browns Bins
+99,2024-04-20 11:46:21,Brigid,gregory,placeholder@dcci.org,1,Bin 2 Measurements
+100,2024-04-24 10:15:07,Renee,blakeley,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+101,2024-04-24 10:29:50,Nancy,Weishew,placeholder@dcci.org,1,Bin 2 Measurements
+102,2024-04-24 11:00:38,Brigid,gregory,placeholder@dcci.org,1,Bin 2 Measurements
+103,2024-04-25 19:05:08,Amy,Whitman,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+104,2024-04-28 13:44:31,Brigid,gregory,placeholder@dcci.org,1,Adding material to the Browns Bins
+105,2024-04-28 14:37:24,Ihor,Rak,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+106,2024-04-29 17:11:03,Joy,Legreid,placeholder@dcci.org,1,Bin 2 Measurements
+107,2024-05-04 12:49:16,Phyllis,reynolds,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+108,2024-05-07 16:54:11,Brigid,Gregory,placeholder@dcci.org,1,Bin 2 Measurements
+109,2024-05-08 11:30:56,Nancy,Weishew,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+110,2024-05-09 11:33:09,Brigid,Gregory,placeholder@dcci.org,1,Bin 2 Measurements
+111,2024-05-10 11:52:11,Brigid,gregory,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+112,2024-05-11 09:35:42,Brigid,gregory,placeholder@dcci.org,1,Bin 2 Measurements
+113,2024-05-11 09:36:54,Jack,stucke,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+114,2024-05-13 10:57:27,Lauri,Rodowsky,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+115,2024-05-13 13:59:30,Joy,Legreid,placeholder@dcci.org,1,Bin 2 Measurements
+116,2024-05-14 12:23:44,Joy,Legreid,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+117,2024-05-14 13:22:54,Chris,Whitman,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+118,2024-05-18 09:17:51,Nancy,Weishew,placeholder@dcci.org,1,Bin 2 Measurements
+119,2024-05-18 09:22:04,Ihor,Rak,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+120,2024-05-18 09:33:58,Kristie,Arlotta,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+121,2024-05-18 11:27:12,Marty,Mills,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+122,2024-05-20 09:43:16,Brigid,gregory,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+123,2024-05-21 11:11:47,Lauri,Rodowsky,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+124,2024-05-21 15:16:28,Joy,Legreid,placeholder@dcci.org,1,Bin 2 Measurements
+125,2024-05-22 10:09:07,Chris,Whitman,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+126,2024-05-22 10:15:22,Marian,Henderson,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+127,2024-05-22 10:35:53,Debra,Siegel,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+128,2024-05-22 10:55:49,Brigid,gregory,placeholder@dcci.org,1,Adding material to the Browns Bins
+129,2024-05-26 10:35:05,Jack,stucker,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+130,2024-05-27 17:05:32,Joy,Legreid,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+131,2024-05-27 18:41:57,Brigid,gregory,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+132,2024-05-28 07:57:54,Lauri,Rodowsky,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+133,2024-05-28 16:42:19,Nancy,Weishew,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+134,2024-05-29 08:59:25,Bethany,Parnell,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+135,2024-05-29 09:57:12,Brigid,gregory,placeholder@dcci.org,1,Bin 2 Measurements
+136,2024-06-02 09:16:57,Michal,Whitman,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+137,2024-06-02 09:22:59,Ihor,Rak and Sarah Dodd,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+138,2024-06-03 18:59:22,Joy,Legreid,placeholder@dcci.org,1,Bin 2 Measurements
+139,2024-06-04 10:16:23,Lauri,Rodowsky,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+140,2024-06-07 18:15:52,Joy,Legreid,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+141,2024-06-08 09:20:43,Phyllis,Reynolds,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+142,2024-06-08 10:01:22,Marty,Mills,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+143,2024-06-08 10:28:10,Brigid,gregory,placeholder@dcci.org,1,Bin 2 Measurements
+144,2024-06-09 11:42:22,Laura,Flynn,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+145,2024-06-10 14:34:30,Test,,placeholder@dcci.org,1,Adding material to the Browns Bins
+146,2024-06-10 20:15:30,Lauri,Rodowsky,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+147,2024-06-12 10:29:13,Marian,Henderson,placeholder@dcci.org,1,Bin 2 Measurements
+148,2024-06-18 17:26:21,Nancy,Weishew,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+149,2024-06-19 10:34:41,Brigid,gregory,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+150,2024-06-19 11:08:41,Chris,Whitman,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+151,2024-06-21 07:37:23,Joy,Legreid,placeholder@dcci.org,1,Bin 2 Measurements
+152,2024-06-22 08:31:08,Ihor,Rak,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+153,2024-06-23 12:17:11,Jack,,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+154,2024-06-23 21:09:36,Brigid,gregory,placeholder@dcci.org,1,Adding material to the Browns Bins
+155,2024-06-26 12:50:50,Brigid,hregory,placeholder@dcci.org,1,Adding material to the Browns Bins
+156,2024-06-29 09:25:31,Kristie,Arlotta,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+157,2024-06-29 10:22:35,Brigid,Gregory,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+158,2024-06-29 15:18:07,Joy,Legreid,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+159,2024-07-01 19:05:42,Joy,Legreid,placeholder@dcci.org,1,Bin 2 Measurements
+160,2024-07-03 10:22:46,Ihor,Rak,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+161,2024-07-03 11:58:10,Nancy,Weishew,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+162,2024-07-04 11:22:11,Laura,Flynn,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+163,2024-07-07 09:24:36,Deb,Siegel,placeholder@dcci.org,1,Bin 2 Measurements
+164,2024-07-07 09:49:20,Sarah,Dodd,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+165,2024-07-08 19:28:34,Amy,Whitman,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+166,2024-07-17 10:19:33,Marty,mills,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+167,2024-07-18 17:47:56,Joy,Legreid,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+168,2024-07-23 11:38:51,Lauri,Rodowsky,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+169,2024-07-23 17:55:32,Joy,Legreid,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+170,2024-07-24 10:44:38,Brigid,gregory,placeholder@dcci.org,1,Adding material to the Browns Bins
+171,2024-07-27 14:56:34,Chris,Whitman,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+172,2024-07-30 12:30:30,Lauri,Rodowsky,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+173,2024-07-31 10:13:23,Kristie,Arlotta,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+174,2024-07-31 10:18:56,Nancy,Weishew,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+175,2024-08-02 11:55:19,Lauri,Rodowsky,placeholder@dcci.org,1,Adding material to the Browns Bins
+176,2024-08-03 09:40:17,Ihor,Rak,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+177,2024-08-03 10:58:44,Jack,,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+178,2024-08-03 12:29:50,Phyllis,Reynolds,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+179,2024-08-07 11:36:13,Joy,Legreid,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+180,2024-08-09 07:53:26,Lauri,Rodowsky,placeholder@dcci.org,1,Adding material to the Browns Bins
+181,2024-08-10 10:37:29,Jack,,placeholder@dcci.org,1,Bin 2 Measurements
+182,2024-08-11 08:02:00,Joy,Legreid,placeholder@dcci.org,1,Bin 2 Measurements
+183,2024-08-14 10:20:06,Marty,mills,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+184,2024-08-14 12:19:03,Brigid,,placeholder@dcci.org,1,Adding material to the Browns Bins
+185,2024-08-16 11:38:30,Nancy,Weishew,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+186,2024-08-16 12:05:59,Joy,Legreid,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+187,2024-08-17 16:33:34,Lauri,Rodowsky,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+188,2024-08-18 09:15:04,Amy,Whitman,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+189,2024-08-18 10:01:06,Phyllis,Reynolds,placeholder@dcci.org,1,Adding material to the Browns Bins
+190,2024-08-21 09:33:10,Marian,Henderson,placeholder@dcci.org,1,Adding material to the Browns Bins
+191,2024-08-22 14:27:57,Lauri,Rodowsky,placeholder@dcci.org,1,Adding material to the Browns Bins
+192,2024-08-28 10:13:18,Brigid,gregory,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+193,2024-08-29 18:12:29,Joy,Legreid,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+194,2024-08-31 09:22:52,Laura,Flynn,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+195,2024-08-31 09:39:10,Kristie,Arlotta,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+196,2024-08-31 10:18:25,Brigid,gregoru,placeholder@dcci.org,1,Bin 2 Measurements
+197,2024-09-04 10:25:16,Lauri,Rodowsky,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+198,2024-09-05 17:56:33,Amy,Whitman,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+199,2024-09-06 13:40:00,Joy,Legreid,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+200,2024-09-06 16:04:25,Nancy,Weishew,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+201,2024-09-07 10:43:05,Brigid,Gregory,placeholder@dcci.org,1,Bin 2 Measurements
+202,2024-09-08 09:05:47,Ihor,Rak,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+203,2024-09-09 09:23:09,Brigid,gregory,placeholder@dcci.org,1,Adding material to the Browns Bins
+204,2024-09-10 11:24:03,Lauri,Rodowsky,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+205,2024-09-14 11:25:48,Lauri,Rodowsky,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+206,2024-09-18 09:19:37,Marian,Henderson,placeholder@dcci.org,1,Bin 2 Measurements
+207,2024-09-18 09:54:57,Marty,Mills,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+208,2024-09-18 16:14:44,Nancy,Weishew,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+209,2024-09-20 11:24:55,Phyllis,Reynolds,placeholder@dcci.org,1,Adding material to the Browns Bins
+210,2024-09-23 15:27:52,Brigid,Gregory,placeholder@dcci.org,1,Bin 2 Measurements
+211,2024-09-23 15:30:15,Brigid,Gregory,placeholder@dcci.org,1,Bin 2 Measurements
+212,2024-09-23 17:16:29,Phyllis,Reynolds,placeholder@dcci.org,1,Picking Up Finished Compost
+213,2024-09-26 14:27:42,Joy,Legreid,placeholder@dcci.org,1,Bin 2 Measurements
+214,2024-09-28 09:45:35,Laura,Flynn,placeholder@dcci.org,1,Adding material to the Browns Bins
+215,2024-09-30 09:36:21,Ihor,Rak,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+216,2024-09-30 14:49:40,Joy,Legreid,placeholder@dcci.org,1,Bin 2 Measurements
+217,2024-10-02 09:02:21,Amy,whitman,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+218,2024-10-02 09:42:53,Amy,Whitman,placeholder@dcci.org,1,Picking Up Finished Compost
+219,2024-10-02 10:38:06,Brigid,gregory,placeholder@dcci.org,1,Adding material to the Browns Bins
+220,2024-10-02 18:29:13,Joy,Legreid,placeholder@dcci.org,1,Bin 2 Measurements
+221,2024-10-03 17:14:07,Marty,Mills,placeholder@dcci.org,1,Adding material to the Browns Bins
+222,2024-10-05 12:20:07,Jack,,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+223,2024-10-07 14:26:40,Joy,Legreid,placeholder@dcci.org,1,Bin 2 Measurements
+224,2024-10-08 11:57:59,Brigid,gregory,placeholder@dcci.org,1,Adding material to the Browns Bins
+225,2024-10-09 10:30:10,Lauri,Rodowsky,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+226,2024-10-12 08:58:49,Ihor,Rak,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+227,2024-10-12 09:47:05,Phyllis,Reynolds,placeholder@dcci.org,1,Adding material to the Browns Bins
+228,2024-10-12 09:48:04,Phyllis,reynolds,placeholder@dcci.org,1,Picking Up Finished Compost
+229,2024-10-12 11:06:27,Jack,stocker,placeholder@dcci.org,1,Picking Up Finished Compost
+230,2024-10-12 11:06:59,Brigid,gregorh,placeholder@dcci.org,1,Adding material to the Browns Bins
+231,2024-10-12 14:58:33,Phyllis,Reynolds,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+232,2024-10-16 09:17:04,Marian,Henderson,placeholder@dcci.org,1,Adding material to the Browns Bins
+233,2024-10-16 09:20:31,Elisa,King,placeholder@dcci.org,1,Bin 2 Measurements
+234,2024-10-16 09:22:32,Elisa,King,placeholder@dcci.org,1,Bin 2 Measurements
+235,2024-10-20 09:13:15,Nancy,Weishew,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+236,2024-10-20 09:30:12,Marty,Mills,placeholder@dcci.org,1,Picking Up Finished Compost
+237,2024-10-20 12:18:38,Amy,Whitman,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+238,2024-10-23 09:22:27,Ihor,Rak,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+239,2024-10-24 14:53:41,Elisa,King,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+240,2024-10-24 16:09:58,Elisa,king,placeholder@dcci.org,1,Bin 2 Measurements
+241,2024-10-28 15:26:09,Joy,Legreid,placeholder@dcci.org,1,Bin 2 Measurements
+242,2024-10-30 08:29:21,Joy,Legreid,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+243,2024-10-30 17:46:53,Brigid,Gregory,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+244,2024-10-31 12:46:32,Elisa,King,placeholder@dcci.org,1,Bin 2 Measurements
+245,2024-11-02 09:16:37,Laura,Flynn,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+246,2024-11-02 09:25:09,Elisa,king,placeholder@dcci.org,1,Bin 2 Measurements
+247,2024-11-03 12:51:48,Nancy,Weishew,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+248,2024-11-04 09:51:35,Lauri,Rodowsky,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+249,2024-11-06 07:49:32,Joy,Legreid,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+250,2024-11-06 09:30:20,Elisa,King,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+251,2024-11-06 09:38:41,Phyllis,Reynolds,placeholder@dcci.org,1,Adding material to the Browns Bins
+252,2024-11-10 10:10:47,Marty,Mills,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+253,2024-11-10 17:20:06,Kristie,Arlotta,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+254,2024-11-16 09:21:01,Elisa,King,placeholder@dcci.org,1,It's moving day for the piles!
+255,2024-11-16 09:56:03,Ihor,Rak,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+256,2024-11-16 10:07:26,Marci,Muskin,placeholder@dcci.org,1,Picking Up Finished Compost
+257,2024-11-16 10:25:32,Tre,,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+258,2024-11-17 15:39:00,Joy,Legreid,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+259,2024-11-19 13:46:48,Elisa,King,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+260,2024-11-20 09:16:39,Marian,Henderson,placeholder@dcci.org,1,Adding material to the Browns Bins
+261,2024-11-20 09:27:59,Marian,Henderson,placeholder@dcci.org,1,Picking Up Finished Compost
+262,2024-11-24 10:05:57,Chris,Whitman,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+263,2024-11-25 10:12:50,Elisa,King,placeholder@dcci.org,1,Bin 2 Measurements
+264,2024-11-25 11:16:01,Nancy,Weishew,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+265,2024-11-26 10:58:22,Lauri,Rodowsky,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+266,2024-12-01 12:26:29,Joy,Legreid,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+267,2024-12-01 14:00:38,Phyllis,Reynolds,placeholder@dcci.org,1,Adding material to the Browns Bins
+268,2024-12-05 10:59:39,Ihor,Rak,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+269,2024-12-08 09:22:37,Chris,Whitman,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+270,2024-12-12 12:55:42,Joy,Legreid,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+271,2024-12-12 13:08:47,Elisa,King,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+272,2024-12-14 09:03:23,Lauri,Rodowsky,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+273,2024-12-14 10:40:50,Marci,Muskin,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+274,2024-12-15 16:26:37,Marty,Mills,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+275,2024-12-15 16:26:57,Phyllis,Reynolds,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+276,2024-12-18 09:08:23,Ihor,Rak,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+277,2024-12-18 09:10:08,Marian,Henderson,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+278,2024-12-18 09:18:36,Marian,Henderson,placeholder@dcci.org,1,Bin 2 Measurements
+279,2024-12-19 11:24:30,Elisa,,placeholder@dcci.org,1,Bin 2 Measurements
+280,2024-12-28 10:43:11,Marty,Mills,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+281,2024-12-28 16:37:29,Jack,s,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+282,2024-12-28 22:45:30,Elisa,King,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+283,2024-12-31 09:22:39,Nancy,Weishew,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+284,2024-12-31 12:49:05,Elisa,King,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+285,2025-01-04 09:29:30,Phyllis,Reynolds,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+286,2025-01-04 09:52:27,MarciMuskin,,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+287,2025-01-04 10:34:01,Lauri,Rodowsky,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+288,2025-01-05 13:03:52,Elisa,King,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+289,2025-01-08 09:19:59,Marian,Henderson,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+290,2025-01-09 09:09:59,Elisa,King,placeholder@dcci.org,1,Bin 2 Measurements
+291,2025-01-10 16:37:26,Kristie,Arlotta,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+292,2025-01-12 09:18:57,Amy,Whitman,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+293,2025-01-12 09:19:01,Ihor,Rak,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+294,2025-01-15 14:21:03,Joy,Legreid,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+295,2025-01-15 15:29:42,Elisa,King,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+296,2025-01-18 10:43:21,Nancy,Weishew,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+297,2025-01-19 11:04:58,Jack,s,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+298,2025-01-25 13:29:17,Lauri,Rodowsky,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+299,2025-01-26 09:37:51,Amy,whitman,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+300,2025-01-26 14:21:51,Marty,Mills,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+301,2025-02-01 10:05:52,Phyllis,Reynolds,placeholder@dcci.org,1,Adding material to the Browns Bins
+302,2025-02-01 15:51:24,Phyllis,Reynolds,placeholder@dcci.org,1,Adding material to the Browns Bins
+303,2025-02-03 08:58:02,TEST,,placeholder@dcci.org,1,Picking Up Finished Compost
+304,2025-02-04 11:28:44,Lauri,Rodowsky,placeholder@dcci.org,1,Adding material to the Browns Bins
+305,2025-02-05 09:19:18,Marian,hender,placeholder@dcci.org,1,Adding material to the Browns Bins
+306,2025-02-07 15:19:16,Elisa,King,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+307,2025-02-09 09:38:03,Marty,Mills,placeholder@dcci.org,1,Picking Up Finished Compost
+308,2025-02-15 09:16:22,Amy,whitman,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+309,2025-02-15 09:17:43,Marian,Henderson,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+310,2025-02-15 09:17:57,Lauri,Rodowsky,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+311,2025-02-15 09:22:37,Phyllis,Reynolds,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+312,2025-02-15 09:33:10,Ihor,Raj,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+313,2025-02-15 09:44:22,Elisa,King,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+314,2025-02-18 11:25:03,Brigid,Gregory,placeholder@dcci.org,1,Bin 2 Measurements
+315,2025-02-22 11:43:05,Brigid,,placeholder@dcci.org,1,Bin 2 Measurements
+316,2025-02-26 16:38:04,Brigid,gregory,placeholder@dcci.org,1,Bin 2 Measurements
+317,2025-02-27 00:00:00,Brigid,,placeholder@dcci.org,1,Bin 2 Measurements
+318,2025-03-02 08:57:34,Brigid,,placeholder@dcci.org,1,Bin 2 Measurements
+319,2025-03-05 15:19:01,Brigid,,placeholder@dcci.org,1,Bin 2 Measurements
+320,2025-03-10 16:14:52,Brigid,,placeholder@dcci.org,1,Bin 2 Measurements
+321,2025-03-12 16:13:32,Brigid,,placeholder@dcci.org,1,Bin 2 Measurements
+322,2025-03-15 11:18:38,Brigid,,placeholder@dcci.org,1,Bin 2 Measurements
+323,2025-03-17 17:41:01,Brigid,,placeholder@dcci.org,1,Bin 2 Measurements
+324,2025-03-25 10:11:07,Brigid,,placeholder@dcci.org,1,Bin 2 Measurements
+325,2025-04-01 00:00:00,Brigid,Gregory,placeholder@dcci.org,1,Bin 2 Measurements
+326,2025-04-08 00:00:00,Brigid,Gregory,placeholder@dcci.org,1,Bin 2 Measurements
+327,2025-04-15 18:47:44,Brigid,gregroy,placeholder@dcci.org,1,Bin 2 Measurements
+328,2025-04-19 09:20:28,Laura,Flynn,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+329,2025-04-19 09:21:20,Marian,Henderson,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+330,2025-04-19 10:04:11,Marian,Henderson,placeholder@dcci.org,1,Picking Up Finished Compost
+331,2025-04-19 10:15:26,Laura,Flynn,placeholder@dcci.org,1,Picking Up Finished Compost
+332,2025-04-19 10:19:17,Brigid,Gregory,placeholder@dcci.org,1,Bin 2 Measurements
+333,2025-04-21 12:51:52,Chris,Whitman,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+334,2025-04-22 15:10:23,Joy,Legreid,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+335,2025-04-23 13:05:01,Brigid,gregory,placeholder@dcci.org,1,Bin 2 Measurements
+336,2025-04-23 13:06:11,Brigid,gregory,placeholder@dcci.org,1,Steel Bins Measurements
+337,2025-04-26 09:44:03,Phyllis,Reynolds,placeholder@dcci.org,1,It's moving day for the piles!
+338,2025-04-26 09:50:39,Marci,Muskin,placeholder@dcci.org,1,It's moving day for the piles!
+339,2025-04-29 14:12:03,Joy,Legreid,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+340,2025-04-30 11:11:01,Mike,Whitman,placeholder@dcci.org,1,Picking Up Finished Compost
+341,2025-04-30 11:18:50,Lauri,Rodowsky,placeholder@dcci.org,1,Picking Up Finished Compost
+342,2025-05-02 12:14:19,Brigid,Gregory,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+343,2025-05-02 13:21:49,Phyllis,Reynolds,placeholder@dcci.org,1,Picking Up Finished Compost
+344,2025-05-02 15:55:22,Brigid,Gregory,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+345,2025-05-03 10:10:15,Kristie,Arlotta,placeholder@dcci.org,1,Bin 2 Measurements
+346,2025-05-03 11:48:16,Kristie,Arlotta,placeholder@dcci.org,1,Picking Up Finished Compost
+347,2025-05-06 14:32:19,Joy,Legreid,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+348,2025-05-07 09:12:02,Marian,Henderson,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+349,2025-05-09 18:05:25,Brigid,gregory,placeholder@dcci.org,1,Bin 2 Measurements
+350,2025-05-10 08:48:36,Marty,Mills,placeholder@dcci.org,1,Picking Up Finished Compost
+351,2025-05-14 17:23:59,Brigid,gregory,placeholder@dcci.org,1,Bin 2 Measurements
+352,2025-05-18 12:36:10,Sarah,Dodd,placeholder@dcci.org,1,Bin 2 Measurements
+353,2025-05-21 17:47:37,Brigid,gregory,placeholder@dcci.org,1,Bin 2 Measurements
+354,2025-05-25 10:27:43,Phyllis,Reynolds,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+355,2025-05-27 18:08:16,Brigid,gregroy,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+356,2025-05-31 09:22:47,Jack,s,placeholder@dcci.org,1,Bin 2 Measurements
+357,2025-05-31 09:50:24,Marty,Mills,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+358,2025-06-02 09:58:47,Lauri,Rodowsky,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+359,2025-06-04 10:45:38,Brigid,gregory,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+360,2025-06-05 17:09:06,Dani,Munroe,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+361,2025-06-08 12:15:43,Phyllis,Reynolds,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+362,2025-06-08 12:22:51,Phyllis,Reynolds,placeholder@dcci.org,1,Bin 2 Measurements
+363,2025-06-10 11:46:21,Bernie,Henderson,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+364,2025-06-10 11:47:52,kat,samworth,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+365,2025-06-11 14:05:19,Laura,Flynn,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+366,2025-06-12 17:08:11,Dani,Munroe,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+367,2025-06-12 17:37:45,Suzanne,Latkowski,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+368,2025-06-15 12:56:58,Phyllis,Reynolds,placeholder@dcci.org,1,Adding material to the Browns Bins
+369,2025-06-15 14:10:01,Brigid,gregory,placeholder@dcci.org,1,Bin 2 Measurements
+370,2025-06-19 09:16:38,Elisa,King,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+371,2025-06-19 09:25:34,Elisa,King,placeholder@dcci.org,1,Bin 2 Measurements
+372,2025-06-19 09:52:00,Bernie,Henderson,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+373,2025-06-21 10:16:53,Phyllis,Reynolds,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+374,2025-06-21 10:35:42,Kat,samworth,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+375,2025-06-21 10:37:28,Marci,Muskin,placeholder@dcci.org,1,Bin 2 Measurements
+376,2025-06-25 08:58:15,Jack,s,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+377,2025-06-25 09:12:08,Jack,s,placeholder@dcci.org,1,Picking Up Finished Compost
+378,2025-06-25 09:45:13,Jack,s,placeholder@dcci.org,1,Picking Up Finished Compost
+379,2025-06-26 12:03:29,Phyllis,Reynolds,placeholder@dcci.org,1,Picking Up Finished Compost
+380,2025-06-29 15:40:38,Sarah,Dodd,placeholder@dcci.org,1,Bin 2 Measurements
+381,2025-07-01 16:45:04,Laura,Flynn,placeholder@dcci.org,1,Picking Up Finished Compost
+382,2025-07-02 12:44:20,Lauri,Rodowsky,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+383,2025-07-03 17:17:38,Brigid,gregory,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+384,2025-07-05 17:47:43,Phyllis,Reynolds,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+385,2025-07-06 15:41:07,Kristie,Arlotta,placeholder@dcci.org,1,Bin 2 Measurements
+386,2025-07-06 15:55:25,Kat,,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+387,2025-07-10 10:37:45,Brigid,gregory,placeholder@dcci.org,1,Adding material to the Browns Bins
+388,2025-07-12 09:26:13,Laura,and Jane,placeholder@dcci.org,1,Bin 2 Measurements
+389,2025-07-12 09:28:44,Laura,Flynn and Jane Conlon,placeholder@dcci.org,1,Bin 3 Measurements
+390,2025-07-12 10:03:24,Jane,conlon,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+391,2025-07-15 18:12:52,Brigid,gregory,placeholder@dcci.org,1,Bin 2 Measurements
+392,2025-07-16 09:29:23,Susan,Rickert,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+393,2025-07-17 10:15:43,Suzanne,Latkowski,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+394,2025-07-17 10:34:30,Bernie,Henderson,placeholder@dcci.org,1,Adding material to the Browns Bins
+395,2025-07-17 10:50:36,Kat,samworth,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+396,2025-07-20 09:08:55,Dani,Munroe,placeholder@dcci.org,1,Bin 2 Measurements
+397,2025-07-21 14:44:38,Brigid,Gregory,placeholder@dcci.org,1,It's moving day for the piles!
+398,2025-07-23 16:17:31,Brigid,gregory,placeholder@dcci.org,1,Steel Bins Measurements
+399,2025-07-25 09:55:57,Bernie,Henderson,placeholder@dcci.org,1,Adding material to the Browns Bins
+400,2025-07-25 11:36:05,Phyllis,Reynolds,placeholder@dcci.org,1,Adding material to the Browns Bins
+401,2025-07-26 10:26:21,Marci,Muskin,placeholder@dcci.org,1,It's moving day for the piles!
+402,2025-07-26 10:26:29,Jordan,Kovacs,placeholder@dcci.org,1,It's moving day for the piles!
+403,2025-07-29 15:17:26,Phyllis,Reynolds,placeholder@dcci.org,1,Adding material to the Browns Bins
+404,2025-07-31 12:37:27,Elisa,,placeholder@dcci.org,1,It's moving day for the piles!
+405,2025-07-31 13:17:57,Kat,Samworth,placeholder@dcci.org,1,Adding material to the Browns Bins
+406,2025-08-02 10:14:53,Laura,Flynn,placeholder@dcci.org,1,Picking Up Finished Compost
+407,2025-08-04 19:11:03,Marty,Mills,placeholder@dcci.org,1,Picking Up Finished Compost
+408,2025-08-06 09:24:05,Elisa,King,placeholder@dcci.org,1,Adding material to the Browns Bins
+409,2025-08-08 10:25:56,Laura,Flynn,placeholder@dcci.org,1,Picking Up Finished Compost
+410,2025-08-09 10:35:57,Marian,Henderson,placeholder@dcci.org,1,Picking Up Finished Compost
+411,2025-08-09 10:37:32,Bernie,Henderson,placeholder@dcci.org,1,Picking Up Finished Compost
+412,2025-08-10 18:51:34,Marty,Mills,placeholder@dcci.org,1,It's moving day for the piles!
+413,2025-08-10 21:04:09,Kristie,Arlotta,placeholder@dcci.org,1,It's moving day for the piles!
+414,2025-08-11 11:25:26,Elisa,,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+415,2025-08-13 09:17:53,Bernie,Henderson,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+416,2025-08-13 09:18:17,Kat,Samworth,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+417,2025-08-13 09:46:34,Marian,Henderson,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+418,2025-08-13 09:47:42,Kat,Samworth,placeholder@dcci.org,1,Picking Up Finished Compost
+419,2025-08-13 09:50:07,Lauri,Rodowsky,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+420,2025-08-17 09:11:15,Jane,conlon,placeholder@dcci.org,1,Adding material to the Browns Bins
+421,2025-08-17 09:21:48,Marci,Muskin,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+422,2025-08-17 09:25:32,Phyllis,Reynolds,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+423,2025-08-17 09:37:56,Susan,Rickert,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+424,2025-08-17 10:16:33,Bernie,Henderson,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+425,2025-08-17 12:47:56,Jack,s,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+426,2025-08-18 16:11:58,Kat,Samworth,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+427,2025-08-21 15:56:33,Amy,Whitman and Lauri Rodowsky,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+428,2025-08-26 09:43:17,Elisa,,placeholder@dcci.org,1,Bin 3 Measurements
+429,2025-08-27 09:48:00,Susan,Rickert,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+430,2025-08-30 10:06:33,Laura,Flynn,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+431,2025-08-30 10:07:50,Marian,Henderson,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+432,2025-09-03 10:09:03,Bernie,Henderson,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+433,2025-09-03 10:36:58,Lauri,Rodowsky,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+434,2025-09-05 12:45:16,Kat,Samworth,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+435,2025-09-07 09:23:56,Mike,and Amy Whitman ❤️,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+436,2025-09-08 09:38:51,Elisa,K,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+437,2025-09-10 13:02:44,Lauri,Rodowsky,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+438,2025-09-11 08:54:35,Marty,Mills,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+439,2025-09-13 09:29:05,Suzanne,Latkowski,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+440,2025-09-13 09:32:57,Dani,Munroe,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+441,2025-09-13 10:53:49,Phyllis,Reynolds,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+442,2025-09-14 11:22:07,Jack,S,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+443,2025-09-14 11:25:51,Bernie,Henderson,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+444,2025-09-18 15:44:39,Susan,rickert,placeholder@dcci.org,1,Adding material to Bin 1 ( aka the lasagna layer pile)
+445,2025-09-18 15:46:28,Kat,samworth,placeholder@dcci.org,1,Adding material to the Browns Bins
+446,2025-09-18 16:30:22,Marty,Mills,placeholder@dcci.org,1,It's moving day for the piles!

@@ -3,8 +3,10 @@
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
 
-// Conversion factor: 1 gallon of compost ≈ 8 pounds
-const COMPOST_GALLONS_TO_POUNDS = 8;
+// DCCI Weight Estimation Constants
+const COMPOST_GALLONS_TO_POUNDS = 8; // TODO: Verify with DCCI if this is accurate
+const BUCKET_WEIGHT = 1.8; // Bucket weight in pounds (from DCCI instructions)
+const BROWNS_GALLONS_TO_POUNDS = 1.2; // 1 gallon browns = 1.2 pounds (from DCCI instructions)
 
 interface WeightData {
   date: string;
@@ -90,6 +92,13 @@ export function WeightDistributionGraph() {
         .in('submission_id', submissionIds)
         .order('bin_id', { ascending: false });
 
+      // Fetch browns bin data for this site's submissions only
+      const { data: brownsData, error: brownsError } = await supabase
+        .from('Browns Bin')
+        .select('*')
+        .in('submission_id', submissionIds)
+        .order('browns_id', { ascending: false });
+
       // Fetch finished compost data for this site's submissions only
       const { data: compostData, error: compostError } = await supabase
         .from('Finished Compost')
@@ -101,41 +110,61 @@ export function WeightDistributionGraph() {
         console.error('Error fetching adding material data:', addingError);
         throw addingError;
       }
+      if (brownsError) {
+        console.error('Error fetching browns data:', brownsError);
+        throw brownsError;
+      }
       if (compostError) {
         console.error('Error fetching compost data:', compostError);
         throw compostError;
       }
 
       console.log('Adding data:', addingData);
+      console.log('Browns data:', brownsData);
       console.log('Compost data:', compostData);
       console.log('Submissions data:', submissionsData);
 
-      // Group by date and sum weights
+      // Group by date and sum weights using DCCI's accurate methods
       const groupedData = submissionsData.reduce((acc, submission) => {
         const date = new Date(submission.timestamp).toISOString().split('T')[0];
         if (!acc[date]) {
-          acc[date] = { added: 0, removed: 0 };
+          acc[date] = { added: 0, removed: 0, greensDropoffs: 0, brownsDropoffs: 0 };
         }
         
-        // Add weights from adding material records for this submission
+        // Process adding material records (greens) with DCCI bucket adjustment
         const addingRecords = addingData?.filter(record => record.submission_id === submission.submission_id) || [];
         addingRecords.forEach(record => {
           if (record.greens_pounds && record.greens_pounds > 0) {
-            acc[date].added += record.greens_pounds;
+            // DCCI method: Subtract bucket weight (1.8 lbs per drop-off)
+            const greensWithBucketAdjustment = Math.max(0, record.greens_pounds - BUCKET_WEIGHT);
+            acc[date].added += greensWithBucketAdjustment;
+            acc[date].greensDropoffs += 1;
           }
         });
 
-        // Add weights from finished compost records for this submission
-        // Convert gallons to pounds
+        // Process browns bin records with DCCI conversion and bucket adjustment
+        const brownsRecords = brownsData?.filter(record => record.submission_id === submission.submission_id) || [];
+        brownsRecords.forEach(record => {
+          const brownsGallons = (record.bin_a_browns_gallons || 0) + (record.bin_b_browns_gallons || 0);
+          if (brownsGallons > 0) {
+            // DCCI method: (gallons × 1.2) - bucket weight
+            const brownsWeight = Math.max(0, (brownsGallons * BROWNS_GALLONS_TO_POUNDS) - BUCKET_WEIGHT);
+            acc[date].added += brownsWeight;
+            acc[date].brownsDropoffs += 1;
+          }
+        });
+
+        // Process finished compost records
         const compostRecords = compostData?.filter(record => record.submission_id === submission.submission_id) || [];
         compostRecords.forEach(record => {
           if (record.gallons_compost_taken && record.gallons_compost_taken > 0) {
+            // Convert gallons to pounds (TODO: Verify 8 lbs/gallon with DCCI)
             acc[date].removed += record.gallons_compost_taken * COMPOST_GALLONS_TO_POUNDS;
           }
         });
 
         return acc;
-      }, {} as Record<string, { added: number; removed: number }>);
+      }, {} as Record<string, { added: number; removed: number; greensDropoffs: number; brownsDropoffs: number }>);
 
       // Convert to array and sort by date
       const processedData: WeightData[] = Object.entries(groupedData)

@@ -2005,7 +2005,7 @@ export default function SubmitForm({ searchParams }: SubmitFormProps) {
                          fontFamily: "PT Sans, sans-serif",
                          margin: 0
                        }}>
-                         <strong>Estimated Weight:</strong> {parseFloat(editFormData.gallonsTaken) * 8} pounds
+                         <strong>Estimated Weight:</strong> {parseFloat(editFormData.gallonsTaken) * 8} pounds {/* TODO: Verify 8 lbs/gallon with DCCI */}
                          <br />
                          <em>(Based on 8 pounds per gallon)</em>
                        </p>

@@ -257,7 +257,7 @@ export function FinishedCompostTable({ highlightedEntryId, onEntryHighlighted }:
             <tbody className="bg-white divide-y divide-gray-200">
               {finishedCompost.map((compost) => {
                 const submission = getSubmissionInfo(compost.submission_id);
-                const estimatedWeight = compost.gallons_compost_taken ? compost.gallons_compost_taken * 8 : 0;
+                const estimatedWeight = compost.gallons_compost_taken ? compost.gallons_compost_taken * 8 : 0; // TODO: Verify 8 lbs/gallon with DCCI
                 
                 return (
                   <tr key={compost.compost_id} className="hover:bg-lime-50">
@@ -381,13 +381,13 @@ export function FinishedCompostTable({ highlightedEntryId, onEntryHighlighted }:
                           <div className="bg-white p-3 rounded border border-blue-200">
                             <p className="text-sm font-medium text-gray-700">Estimated Weight</p>
                             <p className="text-lg font-semibold text-blue-800">
-                              {editData.gallons_compost_taken * 8} lbs
+                              {editData.gallons_compost_taken * 8} lbs {/* TODO: Verify 8 lbs/gallon with DCCI */}
                             </p>
                           </div>
                         </div>
                         <div className="mt-3 p-3 bg-blue-100 rounded border border-blue-300">
                           <p className="text-sm text-blue-800">
-                            <strong>Calculation:</strong> {editData.gallons_compost_taken} gallons × 8 lbs/gallon = {editData.gallons_compost_taken * 8} lbs
+                            <strong>Calculation:</strong> {editData.gallons_compost_taken} gallons × 8 lbs/gallon = {editData.gallons_compost_taken * 8} lbs {/* TODO: Verify 8 lbs/gallon with DCCI */}
                           </p>
                           <p className="text-xs text-blue-600 mt-1">
                             * Weight estimation based on average compost density of 8 lbs per gallon
@@ -449,7 +449,7 @@ export function FinishedCompostTable({ highlightedEntryId, onEntryHighlighted }:
                           <p className="text-lg font-semibold text-blue-800">
                             {(() => {
                               const gallons = selectedCompost.gallons_compost_taken || 0;
-                              const weight = gallons * 8;
+                              const weight = gallons * 8; // TODO: Verify 8 lbs/gallon with DCCI
                               return weight > 0 ? `${weight} lbs` : 'N/A';
                             })()}
                           </p>

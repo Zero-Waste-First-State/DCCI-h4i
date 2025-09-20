@@ -21,7 +21,10 @@ interface ImpactStats {
 }
 
 // Conversion factors
-const COMPOST_GALLONS_TO_POUNDS = 8;
+// DCCI Weight Estimation Constants
+const COMPOST_GALLONS_TO_POUNDS = 8; // TODO: Verify with DCCI if this is accurate
+const BUCKET_WEIGHT = 1.8; // Bucket weight in pounds (from DCCI instructions)
+const BROWNS_GALLONS_TO_POUNDS = 1.2; // 1 gallon browns = 1.2 pounds (from DCCI instructions)
 const POUNDS_TO_TONS = 2000;
 
 // Conservative estimates for environmental impact calculations
@@ -94,19 +97,31 @@ export function ImpactStatistics() {
         yearToDateSubmissions.map(s => `${s.first_name}_${s.last_name}`)
       ).size;
 
-      // Total greens processed (in pounds)
+      // Total greens processed (in pounds) using DCCI bucket adjustment
       const totalGreensProcessed = addingData?.reduce(
-        (sum, record) => sum + (record.greens_pounds || 0), 0
+        (sum, record) => {
+          if (record.greens_pounds && record.greens_pounds > 0) {
+            // DCCI method: Subtract bucket weight (1.8 lbs per drop-off)
+            return sum + Math.max(0, record.greens_pounds - BUCKET_WEIGHT);
+          }
+          return sum;
+        }, 0
       ) || 0;
 
       // Estimated food scraps diverted (conservative calculation)
       const totalFoodScrapsDiverted = totalGreensProcessed * FOOD_SCRAPS_PERCENTAGE * LANDFILL_DIVERSION_PERCENTAGE;
 
-      // Year-to-date greens processed
+      // Year-to-date greens processed using DCCI bucket adjustment
       const yearToDateSubmissionIds = yearToDateSubmissions.map(s => s.submission_id);
       const yearToDateGreensProcessed = addingData?.filter(
         record => yearToDateSubmissionIds.includes(record.submission_id)
-      ).reduce((sum, record) => sum + (record.greens_pounds || 0), 0) || 0;
+      ).reduce((sum, record) => {
+        if (record.greens_pounds && record.greens_pounds > 0) {
+          // DCCI method: Subtract bucket weight (1.8 lbs per drop-off)
+          return sum + Math.max(0, record.greens_pounds - BUCKET_WEIGHT);
+        }
+        return sum;
+      }, 0) || 0;
 
       // Year-to-date estimated food scraps diverted
       const yearToDateFoodScraps = yearToDateGreensProcessed * FOOD_SCRAPS_PERCENTAGE * LANDFILL_DIVERSION_PERCENTAGE;

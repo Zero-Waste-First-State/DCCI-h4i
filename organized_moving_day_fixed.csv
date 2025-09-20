@@ -1,0 +1,11 @@
+moving_id,submission_id,move_bin1_bin2,move_bin2_bin3,move_bin3_bin4,move_bin4_steel
+1,254,True,True,False,False
+2,337,False,False,True,False
+3,338,False,False,True,False
+4,397,True,False,False,False
+5,401,False,False,False,True
+6,402,False,False,False,True
+7,404,False,False,False,True
+8,412,False,True,False,False
+9,413,False,True,False,False
+10,446,False,True,True,False
