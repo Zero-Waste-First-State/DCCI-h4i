@@ -51,7 +51,7 @@ export function ImpactStatistics() {
       // Get current year start date
       const currentYear = new Date().getFullYear();
       const yearStart = new Date(currentYear, 0, 1).toISOString();
-      const launchDate = new Date('2025-09-15').toISOString();
+      const launchDate = new Date('2024-01-01').toISOString();
 
       // Fetch total sites
       const { data: sitesData, error: sitesError } = await supabase
@@ -224,7 +224,7 @@ export function ImpactStatistics() {
       {/* Total Since Launch Section */}
       <div className="mb-8">
         <h3 className="text-xl font-bold text-green-700 mb-4 text-center">
-          Total since the launch of DCCI X Hack4Impact in September 15, 2025:
+          Total since the launch of DCCI in January 1, 2024:
         </h3>
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
