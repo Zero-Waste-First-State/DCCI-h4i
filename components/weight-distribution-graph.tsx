@@ -71,7 +71,7 @@ export function WeightDistributionGraph() {
         .select('submission_id, timestamp, site_id')
         .eq('site_id', siteId)
         .order('timestamp', { ascending: false })
-        .limit(100);
+        .limit(500); // Increased limit to get more historical data
 
       if (submissionsError) {
         console.error('Error fetching submissions data:', submissionsError);
@@ -175,8 +175,7 @@ export function WeightDistributionGraph() {
           net: weights.added - weights.removed
         }))
         .filter(day => day.added > 0 || day.removed > 0) // Only include days with activity
-        .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
-        .slice(-30); // Last 30 days
+        .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
 
       console.log('Processed weight data:', processedData);
       setWeightData(processedData);
@@ -235,9 +234,12 @@ export function WeightDistributionGraph() {
           <div className="space-y-4">
             {/* Simple bar chart representation */}
             <div className="space-y-2">
-              <h4 className="text-sm font-medium text-gray-700">Weight Distribution (Last 30 Days)</h4>
-              <div className="space-y-1">
-                {weightData.slice(-10).map((data, index) => (
+              <h4 className="text-sm font-medium text-gray-700">Weight Distribution (All Time)</h4>
+              <div className="text-xs text-gray-500 mb-2">
+                Showing {weightData.length} days of activity • Scroll to see more
+              </div>
+              <div className="space-y-1 max-h-96 overflow-y-auto border border-gray-200 rounded-lg p-2 bg-gray-50">
+                {weightData.map((data, index) => (
                   <div key={data.date} className="flex items-center space-x-2">
                     <div className="w-16 text-xs text-gray-500">
                       {new Date(data.date).toLocaleDateString()}

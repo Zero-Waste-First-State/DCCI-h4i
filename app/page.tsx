@@ -7,7 +7,21 @@ import Image from "next/image";
 
 export default function Home() {
   return (
-    <main className="min-h-screen flex flex-col items-center">
+    <main className="min-h-screen flex flex-col items-center relative">
+      {/* Background Photo - Subtle overlay */}
+      <div 
+        className="fixed inset-0 z-0 opacity-50"
+        style={{
+          backgroundImage: 'url("/242683079_4476094795747346_2699629260345437164_n.jpg")',
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundRepeat: 'no-repeat',
+          backgroundAttachment: 'fixed'
+        }}
+      />
+      
+      {/* Content overlay */}
+      <div className="relative z-10 w-full">
       {/* Top Divider Bar */}
       <div className="w-full h-2 bg-gradient-to-r from-green-100 via-green-200 to-green-100"></div>
       
@@ -141,6 +155,7 @@ export default function Home() {
             </div>
           </div>
         </footer>
+      </div>
       </div>
     </main>
   );

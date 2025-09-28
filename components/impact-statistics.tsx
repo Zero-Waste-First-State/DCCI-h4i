@@ -193,22 +193,13 @@ export function ImpactStatistics() {
     <div className="bg-gradient-to-br from-green-50 to-emerald-50 border-2 border-green-200 rounded-2xl p-8 shadow-lg w-full max-w-4xl mx-auto">
       {/* Header */}
       <div className="text-center mb-8">
-        <div className="flex items-center justify-center gap-4 mb-4">
-          <Image
-            src="/pfd-logo.jpg"
-            alt="DCCI Logo"
-            width={40}
-            height={40}
-            className="rounded-lg"
-          />
-          <div className="text-center">
-            <h2 className="text-2xl font-bold text-green-700 mb-1">
-              DELAWARE COMMUNITY COMPOSTING INITIATIVE
-            </h2>
-            <p className="text-lg font-semibold text-green-600">
-              You're having an impact!
-            </p>
-          </div>
+        <div className="mb-4">
+          <h2 className="text-2xl font-bold text-green-700 mb-1">
+            DELAWARE COMMUNITY COMPOSTING INITIATIVE
+          </h2>
+          <p className="text-lg font-semibold text-green-600">
+            You're having an impact!
+          </p>
         </div>
       </div>
 
