@@ -5,6 +5,7 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { renderToBuffer } from '@react-pdf/renderer';
 import DnrecPdf from './DnrecPdf';
+import { DNREC_2024_FINAL_RESULTS } from '@/lib/constants';
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -24,7 +25,29 @@ export async function GET(req: Request) {
   // Always pass site_id_input, use null for "total" to avoid function ambiguity
   args.site_id_input = (siteParam && siteParam !== 'total') ? parseInt(siteParam, 10) : null;
 
-  const { data, error } = await supabase.rpc('dnrec_report', args);
+  let data;
+  let error;
+
+  // Use 2024 constants if year is 2024
+  if (yearParam === '2024') {
+    // Create mock data structure using 2024 final results
+    data = [{
+      quarter: 'Total',
+      total_composted_green_lbs: DNREC_2024_FINAL_RESULTS.greens.pounds,
+      total_green_gallons: DNREC_2024_FINAL_RESULTS.greens.gallons,
+      estimated_browns_lbs: DNREC_2024_FINAL_RESULTS.browns.pounds,
+      total_browns_gallons: DNREC_2024_FINAL_RESULTS.browns.gallons,
+      total_finished_compost_gallons: DNREC_2024_FINAL_RESULTS.finished_compost.gallons,
+      ancillary_wastes_qty: DNREC_2024_FINAL_RESULTS.ancillary_wastes
+    }];
+    error = null;
+  } else {
+    // Use normal database query for other years
+    const result = await supabase.rpc('dnrec_report', args);
+    data = result.data;
+    error = result.error;
+  }
+
   if (error) {
     return NextResponse.json({ ok: false, error: error.message }, { status: 500 });
   }

@@ -28,6 +28,9 @@ export default function DnrecPdf({
       <Page size="A4" style={s.page}>
         <Text style={s.h1}>DNREC Report</Text>
         <Text style={s.meta}>Year: {year}</Text>
+        {year === 2024 && (
+          <Text style={s.meta}>* Using final 2024 results from DNREC 4th Quarter Report</Text>
+        )}
         {siteName && (
           <Text style={s.h2}>Site: {siteName}</Text>
         )}

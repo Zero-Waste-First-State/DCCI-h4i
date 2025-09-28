@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
 import Image from "next/image";
+import { DNREC_2024_FINAL_RESULTS, DNREC_CALCULATIONS } from "@/lib/constants";
 
 interface ImpactStats {
   totalSites: number;
@@ -97,16 +98,8 @@ export function ImpactStatistics() {
         yearToDateSubmissions.map(s => `${s.first_name}_${s.last_name}`)
       ).size;
 
-      // Total greens processed (in pounds) using DCCI bucket adjustment
-      const totalGreensProcessed = addingData?.reduce(
-        (sum, record) => {
-          if (record.greens_pounds && record.greens_pounds > 0) {
-            // DCCI method: Subtract bucket weight (1.8 lbs per drop-off)
-            return sum + Math.max(0, record.greens_pounds - BUCKET_WEIGHT);
-          }
-          return sum;
-        }, 0
-      ) || 0;
+      // Total greens processed (in pounds) - use 2024 final results for total
+      const totalGreensProcessed = DNREC_2024_FINAL_RESULTS.greens.pounds;
 
       // Estimated food scraps diverted (conservative calculation)
       const totalFoodScrapsDiverted = totalGreensProcessed * FOOD_SCRAPS_PERCENTAGE * LANDFILL_DIVERSION_PERCENTAGE;
@@ -126,10 +119,8 @@ export function ImpactStatistics() {
       // Year-to-date estimated food scraps diverted
       const yearToDateFoodScraps = yearToDateGreensProcessed * FOOD_SCRAPS_PERCENTAGE * LANDFILL_DIVERSION_PERCENTAGE;
 
-      // Total compost created (in gallons)
-      const totalCompostCreated = compostData?.reduce(
-        (sum, record) => sum + (record.gallons_compost_taken || 0), 0
-      ) || 0;
+      // Total compost created (in gallons) - use 2024 final results for total
+      const totalCompostCreated = DNREC_2024_FINAL_RESULTS.finished_compost.gallons;
 
       // Year-to-date compost
       const yearToDateCompost = compostData?.filter(
