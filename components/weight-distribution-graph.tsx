@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 // DCCI Weight Estimation Constants
-const COMPOST_GALLONS_TO_POUNDS = 8; // TODO: Verify with DCCI if this is accurate
+const COMPOST_GALLONS_TO_POUNDS = 8.34; // Standard conversion: 1 gallon = 8.34 lbs (water-based materials)
 const BUCKET_WEIGHT = 1.8; // Bucket weight in pounds (from DCCI instructions)
 const BROWNS_GALLONS_TO_POUNDS = 1.2; // 1 gallon browns = 1.2 pounds (from DCCI instructions)
 
@@ -158,7 +158,7 @@ export function WeightDistributionGraph() {
         const compostRecords = compostData?.filter(record => record.submission_id === submission.submission_id) || [];
         compostRecords.forEach(record => {
           if (record.gallons_compost_taken && record.gallons_compost_taken > 0) {
-            // Convert gallons to pounds (TODO: Verify 8 lbs/gallon with DCCI)
+            // Convert gallons to pounds (8.34 lbs/gallon standard conversion)
             acc[date].removed += record.gallons_compost_taken * COMPOST_GALLONS_TO_POUNDS;
           }
         });
