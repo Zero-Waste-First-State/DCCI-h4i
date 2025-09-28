@@ -1,76 +1,76 @@
-measurement_id,submission_id,bin_type,temp_left,temp_middle,temp_right,squeeze_test_left,squeeze_test_middle,squeeze_test_right,corrective_actions_left,corrective_actions_middle,corrective_actions_right,mixed
-1,4,bin_2,40,"46, added 33.5lbs greens (coffe grounds)",40,Good,Good,,Good,Good,,No
+measurement_id,submission_id,bin_type,temp_left,temp_middle,temp_right,left_squeeze,middle_squeeze,right_squeeze,left_corrective_actions,middle_corrective_actions,right_corrective_actions,mix
+1,4,bin_2,40,46,40,Good,Good,,Good,Good,,No
 2,5,bin_2,40,40,40,Frozen,None,,Frozen,None,,No
-3,6,bin_2,32,"38, added 2 gallons/ 15 lbs coffee grounds",32,"Near frozen, added 5 gallons of water",Near frozen,,"Near frozen, added 5 gallons of water",Near frozen,,No
-4,8,bin_2,Did not check. Almost frozen,Did not check.,Almost frozen,Added water to bin 2,Good amount,,Added water to bin 2,Good amount,,"Yes, the material was mixed within Bin 2"
-5,9,bin_2,Frozen,Frozen,Frozen,Added water,None,,Added water,None,,"Yes, the material was mixed while being added to Bin 2"
-6,10,bin_2,37,37,37,X,X,,X,X,,No
+3,6,bin_2,32,38,32,,Near frozen,,Near frozen added 5 gallons of water,Near frozen,,No
+4,8,bin_2,,,,Added water to bin 2,Good amount,,Added water to bin 2,Good amount,,Yes the material was mixed within Bin 2
+5,9,bin_2,,,,Added water,None,,Added water,None,,Yes the material was mixed while being added to Bin 2
+6,10,bin_2,37,37,37,0,0,,0,0,,No
 7,30,bin_2,40,60,40,frozen,good,,frozen,good,,No
-8,31,bin_2,65,86,65,Added 3 gallons of water,-,,Added 3 gallons of water,-,,"Yes, the material was mixed within Bin 2"
-9,32,bin_2,110,120,110,-,-,,-,-,,No
+8,31,bin_2,65,86,65,Added 3 gallons of water,0,,Added 3 gallons of water,0,,Yes the material was mixed within Bin 2
+9,32,bin_2,110,120,110,0,0,,0,0,,No
 10,33,bin_2,120,135,120,good,good,,good,good,,No
-11,34,bin_2,110,125,110,a little dry- added a few gallons of water,-,,a little dry- added a few gallons of water,-,,"Yes, the material was mixed within Bin 2"
-12,35,bin_2,110,120,110,-,-,,-,-,,No
-13,36,bin_2,100,125,110,Added 5 gallons of water,-,,Added 5 gallons of water,-,,"Yes, the material was mixed within Bin 2"
-14,37,bin_2,110,115,110,-,-,,-,-,,No
+11,34,bin_2,110,125,110,a little dry0 added a few gallons of water,0,,a little dry0 added a few gallons of water,0,,Yes the material was mixed within Bin 2
+12,35,bin_2,110,120,110,0,0,,0,0,,No
+13,36,bin_2,100,125,110,Added 5 gallons of water,0,,Added 5 gallons of water,0,,Yes the material was mixed within Bin 2
+14,37,bin_2,110,115,110,0,0,,0,0,,No
 15,38,bin_2,115,120,110,None,Bone,,None,Bone,,No
-16,39,bin_2,110,118,115,Added several gallons of water,-,,Added several gallons of water,-,,"Yes, the material was mixed within Bin 2"
-17,40,bin_2,80,89,80,Added 3 gallons of water- but pretty moist,-,,Added 3 gallons of water- but pretty moist,-,,"Yes, the material was mixed within Bin 2"
-18,41,bin_2,75,80,70,added a few gallons of water,-,,added a few gallons of water,-,,"Yes, the material was mixed within Bin 2"
-19,42,bin_2,80,80,80,good,good,,good,good,,"Yes, the material was mixed within Bin 2"
-20,43,bin_2,60 ( ambient air temp),(60 ambient air temp),58,Good,Good,,Good,Good,,"Yes, the material was mixed within Bin 2"
-21,43,bin_3,,,-,,,,,,,-
-22,43,bin_4,-,,,"Yes, the material was mixed within Bin 4",,,"Yes, the material was mixed within Bin 4",,,
-23,44,bin_3,,,N/a,,,,,,,N/a
-24,44,bin_4,Sifting,,,"Yes, the material was mixed within Bin 4",,,"Yes, the material was mixed within Bin 4",,,
-25,45,bin_3,,,-,,,,,,,-
-26,45,bin_4,Sifting,,,No,,,No,,,
-27,48,bin_2,60,62,60,It’s good,It’s good,,It’s good,It’s good,,"Yes, the material was mixed within Bin 2"
-28,50,bin_2,72,88,80,X,X,,X,X,,No
-29,51,bin_2,70,70,70 ( ambient ),Good,Good,,Good,Good,,"Yes, the material was mixed within Bin 2"
-30,52,bin_4,,"Yes, the material was mixed within the Steel Bins",,,"Yes, the material was mixed within the Steel Bins",Good,,"Yes, the material was mixed within the Steel Bins",Good,"Yes, the material was mixed within the Steel Bins"
-31,55,bin_2,72,88,78,X,C,,X,C,,No
+16,39,bin_2,110,118,115,Added several gallons of water,0,,Added several gallons of water,0,,Yes the material was mixed within Bin 2
+17,40,bin_2,80,89,80,Added 3 gallons of water0 but pretty moist,0,,Added 3 gallons of water0 but pretty moist,0,,Yes the material was mixed within Bin 2
+18,41,bin_2,75,80,70,added a few gallons of water,0,,added a few gallons of water,0,,Yes the material was mixed within Bin 2
+19,42,bin_2,80,80,80,good,good,,good,good,,Yes the material was mixed within Bin 2
+20,43,bin_2,60,60,58,Good,Good,,Good,Good,,Yes the material was mixed within Bin 2
+21,43,bin_3,,,0,,,,,,,0
+22,43,bin_4,0,,,Yes the material was mixed within Bin 4,,,Yes the material was mixed within Bin 4,,,
+23,44,bin_3,,,0,,,,,,,0
+24,44,bin_4,,,,,Yes the material was mixed within Bin 4,,,Yes the material was mixed within Bin 4,,
+25,45,bin_3,,,0,,,,,,,0
+26,45,bin_4,,,,,No,,,No,,
+27,48,bin_2,60,62,60,It's good,It's good,,It's good,It's good,,Yes the material was mixed within Bin 2
+28,50,bin_2,72,88,80,0,0,,0,0,,No
+29,51,bin_2,70,70,70,Good,Good,,Good,Good,,Yes the material was mixed within Bin 2
+30,52,bin_4,,,,,Yes the material was mixed within the Steel Bins,Good,,Yes the material was mixed within the Steel Bins,Good,Yes the material was mixed within the Steel Bins
+31,55,bin_2,72,88,78,0,C,,0,C,,No
 32,61,bin_2,100,101,90,Good amount,Good amount,,Good amount,Good amount,,No
-33,63,bin_2,100,138,115,X,X,,X,X,,No
-34,64,bin_2,132,135,132,Good amount,Good amount,,Good amount,Good amount,,"Yes, the material was mixed while being added to Bin 2"
-35,65,bin_2,110,120,110,-,-,,-,-,,No
-36,67,bin_2,90,105,100,A little dry- added abt 10 gallons of water,-,,A little dry- added abt 10 gallons of water,-,,"Yes, the material was mixed within Bin 2"
-37,68,bin_2,80,100,80,Good,"Good, but drier",,Good,"Good, but drier",,No
-38,69,bin_2,80,95,80,Added a few gallos of water,-,,Added a few gallos of water,-,,"Yes, the material was mixed while being added to Bin 2"
-39,69,bin_3,"Mushrooms sprouting, mixed and added some dry leaves",Good moisture level; ambient air,-,Good moisture level; ambient air,-,"Yes,  the material was mixed within Bin 3",Good moisture level; ambient air,-,"Yes,  the material was mixed within Bin 3",-
-40,69,bin_4,-,"Yes, the material was mixed within the Steel Bins",,"Yes, the material was mixed within Bin 4","Yes, the material was mixed within the Steel Bins",-,"Yes, the material was mixed within Bin 4","Yes, the material was mixed within the Steel Bins",-,"Yes, the material was mixed within the Steel Bins"
-41,71,bin_2,65,70 ( ambient temp),65,Added 5-7 gallons,-,,Added 5-7 gallons,-,,"Yes, the material was mixed while being added to Bin 2"
-42,71,bin_3,Ambient temp,-,,-,-,"Yes,  the material was mixed within Bin 3",-,-,"Yes,  the material was mixed within Bin 3",
-43,72,bin_2,80,80,75,Good,Good,,Good,Good,,"Yes, the material was mixed within Bin 2"
-44,75,bin_2,75 ( ambient),75,75,-,-,,-,-,,"Yes, the material was mixed within Bin 2"
-45,78,bin_2,84,88,86,1.3,0.7,,1.3,0.7,,"Yes, the material was mixed within Bin 2"
-46,85,bin_2,75,80,75,"A little dry, added a few gallons",-,,"A little dry, added a few gallons",-,,"Yes, the material was mixed within Bin 2"
-47,85,bin_3,70,Added a gallon,79,Added a gallon,-,"Yes,  the material was mixed within Bin 3",Added a gallon,-,"Yes,  the material was mixed within Bin 3",79
-48,85,bin_4,Added a gallon,"Yes, the material was mixed within the Steel Bins",,"Yes, the material was mixed within Bin 4","Yes, the material was mixed within the Steel Bins",-,"Yes, the material was mixed within Bin 4","Yes, the material was mixed within the Steel Bins",-,"Yes, the material was mixed within the Steel Bins"
+33,63,bin_2,100,138,115,0,0,,0,0,,No
+34,64,bin_2,132,135,132,Good amount,Good amount,,Good amount,Good amount,,Yes the material was mixed while being added to Bin 2
+35,65,bin_2,110,120,110,0,0,,0,0,,No
+36,67,bin_2,90,105,100,A little dry0 added abt 10 gallons of water,0,,A little dry0 added abt 10 gallons of water,0,,Yes the material was mixed within Bin 2
+37,68,bin_2,80,100,80,Good,Good but drier,,Good,Good but drier,,No
+38,69,bin_2,80,95,80,Added a few gallos of water,0,,Added a few gallos of water,0,,Yes the material was mixed while being added to Bin 2
+39,69,bin_3,,,,Good moisture level; ambient air,0,Yes  the material was mixed within Bin 3,Good moisture level; ambient air,0,Yes  the material was mixed within Bin 3,0
+40,69,bin_4,0,,,Yes the material was mixed within Bin 4,Yes the material was mixed within the Steel Bins,0,Yes the material was mixed within Bin 4,Yes the material was mixed within the Steel Bins,0,Yes the material was mixed within the Steel Bins
+41,71,bin_2,65,70,65,Added 507 gallons,0,,Added 507 gallons,0,,Yes the material was mixed while being added to Bin 2
+42,71,bin_3,,,,,0,0,Yes  the material was mixed within Bin 3,0,0,Yes  the material was mixed within Bin 3
+43,72,bin_2,80,80,75,Good,Good,,Good,Good,,Yes the material was mixed within Bin 2
+44,75,bin_2,75,75,75,0,0,,0,0,,Yes the material was mixed within Bin 2
+45,78,bin_2,84,88,86,1.3,0.7,,1.3,0.7,,Yes the material was mixed within Bin 2
+46,85,bin_2,75,80,75,A little dry added a few gallons,0,,A little dry added a few gallons,0,,Yes the material was mixed within Bin 2
+47,85,bin_3,70,,79,Added a gallon,0,Yes  the material was mixed within Bin 3,Added a gallon,0,Yes  the material was mixed within Bin 3,
+48,85,bin_4,,,,,Yes the material was mixed within Bin 4,Yes the material was mixed within the Steel Bins,0,Yes the material was mixed within Bin 4,Yes the material was mixed within the Steel Bins,0
 49,87,bin_2,79,79,79,Good,Good,,Good,Good,,No
 50,91,bin_2,80,80,80,Looks good,Ok,,Looks good,Ok,,No
-51,91,bin_3,82,Little dry. Added 1.3 gal water,77,Little dry. Added 1.3 gal water,Same. Little dry. Added water.noticed little mushrooms growing on top. Mixed them in,No,Little dry. Added 1.3 gal water,Same. Little dry. Added water.noticed little mushrooms growing on top. Mixed them in,No,77
-52,91,bin_4,On dry side. Phyllis plans to bring more water,,,No,,,No,,,
-53,92,bin_2,97,97,97,Slightly dry added ax 1 gal,Slightly dey added ax 1 gal water,,Slightly dry added ax 1 gal,Slightly dey added ax 1 gal water,,No
+51,91,bin_3,82,,77,Little dry. Added 1.3 gal water,Same. Little dry. Added water.noticed little mushrooms growing on top. mixed them in,No,Little dry. Added 1.3 gal water,Same. Little dry. Added water.noticed little mushrooms growing on top. mixed them in,No,
+52,91,bin_4,,,,,No,,,No,,
+53,92,bin_2,97,97,97,Slightly dry added a0 1 gal,Slightly dey added a0 1 gal water,,Slightly dry added a0 1 gal,Slightly dey added a0 1 gal water,,No
 54,96,bin_2,82,82,82,Good amount,Good amount,,Good amount,Good amount,,No
-55,96,bin_3,81,Good amount,79,Good amount,Good amount,No,Good amount,Good amount,No,79
-56,96,bin_4,"On drier side, but not overly dry.",,,No,,,No,,,
-57,99,bin_2,98,100,98,Added 2 gallons of water,-,,Added 2 gallons of water,-,,"Yes, the material was mixed within Bin 2"
-58,99,bin_3,Ambient tenp,-,80 ( lower than ambient),-,-,"Yes,  the material was mixed within Bin 3",-,-,"Yes,  the material was mixed within Bin 3",80 ( lower than ambient)
-59,99,bin_4,-,"Yes, the material was mixed within the Steel Bins",,"Yes, the material was mixed within Bin 4","Yes, the material was mixed within the Steel Bins",-,"Yes, the material was mixed within Bin 4","Yes, the material was mixed within the Steel Bins",-,"Yes, the material was mixed within the Steel Bins"
-60,101,bin_2,82,88,82,Good,Good,,Good,Good,,"Yes, the material was mixed within Bin 2"
-61,101,bin_3,80,Good,75,Good,Good,No,Good,Good,No,75
-62,101,bin_4,A little dry,,,No,,,No,,,
-63,103,bin_2,115,121,115,-,-,,-,-,,No
-64,104,bin_2,95F,94F,93F,Good amount,Good amount,,Good amount,Good amount,,"Yes, the material was mixed within Bin 2"
-65,105,bin_3,79F,Little dry,,Little dry,Little Dry,No,Little dry,Little Dry,No,
-66,107,bin_2,90,90,90 ( ambient air),-,-,,-,-,,"Yes, the material was mixed within Bin 2"
+55,96,bin_3,81,,79,Good amount,Good amount,No,Good amount,Good amount,No,
+56,96,bin_4,,,,,No,,,No,,
+57,99,bin_2,98,100,98,Added 2 gallons of water,0,,Added 2 gallons of water,0,,Yes the material was mixed within Bin 2
+58,99,bin_3,,,80,0,0,Yes  the material was mixed within Bin 3,0,0,Yes  the material was mixed within Bin 3,
+59,99,bin_4,,,,,Yes the material was mixed within Bin 4,Yes the material was mixed within the Steel Bins,0,Yes the material was mixed within Bin 4,Yes the material was mixed within the Steel Bins,0
+60,101,bin_2,82,88,82,Good,Good,,Good,Good,,Yes the material was mixed within Bin 2
+61,101,bin_3,80,,75,Good,Good,No,Good,Good,No,
+62,101,bin_4,,,,,No,,,No,,
+63,103,bin_2,115,121,115,0,0,,0,0,,No
+64,104,bin_2,95,94,93,Good amount,Good amount,,Good amount,Good amount,,Yes the material was mixed within Bin 2
+65,105,bin_3,79,,,Little dry,Little Dry,No,Little dry,Little Dry,No,
+66,107,bin_2,90,90,90,0,0,,0,0,,Yes the material was mixed within Bin 2
 67,112,bin_2,81,84,82,Good amount,Good amount,,Good amount,Good amount,,No
-68,112,bin_3,81,"Drier than bin 2, still good",78,"Drier than bin 2, still good","Drier than bin 2, still good",No,"Drier than bin 2, still good","Drier than bin 2, still good",No,78
-69,112,bin_4,"Slightly clumpy, crumbly, a good amount",,,No,,,No,,,
-70,114,bin_4,,No,,,No,-,,No,-,No
-71,143,bin_2,0,0,0,0,Yes,,0,Yes,,"Yes, the material was mixed within Bin 2"
-72,144,bin_3,100,"Too dry, added water",,"Too dry, added water","Too dry, added water","Yes, the material was mixed while being added to Bin 3","Too dry, added water","Too dry, added water","Yes, the material was mixed while being added to Bin 3",
+68,112,bin_3,81,,78,Drier than bin 2 still good,Drier than bin 2 still good,No,Drier than bin 2 still good,Drier than bin 2 still good,No,
+69,112,bin_4,,,,,No,,,No,,
+70,114,bin_4,,,,,No,0,,No,0,No
+71,143,bin_2,0,0,0,0,Yes,,0,Yes,,Yes the material was mixed within Bin 2
+72,144,bin_3,100,,,Too dry added water,Too dry added water,Yes the material was mixed while being added to Bin 3,Too dry added water,Too dry added water,Yes the material was mixed while being added to Bin 3,
 73,147,bin_2,80,82,81,Good amount,Good amount,,Good amount,Good amount,,No
-74,151,bin_2,0,0,0,Added water to bin 2,Added water to bin 2,,Added water to bin 2,Added water to bin 2,,"Yes, the material was mixed within Bin 2"
-75,156,bin_3,70,A good amount. I turned and added water as instructed,,A good amount. I turned and added water as instructed,A good amount. I turned and added water as instructed,"Yes,  the material was mixed within Bin 3",A good amount. I turned and added water as instructed,A good amount. I turned and added water as instructed,"Yes,  the material was mixed within Bin 3",
+74,151,bin_2,0,0,0,Added water to bin 2,Added water to bin 2,,Added water to bin 2,Added water to bin 2,,Yes the material was mixed within Bin 2
+75,156,bin_3,70,,,A good amount. I turned and added water as instructed,A good amount. I turned and added water as instructed,Yes  the material was mixed within Bin 3,A good amount. I turned and added water as instructed,A good amount. I turned and added water as instructed,Yes  the material was mixed within Bin 3,

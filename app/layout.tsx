@@ -13,6 +13,12 @@ export const metadata: Metadata = {
   metadataBase: new URL(defaultUrl),
   title: 'DCCI x Hack4Impact',
   description: 'Delaware Community Composting Initiative - Data Collection Platform',
+  viewport: {
+    width: 'device-width',
+    initialScale: 1,
+    maximumScale: 1,
+    userScalable: false,
+  },
 };
 
 const geistSans = Geist({

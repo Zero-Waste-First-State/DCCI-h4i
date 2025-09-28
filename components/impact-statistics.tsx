@@ -28,9 +28,9 @@ const BUCKET_WEIGHT = 1.8; // Bucket weight in pounds (from DCCI instructions)
 const BROWNS_GALLONS_TO_POUNDS = 1.2; // 1 gallon browns = 1.2 pounds (from DCCI instructions)
 const POUNDS_TO_TONS = 2000;
 
-// Conservative estimates for environmental impact calculations
-const FOOD_SCRAPS_PERCENTAGE = 0.7; // Assume 70% of greens are food scraps
-const LANDFILL_DIVERSION_PERCENTAGE = 0.8; // Assume 80% would have gone to landfill
+// EPA-aligned estimates for environmental impact calculations
+const FOOD_SCRAPS_PERCENTAGE = 0.5; // EPA recommendation: 50% of greens are food scraps (40-60% range)
+const LANDFILL_DIVERSION_PERCENTAGE = 0.75; // Conservative estimate: 75% would have gone to landfill
 const CO2_PER_POUND_FOOD_SCRAPS = 0.5; // EPA estimate: 0.5 lbs CO2 per lb of food waste diverted
 const GAS_PER_POUND_FOOD_SCRAPS = 0.1; // Rough estimate: 0.1 gallons gas saved per lb diverted
 
@@ -218,73 +218,73 @@ export function ImpactStatistics() {
           Total since the launch of DCCI in January 1, 2024:
         </h3>
         
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="bg-white rounded-xl p-6 shadow-md border border-green-100">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+          <div className="bg-white rounded-xl p-4 md:p-6 shadow-md border border-green-100">
             <div className="text-center">
-              <div className="text-3xl font-bold text-green-600 mb-2">
+              <div className="text-2xl sm:text-3xl font-bold text-green-600 mb-2">
                 {stats.totalSites}
               </div>
-              <div className="text-sm font-medium text-gray-700">DCCI Sites Launched</div>
+              <div className="text-sm md:text-base font-medium text-gray-700">DCCI Sites Launched</div>
             </div>
           </div>
 
-          <div className="bg-white rounded-xl p-6 shadow-md border border-green-100">
+          <div className="bg-white rounded-xl p-4 md:p-6 shadow-md border border-green-100">
             <div className="text-center">
-              <div className="text-3xl font-bold text-green-600 mb-2">
+              <div className="text-2xl sm:text-3xl font-bold text-green-600 mb-2">
                 {formatNumber(stats.totalParticipants)}
               </div>
-              <div className="text-sm font-medium text-gray-700">DCCI Participants</div>
-              <div className="text-xs text-gray-500 mt-1">Unique form submitters</div>
+              <div className="text-sm md:text-base font-medium text-gray-700">DCCI Participants</div>
+              <div className="text-xs md:text-sm text-gray-500 mt-1">Unique form submitters</div>
             </div>
           </div>
 
-          <div className="bg-white rounded-xl p-6 shadow-md border border-green-100">
+          <div className="bg-white rounded-xl p-4 md:p-6 shadow-md border border-green-100">
             <div className="text-center">
-              <div className="text-3xl font-bold text-green-600 mb-2">
+              <div className="text-2xl sm:text-3xl font-bold text-green-600 mb-2">
                 {formatTons(stats.totalGreensProcessed)}
               </div>
-              <div className="text-sm font-medium text-gray-700">Tons of Greens Processed</div>
-              <div className="text-xs text-gray-500 mt-1">Food scraps + grass clippings + plant trimmings</div>
+              <div className="text-sm md:text-base font-medium text-gray-700">Tons of Greens Processed</div>
+              <div className="text-xs md:text-sm text-gray-500 mt-1">Food scraps + grass clippings + plant trimmings</div>
             </div>
           </div>
 
-          <div className="bg-white rounded-xl p-6 shadow-md border border-green-100">
+          <div className="bg-white rounded-xl p-4 md:p-6 shadow-md border border-green-100">
             <div className="text-center">
-              <div className="text-3xl font-bold text-green-600 mb-2">
+              <div className="text-2xl sm:text-3xl font-bold text-green-600 mb-2">
                 {formatTons(stats.totalFoodScrapsDiverted)}
               </div>
-              <div className="text-sm font-medium text-gray-700">Est. Food Scraps Diverted</div>
-              <div className="text-xs text-gray-500 mt-1">Tons (56% of greens processed)</div>
+              <div className="text-sm md:text-base font-medium text-gray-700">Est. Food Scraps Diverted</div>
+              <div className="text-xs md:text-sm text-gray-500 mt-1">Tons (50% of greens processed)</div>
             </div>
           </div>
 
-          <div className="bg-white rounded-xl p-6 shadow-md border border-green-100">
+          <div className="bg-white rounded-xl p-4 md:p-6 shadow-md border border-green-100">
             <div className="text-center">
-              <div className="text-3xl font-bold text-green-600 mb-2">
+              <div className="text-2xl sm:text-3xl font-bold text-green-600 mb-2">
                 {formatNumber(stats.co2Saved, 0)}
               </div>
-              <div className="text-sm font-medium text-gray-700">Est. CO₂ Saved</div>
-              <div className="text-xs text-gray-500 mt-1">Pounds (EPA estimate)</div>
+              <div className="text-sm md:text-base font-medium text-gray-700">Est. CO₂ Saved</div>
+              <div className="text-xs md:text-sm text-gray-500 mt-1">Pounds (EPA estimate)</div>
             </div>
           </div>
 
-          <div className="bg-white rounded-xl p-6 shadow-md border border-green-100">
+          <div className="bg-white rounded-xl p-4 md:p-6 shadow-md border border-green-100">
             <div className="text-center">
-              <div className="text-3xl font-bold text-green-600 mb-2">
+              <div className="text-2xl sm:text-3xl font-bold text-green-600 mb-2">
                 {formatNumber(stats.gasConserved, 1)}
               </div>
-              <div className="text-sm font-medium text-gray-700">Est. Gas Conserved</div>
-              <div className="text-xs text-gray-500 mt-1">Gallons (transportation savings)</div>
+              <div className="text-sm md:text-base font-medium text-gray-700">Est. Gas Conserved</div>
+              <div className="text-xs md:text-sm text-gray-500 mt-1">Gallons (transportation savings)</div>
             </div>
           </div>
 
-          <div className="bg-white rounded-xl p-6 shadow-md border border-green-100">
+          <div className="bg-white rounded-xl p-4 md:p-6 shadow-md border border-green-100">
             <div className="text-center">
-              <div className="text-3xl font-bold text-green-600 mb-2">
+              <div className="text-2xl sm:text-3xl font-bold text-green-600 mb-2">
                 {formatNumber(stats.totalCompostCreated, 0)}
               </div>
-              <div className="text-sm font-medium text-gray-700">Gallons Compost Created</div>
-              <div className="text-xs text-gray-500 mt-1">Finished compost collected</div>
+              <div className="text-sm md:text-base font-medium text-gray-700">Gallons Compost Created</div>
+              <div className="text-xs md:text-sm text-gray-500 mt-1">Finished compost collected</div>
             </div>
           </div>
         </div>
@@ -296,78 +296,78 @@ export function ImpactStatistics() {
           And, so far this year as of today:
         </h3>
         
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="bg-white rounded-xl p-6 shadow-md border border-green-100">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+          <div className="bg-white rounded-xl p-4 md:p-6 shadow-md border border-green-100">
             <div className="text-center">
-              <div className="text-3xl font-bold text-green-600 mb-2">
+              <div className="text-2xl sm:text-3xl font-bold text-green-600 mb-2">
                 {formatNumber(stats.yearToDateParticipants)}
               </div>
-              <div className="text-sm font-medium text-gray-700">DCCI Participants</div>
-              <div className="text-xs text-gray-500 mt-1">Unique form submitters</div>
+              <div className="text-sm md:text-base font-medium text-gray-700">DCCI Participants</div>
+              <div className="text-xs md:text-sm text-gray-500 mt-1">Unique form submitters</div>
             </div>
           </div>
 
-          <div className="bg-white rounded-xl p-6 shadow-md border border-green-100">
+          <div className="bg-white rounded-xl p-4 md:p-6 shadow-md border border-green-100">
             <div className="text-center">
-              <div className="text-3xl font-bold text-green-600 mb-2">
+              <div className="text-2xl sm:text-3xl font-bold text-green-600 mb-2">
                 {formatNumber(stats.yearToDateGreensProcessed, 0)}
               </div>
-              <div className="text-sm font-medium text-gray-700">Lbs Greens Processed</div>
-              <div className="text-xs text-gray-500 mt-1">Food scraps + grass clippings + plant trimmings</div>
+              <div className="text-sm md:text-base font-medium text-gray-700">Lbs Greens Processed</div>
+              <div className="text-xs md:text-sm text-gray-500 mt-1">Food scraps + grass clippings + plant trimmings</div>
             </div>
           </div>
 
-          <div className="bg-white rounded-xl p-6 shadow-md border border-green-100">
+          <div className="bg-white rounded-xl p-4 md:p-6 shadow-md border border-green-100">
             <div className="text-center">
-              <div className="text-3xl font-bold text-green-600 mb-2">
+              <div className="text-2xl sm:text-3xl font-bold text-green-600 mb-2">
                 {formatNumber(stats.yearToDateFoodScraps, 0)}
               </div>
-              <div className="text-sm font-medium text-gray-700">Est. Food Scraps Diverted</div>
-              <div className="text-xs text-gray-500 mt-1">Pounds (56% of greens processed)</div>
+              <div className="text-sm md:text-base font-medium text-gray-700">Est. Food Scraps Diverted</div>
+              <div className="text-xs md:text-sm text-gray-500 mt-1">Pounds (50% of greens processed)</div>
             </div>
           </div>
 
-          <div className="bg-white rounded-xl p-6 shadow-md border border-green-100">
+          <div className="bg-white rounded-xl p-4 md:p-6 shadow-md border border-green-100">
             <div className="text-center">
-              <div className="text-3xl font-bold text-green-600 mb-2">
+              <div className="text-2xl sm:text-3xl font-bold text-green-600 mb-2">
                 {formatNumber(stats.yearToDateCo2, 0)}
               </div>
-              <div className="text-sm font-medium text-gray-700">Est. CO₂ Saved</div>
-              <div className="text-xs text-gray-500 mt-1">Pounds (EPA estimate)</div>
+              <div className="text-sm md:text-base font-medium text-gray-700">Est. CO₂ Saved</div>
+              <div className="text-xs md:text-sm text-gray-500 mt-1">Pounds (EPA estimate)</div>
             </div>
           </div>
 
-          <div className="bg-white rounded-xl p-6 shadow-md border border-green-100">
+          <div className="bg-white rounded-xl p-4 md:p-6 shadow-md border border-green-100">
             <div className="text-center">
-              <div className="text-3xl font-bold text-green-600 mb-2">
+              <div className="text-2xl sm:text-3xl font-bold text-green-600 mb-2">
                 {formatNumber(stats.yearToDateGas, 1)}
               </div>
-              <div className="text-sm font-medium text-gray-700">Est. Gas Conserved</div>
-              <div className="text-xs text-gray-500 mt-1">Gallons (transportation savings)</div>
+              <div className="text-sm md:text-base font-medium text-gray-700">Est. Gas Conserved</div>
+              <div className="text-xs md:text-sm text-gray-500 mt-1">Gallons (transportation savings)</div>
             </div>
           </div>
 
-          <div className="bg-white rounded-xl p-6 shadow-md border border-green-100">
+          <div className="bg-white rounded-xl p-4 md:p-6 shadow-md border border-green-100">
             <div className="text-center">
-              <div className="text-3xl font-bold text-green-600 mb-2">
+              <div className="text-2xl sm:text-3xl font-bold text-green-600 mb-2">
                 {formatNumber(stats.yearToDateCompost, 0)}
               </div>
-              <div className="text-sm font-medium text-gray-700">Gallons Compost Created</div>
-              <div className="text-xs text-gray-500 mt-1">Finished compost collected</div>
+              <div className="text-sm md:text-base font-medium text-gray-700">Gallons Compost Created</div>
+              <div className="text-xs md:text-sm text-gray-500 mt-1">Finished compost collected</div>
             </div>
           </div>
         </div>
       </div>
 
       {/* Methodology Disclaimer */}
-      <div className="mt-8 bg-blue-50 border border-blue-200 rounded-xl p-6">
-        <h4 className="text-lg font-semibold text-blue-800 mb-3">Methodology & Estimates</h4>
-        <div className="text-sm text-blue-700 space-y-2">
+      <div className="mt-8 bg-blue-50 border border-blue-200 rounded-xl p-4 md:p-6">
+        <h4 className="text-base md:text-lg font-semibold text-blue-800 mb-3">Methodology & Estimates</h4>
+        <div className="text-xs md:text-sm text-blue-700 space-y-2">
           <p>
             <strong>Greens Processed:</strong> Total weight of nitrogen-rich materials (food scraps, grass clippings, plant trimmings) added to composting bins.
           </p>
           <p>
-            <strong>Food Scraps Diverted:</strong> Conservative estimate assuming 70% of greens are food scraps and 80% would have gone to landfills.
+            <strong>Food Scraps Diverted:</strong> EPA-aligned estimate assuming 50% of greens are food scraps and 75% would have gone to landfills.
           </p>
           <p>
             <strong>Environmental Impact:</strong> Based on EPA estimates for methane reduction and transportation savings. These are approximations for educational purposes.

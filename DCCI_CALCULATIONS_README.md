@@ -6,21 +6,23 @@ This guide explains how the DCCI composting application calculates weights, volu
 
 ---
 
-## 🎯 **What We Track**
+## **What We Track**
 
-The DCCI system tracks three main types of materials:
+The DCCI (Delaware Community Composting Initiative) system, operated by [Plastic Free Delaware](https://plasticfreedelaware.org), tracks three main types of materials:
 
-1. **🌱 Greens** - Food scraps, kitchen waste, fresh plant material
-2. **🍂 Browns** - Dry leaves, wood chips, straw, dry yard waste
-3. **🌿 Finished Compost** - The final product ready for use
+1. **Greens** - Food scraps, kitchen waste, fresh plant material, grass clippings
+2. **Browns** - Dry leaves, wood chips, straw, dry yard waste, paper products
+3. **Finished Compost** - The final product ready for use by community members
+
+This system supports Plastic Free Delaware's mission to address Delaware's plastic pollution and waste by providing community-based composting solutions across the state.
 
 ---
 
 ## ⚖️ **Weight Calculation Methods**
 
-### **🌱 Greens Weight Calculation**
+### **Greens Weight Calculation**
 
-**What we measure:** Food scraps and fresh plant material added to compost bins
+**What we measure:** Food scraps, kitchen waste, fresh plant material, and grass clippings added to DCCI composting bins
 
 **How we calculate it:**
 ```
@@ -28,15 +30,24 @@ Final Greens Weight = Raw Weight - Bucket Weight
 ```
 
 **Example:**
-- Someone brings 10.5 pounds of food scraps
+- Someone brings 10.5 pounds of food scraps and kitchen waste
 - The bucket weighs 1.8 pounds
 - **Final weight = 10.5 - 1.8 = 8.7 pounds**
 
 **Why we subtract bucket weight:** We only want to count the actual compostable material, not the container.
 
-### **🍂 Browns Weight Calculation**
+**What counts as greens in DCCI:**
+- Fruit and vegetable scraps
+- Coffee grounds and filters
+- Tea bags (paper only)
+- Eggshells
+- Fresh grass clippings
+- Plant trimmings
+- Bread and grain products
 
-**What we measure:** Dry leaves, wood chips, straw, and other dry yard waste
+### **Browns Weight Calculation**
+
+**What we measure:** Dry leaves, wood chips, straw, dry yard waste, and paper products added to DCCI composting bins
 
 **How we calculate it:**
 ```
@@ -51,9 +62,18 @@ Final Browns Weight = (Gallons × 1.2) - Bucket Weight
 
 **Why 1.2 pounds per gallon:** Dry leaves and wood chips are lighter than water, so 1 gallon weighs about 1.2 pounds.
 
-### **🌿 Finished Compost Weight**
+**What counts as browns in DCCI:**
+- Dry leaves
+- Wood chips and sawdust
+- Straw and hay
+- Shredded paper and cardboard
+- Dry grass clippings
+- Pine needles
+- Corn stalks
 
-**What we measure:** Compost taken from the site for use
+### **Finished Compost Weight**
+
+**What we measure:** Finished compost taken from DCCI sites by community members for their gardens and landscaping
 
 **How we calculate it:**
 ```
@@ -61,10 +81,16 @@ Compost Weight = Gallons × 8 pounds per gallon
 ```
 
 **Example:**
-- Someone takes 5 gallons of finished compost
+- Someone takes 5 gallons of finished compost from a DCCI site
 - **Weight = 5 × 8 = 40 pounds**
 
 **Why 8 pounds per gallon:** Finished compost is dense and heavy compared to raw materials.
+
+**What this represents:**
+- Mature, finished compost ready for garden use
+- Material that has completed the composting process
+- Community resource distributed back to participants
+- End product of the DCCI composting cycle
 
 ---
 
@@ -86,32 +112,37 @@ The dashboard shows daily activity with two main numbers:
 
 The system calculates environmental benefits using conservative estimates and EPA data:
 
-#### **🌱 Food Scraps Diverted Calculation**
+#### **Food Scraps Diverted Calculation**
 ```
-Food Scraps Diverted = Greens Processed × 70% × 80%
+Food Scraps Diverted = Greens Processed × 50% × 75%
 ```
-- **70%** = Estimated percentage of greens that are food scraps (vs. grass clippings, plant trimmings)
-- **80%** = Estimated percentage that would have gone to landfills without composting
-- **Example:** 100 lbs greens → 100 × 0.7 × 0.8 = **56 lbs food scraps diverted**
+- **50%** = EPA-aligned percentage of greens that are food scraps (EPA recommends 40-60% range)
+- **75%** = Conservative estimate of percentage that would have gone to landfills without composting
+- **Example:** 100 lbs greens → 100 × 0.5 × 0.75 = **37.5 lbs food scraps diverted**
+- **File Location:** `components/impact-statistics.tsx` lines 32-33
 
-#### **🌍 CO₂ Saved Calculation**
+#### **CO₂ Saved Calculation**
 ```
 CO₂ Saved = Food Scraps Diverted × 0.5 lbs CO₂ per lb
 ```
 - **0.5 lbs CO₂ per lb** = EPA estimate for methane reduction from food waste diversion
-- **Example:** 56 lbs food scraps → 56 × 0.5 = **28 lbs CO₂ saved**
+- **Example:** 37.5 lbs food scraps → 37.5 × 0.5 = **18.75 lbs CO₂ saved**
+- **File Location:** `components/impact-statistics.tsx` line 34
 
-#### **⛽ Gas Conserved Calculation**
+#### **Gas Conserved Calculation**
 ```
 Gas Conserved = Food Scraps Diverted × 0.1 gallons per lb
 ```
 - **0.1 gallons per lb** = Estimated transportation fuel savings from local composting
-- **Example:** 56 lbs food scraps → 56 × 0.1 = **5.6 gallons gas conserved**
+- **Example:** 37.5 lbs food scraps → 37.5 × 0.1 = **3.75 gallons gas conserved**
+- **File Location:** `components/impact-statistics.tsx` line 35
 
-#### **🗑️ Waste Diverted**
-- **Total Material:** All greens + browns processed (with bucket adjustments)
-- **Browns:** Dry leaves, wood chips, straw, and dry yard waste
-- **Compost Created:** Finished compost taken from sites (in gallons)
+#### **Waste Diverted**
+- **Total Material:** All greens + browns processed through DCCI sites (with bucket adjustments)
+- **Greens:** Food scraps, kitchen waste, fresh plant material, and grass clippings
+- **Browns:** Dry leaves, wood chips, straw, dry yard waste, and paper products
+- **Compost Created:** Finished compost taken from DCCI sites by community members (in gallons)
+- **File Location:** `components/impact-statistics.tsx` lines 101-128
 
 ---
 
@@ -127,10 +158,10 @@ Gas Conserved = Food Scraps Diverted × 0.1 gallons per lb
 
 | Factor | Value | Source | File Location |
 |--------|-------|--------|---------------|
-| **Food Scraps %** | 70% of greens | DCCI estimate | `components/impact-statistics.tsx` |
-| **Landfill Diversion %** | 80% would go to landfill | Conservative estimate | `components/impact-statistics.tsx` |
-| **CO₂ per lb food scraps** | 0.5 lbs CO₂ | EPA estimate | `components/impact-statistics.tsx` |
-| **Gas per lb food scraps** | 0.1 gallons | Transportation estimate | `components/impact-statistics.tsx` |
+| **Food Scraps %** | 50% of greens | EPA recommendation (40-60% range) | `components/impact-statistics.tsx` line 32 |
+| **Landfill Diversion %** | 75% would go to landfill | Conservative estimate | `components/impact-statistics.tsx` line 33 |
+| **CO₂ per lb food scraps** | 0.5 lbs CO₂ | EPA estimate | `components/impact-statistics.tsx` line 34 |
+| **Gas per lb food scraps** | 0.1 gallons | Transportation estimate | `components/impact-statistics.tsx` line 35 |
 
 ---
 
@@ -194,13 +225,71 @@ Gas Conserved = Food Scraps Diverted × 0.1 gallons per lb
 - **Net:** 18.3 - 24 = **-5.7 pounds** (more taken than added)
 
 **Environmental Impact Calculation:**
-- **Food Scraps Diverted:** 10.5 × 0.7 × 0.8 = **5.88 pounds**
-- **CO₂ Saved:** 5.88 × 0.5 = **2.94 pounds**
-- **Gas Conserved:** 5.88 × 0.1 = **0.59 gallons**
+- **Food Scraps Diverted:** 10.5 × 0.5 × 0.75 = **3.94 pounds**
+- **CO₂ Saved:** 3.94 × 0.5 = **1.97 pounds**
+- **Gas Conserved:** 3.94 × 0.1 = **0.39 gallons**
 
 ---
 
-## 🛠️ **Technical Details**
+## **How the Math is Used in Practice**
+
+### **Dashboard Statistics Display**
+The environmental impact calculations are used in the main dashboard to show:
+- Total food scraps diverted from landfills
+- CO₂ emissions prevented
+- Gas conserved through local composting
+- Year-to-date progress tracking
+
+**Where to find this:** `components/impact-statistics.tsx` lines 101-135
+
+### **DNREC Report Generation**
+The same calculation methods are used when generating official DNREC reports, ensuring consistency between dashboard displays and regulatory reporting.
+
+**Where to find this:** `app/api/dnrec/pdf/route.tsx` lines 32-49
+
+### **Real-time Updates**
+All calculations happen automatically when new data is submitted through the volunteer form. The system:
+1. Fetches new submission data from the database
+2. Applies weight adjustments (bucket weight subtraction)
+3. Calculates environmental impact using the formulas above
+4. Updates dashboard displays in real-time
+
+**Where to find this:** `components/impact-statistics.tsx` lines 46-158
+
+### **Data Processing Flow**
+1. **Raw Data Collection:** Volunteers submit weights and volumes through the form
+2. **Weight Adjustment:** System subtracts bucket weights automatically
+3. **Environmental Calculation:** Applies EPA-aligned percentages to estimate impact
+4. **Display Update:** Dashboard shows updated statistics immediately
+
+**Key Files for Data Processing:**
+- `components/submit-form.tsx` - Data collection and validation
+- `components/impact-statistics.tsx` - Main calculation engine
+- `components/weight-distribution-graph.tsx` - Daily weight tracking
+- `components/daily-calendar.tsx` - Activity display with calculations
+
+### **2024 DNREC Constants Implementation**
+The system uses hardcoded 2024 DNREC final results as constants for total statistics while using live database data for year-to-date calculations.
+
+**How it works:**
+- **Total Statistics:** Uses 2024 DNREC final results from `lib/constants.ts`
+- **Year-to-Date Statistics:** Uses live database queries for current year data
+- **DNREC Reports:** When generating 2024 reports, bypasses database and uses constants directly
+
+**Where to find this:**
+- `lib/constants.ts` lines 5-28 - DNREC 2024 final results constants
+- `components/impact-statistics.tsx` lines 102, 123 - Usage of constants for total stats
+- `app/api/dnrec/pdf/route.tsx` lines 32-49 - DNREC report generation logic
+
+**Constants used:**
+- Greens: 1,731.58 pounds, 394.94 gallons
+- Browns: 1,600.87 pounds, 1,664 gallons  
+- Finished compost: 55 gallons
+- Ancillary wastes: 4 units
+
+---
+
+## **Technical Details**
 
 ### **Database Structure**
 **File Location:** `lib/supabase/client.ts`, `SUPABASE_README.md`
@@ -231,15 +320,6 @@ Gas Conserved = Food Scraps Diverted × 0.1 gallons per lb
 - Regulatory compliance reporting
 
 ---
-
-## 📞 **Questions or Issues?**
-
-If you have questions about the calculations or notice any discrepancies:
-
-1. **Check the data entry** - Make sure weights and volumes are recorded correctly
-2. **Verify the math** - Use the formulas above to double-check calculations
-3. **Review the code** - Check the specific file locations listed above
-4. **Contact support** - Reach out if you need help understanding the numbers
 
 ## 📁 **Key File Locations Summary**
 
