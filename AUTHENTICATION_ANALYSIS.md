@@ -208,11 +208,11 @@ The application uses **Supabase** as the authentication provider with a well-str
 ### Cost-Benefit Analysis
 
 **For Small to Medium Organizations (< 1,000 active users)**:
-- **Option 1 (Repurpose Auth)**: **Low cost increase, maximum security improvement** ⭐
+- **Option 1 (Repurpose Auth)**: **Low cost increase, maximum security improvement**
 - **Option 2 (Full Auth)**: Moderate cost increase, maximum security
 
 **For Large Organizations (> 1,000 active users)**:
-- **Option 1 (Repurpose Auth)**: **Moderate cost increase, maximum security** ⭐
+- **Option 1 (Repurpose Auth)**: **Moderate cost increase, maximum security**
 - **Option 2 (Full Auth)**: High cost increase, but may be necessary for compliance/security
 
 **Recommendation Based on Scale**:
