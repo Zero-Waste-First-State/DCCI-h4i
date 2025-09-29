@@ -46,6 +46,7 @@ export default function DnrecPdf({
           <Text style={s.cell}>Brown gal</Text>
           <Text style={s.cell}>Finished gal</Text>
           <Text style={s.cell}>Ancillary</Text>
+          <Text style={s.cell}>Litter Instances</Text>
         </View>
 
         {rows.map((r: any, i: number) => (
@@ -57,6 +58,7 @@ export default function DnrecPdf({
             <Text style={s.cell}>{Number(r.total_browns_gallons ?? 0).toFixed(0)}</Text>
             <Text style={s.cell}>{Number(r.total_finished_compost_gallons ?? 0).toFixed(0)}</Text>
             <Text style={s.cell}>{Number(r.ancillary_wastes_qty ?? 0)}</Text>
+            <Text style={s.cell}>{Number(r.litter_instances ?? 0)}</Text>
           </View>
         ))}
       </Page>

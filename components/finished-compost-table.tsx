@@ -247,9 +247,6 @@ export function FinishedCompostTable({ highlightedEntryId, onEntryHighlighted }:
                   Gallons Taken
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Estimated Weight (lbs)
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Actions
                 </th>
               </tr>
@@ -257,7 +254,7 @@ export function FinishedCompostTable({ highlightedEntryId, onEntryHighlighted }:
             <tbody className="bg-white divide-y divide-gray-200">
               {finishedCompost.map((compost) => {
                 const submission = getSubmissionInfo(compost.submission_id);
-                const estimatedWeight = compost.gallons_compost_taken ? compost.gallons_compost_taken * 8.34 : 0; // Standard conversion: 8.34 lbs/gallon
+                // Note: Finished compost is only reported in gallons, not converted to weight
                 
                 return (
                   <tr key={compost.compost_id} className="hover:bg-lime-50">
@@ -272,9 +269,6 @@ export function FinishedCompostTable({ highlightedEntryId, onEntryHighlighted }:
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                       {compost.gallons_compost_taken || 'N/A'}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      {estimatedWeight > 0 ? `${estimatedWeight} lbs` : 'N/A'}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                       <button
@@ -379,18 +373,18 @@ export function FinishedCompostTable({ highlightedEntryId, onEntryHighlighted }:
                             </p>
                           </div>
                           <div className="bg-white p-3 rounded border border-blue-200">
-                            <p className="text-sm font-medium text-gray-700">Estimated Weight</p>
+                            <p className="text-sm font-medium text-gray-700">Volume</p>
                             <p className="text-lg font-semibold text-blue-800">
-                              {editData.gallons_compost_taken * 8.34} lbs
+                              {editData.gallons_compost_taken} gallons
                             </p>
                           </div>
                         </div>
                         <div className="mt-3 p-3 bg-blue-100 rounded border border-blue-300">
                           <p className="text-sm text-blue-800">
-                            <strong>Calculation:</strong> {editData.gallons_compost_taken} gallons × 8.34 lbs/gallon = {editData.gallons_compost_taken * 8.34} lbs
+                            <strong>Volume:</strong> {editData.gallons_compost_taken} gallons of finished compost
                           </p>
                           <p className="text-xs text-blue-600 mt-1">
-                            * Weight estimation based on average compost density of 8 lbs per gallon
+                            * Finished compost is reported in gallons only
                           </p>
                         </div>
                       </div>
@@ -459,17 +453,17 @@ export function FinishedCompostTable({ highlightedEntryId, onEntryHighlighted }:
 
                     {/* Calculation Details */}
                     <div>
-                      <h4 className="text-md font-medium text-black mb-2">Weight Calculation</h4>
+                      <h4 className="text-md font-medium text-black mb-2">Volume Information</h4>
                       <div className="bg-gray-50 p-3 rounded border border-gray-200">
-                        <p className="text-sm font-medium text-gray-700">Calculation Method</p>
+                        <p className="text-sm font-medium text-gray-700">Volume Recorded</p>
                         <p className="text-black">
                           {selectedCompost.gallons_compost_taken 
-                            ? `${selectedCompost.gallons_compost_taken} gallons × 8.34 lbs/gallon = ${(selectedCompost.gallons_compost_taken * 8.34)} lbs`
+                            ? `${selectedCompost.gallons_compost_taken} gallons of finished compost`
                             : 'No gallons recorded'
                           }
                         </p>
                         <p className="text-xs text-gray-500 mt-2">
-                          * Weight estimation based on average compost density of 8 lbs per gallon
+                          * Finished compost is reported in gallons only
                         </p>
                       </div>
                     </div>

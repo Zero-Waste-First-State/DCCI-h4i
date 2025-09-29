@@ -4,15 +4,15 @@ import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 // DCCI Weight Estimation Constants
-const COMPOST_GALLONS_TO_POUNDS = 8.34; // Standard conversion: 1 gallon = 8.34 lbs (water-based materials)
+// Note: Finished compost is only reported in gallons, not converted to weight
 const BUCKET_WEIGHT = 1.8; // Bucket weight in pounds (from DCCI instructions)
 const BROWNS_GALLONS_TO_POUNDS = 1.2; // 1 gallon browns = 1.2 pounds (from DCCI instructions)
 
 interface WeightData {
   date: string;
-  added: number;
-  removed: number;
-  net: number;
+  added: number; // in pounds
+  removed: number; // in gallons (finished compost volume only)
+  net: number; // in pounds (added - removed gallons converted to pounds for comparison)
 }
 
 interface Site {
@@ -158,8 +158,8 @@ export function WeightDistributionGraph() {
         const compostRecords = compostData?.filter(record => record.submission_id === submission.submission_id) || [];
         compostRecords.forEach(record => {
           if (record.gallons_compost_taken && record.gallons_compost_taken > 0) {
-            // Convert gallons to pounds (8.34 lbs/gallon standard conversion)
-            acc[date].removed += record.gallons_compost_taken * COMPOST_GALLONS_TO_POUNDS;
+            // Store finished compost volume in gallons (no weight conversion)
+            acc[date].removed += record.gallons_compost_taken;
           }
         });
 
@@ -171,8 +171,8 @@ export function WeightDistributionGraph() {
         .map(([date, weights]) => ({
           date,
           added: weights.added,
-          removed: weights.removed,
-          net: weights.added - weights.removed
+          removed: weights.removed, // in gallons
+          net: weights.added - (weights.removed * 8.34) // Convert removed gallons to pounds for net calculation
         }))
         .filter(day => day.added > 0 || day.removed > 0) // Only include days with activity
         .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
@@ -256,7 +256,7 @@ export function WeightDistributionGraph() {
                         <div
                           className="bg-red-500 h-4 rounded"
                           style={{ width: `${Math.min((data.removed / 50) * 100, 100)}%` }}
-                          title={`Removed: ${data.removed} lbs`}
+                          title={`Removed: ${data.removed} gallons`}
                         />
                       )}
                     </div>

@@ -38,7 +38,8 @@ export async function GET(req: Request) {
       estimated_browns_lbs: DNREC_2024_FINAL_RESULTS.browns.pounds,
       total_browns_gallons: DNREC_2024_FINAL_RESULTS.browns.gallons,
       total_finished_compost_gallons: DNREC_2024_FINAL_RESULTS.finished_compost.gallons,
-      ancillary_wastes_qty: DNREC_2024_FINAL_RESULTS.ancillary_wastes
+      ancillary_wastes_qty: DNREC_2024_FINAL_RESULTS.ancillary_wastes,
+      litter_instances: DNREC_2024_FINAL_RESULTS.litter_instances
     }];
     error = null;
   } else {

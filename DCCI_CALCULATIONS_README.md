@@ -71,20 +71,20 @@ Final Browns Weight = (Gallons × 1.2) - Bucket Weight
 - Pine needles
 - Corn stalks
 
-### **Finished Compost Weight**
+### **Finished Compost Volume**
 
 **What we measure:** Finished compost taken from DCCI sites by community members for their gardens and landscaping
 
-**How we calculate it:**
+**How we report it:**
 ```
-Compost Weight = Gallons × 8 pounds per gallon
+Compost Volume = Gallons (no weight conversion)
 ```
 
 **Example:**
 - Someone takes 5 gallons of finished compost from a DCCI site
-- **Weight = 5 × 8 = 40 pounds**
+- **Volume = 5 gallons** (reported in gallons only)
 
-**Why 8 pounds per gallon:** Finished compost is dense and heavy compared to raw materials.
+**Why gallons only:** DCCI requirement - finished compost is only reported in volume, not converted to weight.
 
 **What this represents:**
 - Mature, finished compost ready for garden use
@@ -114,11 +114,11 @@ The system calculates environmental benefits using conservative estimates and EP
 
 #### **Food Scraps Diverted Calculation**
 ```
-Food Scraps Diverted = Greens Processed × 50% × 75%
+Food Scraps Diverted = Greens Processed × 98% × 100%
 ```
-- **50%** = EPA-aligned percentage of greens that are food scraps (EPA recommends 40-60% range)
-- **75%** = Conservative estimate of percentage that would have gone to landfills without composting
-- **Example:** 100 lbs greens → 100 × 0.5 × 0.75 = **37.5 lbs food scraps diverted**
+- **98%** = DCCI requirement: 98% of greens are food scraps
+- **100%** = All food scraps diverted from landfill (same as food scraps percentage)
+- **Example:** 100 lbs greens → 100 × 0.98 × 1.0 = **98 lbs food scraps diverted**
 - **File Location:** `components/impact-statistics.tsx` lines 32-33
 
 #### **CO₂ Saved Calculation**
@@ -152,14 +152,14 @@ Gas Conserved = Food Scraps Diverted × 0.1 gallons per lb
 |----------|----------------|---------------|---------------|
 | **Greens** | 1:1 (weighed directly) | 1.8 pounds | `components/impact-statistics.tsx` |
 | **Browns** | 1 gallon = 1.2 pounds | 1.8 pounds | `components/weight-distribution-graph.tsx` |
-| **Compost** | 1 gallon = 8 pounds | N/A | `components/finished-compost-table.tsx` |
+| **Compost** | Volume only (gallons) | N/A | `components/finished-compost-table.tsx` |
 
 ### **Environmental Impact Constants**
 
 | Factor | Value | Source | File Location |
 |--------|-------|--------|---------------|
-| **Food Scraps %** | 50% of greens | EPA recommendation (40-60% range) | `components/impact-statistics.tsx` line 32 |
-| **Landfill Diversion %** | 75% would go to landfill | Conservative estimate | `components/impact-statistics.tsx` line 33 |
+| **Food Scraps %** | 98% of greens | DCCI requirement | `components/impact-statistics.tsx` line 32 |
+| **Landfill Diversion %** | 100% diverted from landfill | All food scraps diverted | `components/impact-statistics.tsx` line 33 |
 | **CO₂ per lb food scraps** | 0.5 lbs CO₂ | EPA estimate | `components/impact-statistics.tsx` line 34 |
 | **Gas per lb food scraps** | 0.1 gallons | Transportation estimate | `components/impact-statistics.tsx` line 35 |
 
@@ -216,18 +216,17 @@ Gas Conserved = Food Scraps Diverted × 0.1 gallons per lb
 - Minus bucket: 9.6 - 1.8 = **7.8 pounds**
 
 **Compost taken:**
-- Volume: 3 gallons
-- Convert to weight: 3 × 8 = **24 pounds**
+- Volume: 3 gallons (no weight conversion)
 
 **Daily totals:**
 - **Added:** 10.5 + 7.8 = **18.3 pounds**
-- **Removed:** **24 pounds**
-- **Net:** 18.3 - 24 = **-5.7 pounds** (more taken than added)
+- **Removed:** **3 gallons** (finished compost volume)
+- **Net:** 18.3 - (3 × 8.34) = **-6.72 pounds** (more taken than added, converted for comparison)
 
 **Environmental Impact Calculation:**
-- **Food Scraps Diverted:** 10.5 × 0.5 × 0.75 = **3.94 pounds**
-- **CO₂ Saved:** 3.94 × 0.5 = **1.97 pounds**
-- **Gas Conserved:** 3.94 × 0.1 = **0.39 gallons**
+- **Food Scraps Diverted:** 10.5 × 0.98 × 1.0 = **10.29 pounds**
+- **CO₂ Saved:** 10.29 × 0.5 = **5.15 pounds**
+- **Gas Conserved:** 10.29 × 0.1 = **1.03 gallons**
 
 ---
 

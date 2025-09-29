@@ -2005,9 +2005,9 @@ export default function SubmitForm({ searchParams }: SubmitFormProps) {
                          fontFamily: "PT Sans, sans-serif",
                          margin: 0
                        }}>
-                        <strong>Estimated Weight:</strong> {parseFloat(editFormData.gallonsTaken) * 8.34} pounds
+                        <strong>Volume:</strong> {parseFloat(editFormData.gallonsTaken)} gallons
                         <br />
-                        <em>(Based on 8.34 pounds per gallon)</em>
+                        <em>(Finished compost reported in gallons only)</em>
                        </p>
                      </div>
                    )}

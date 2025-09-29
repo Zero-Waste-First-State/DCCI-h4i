@@ -23,14 +23,14 @@ interface ImpactStats {
 
 // Conversion factors
 // DCCI Weight Estimation Constants
-const COMPOST_GALLONS_TO_POUNDS = 8.34; // Standard conversion: 1 gallon = 8.34 lbs (water-based materials)
+// Note: Finished compost is only reported in gallons, not converted to weight
 const BUCKET_WEIGHT = 1.8; // Bucket weight in pounds (from DCCI instructions)
 const BROWNS_GALLONS_TO_POUNDS = 1.2; // 1 gallon browns = 1.2 pounds (from DCCI instructions)
 const POUNDS_TO_TONS = 2000;
 
 // EPA-aligned estimates for environmental impact calculations
-const FOOD_SCRAPS_PERCENTAGE = 0.5; // EPA recommendation: 50% of greens are food scraps (40-60% range)
-const LANDFILL_DIVERSION_PERCENTAGE = 0.75; // Conservative estimate: 75% would have gone to landfill
+const FOOD_SCRAPS_PERCENTAGE = 0.98; // DCCI requirement: 98% of greens are food scraps
+const LANDFILL_DIVERSION_PERCENTAGE = 1.0; // 100% of food scraps diverted from landfill (same as food scraps percentage)
 const CO2_PER_POUND_FOOD_SCRAPS = 0.5; // EPA estimate: 0.5 lbs CO2 per lb of food waste diverted
 const GAS_PER_POUND_FOOD_SCRAPS = 0.1; // Rough estimate: 0.1 gallons gas saved per lb diverted
 

@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 // DCCI Weight Estimation Constants
-const COMPOST_GALLONS_TO_POUNDS = 8.34; // Standard conversion: 1 gallon = 8.34 lbs (water-based materials)
+// Note: Finished compost is only reported in gallons, not converted to weight
 const BUCKET_WEIGHT = 1.8; // Bucket weight in pounds (from DCCI instructions)
 const BROWNS_GALLONS_TO_POUNDS = 1.2; // 1 gallon browns = 1.2 pounds (from DCCI instructions)
 
@@ -12,7 +12,7 @@ interface DailyData {
   date: string;
   submissions: number;
   added: number; // pounds added
-  removed: number; // pounds removed
+  removed: number; // gallons removed (finished compost volume only)
   hasActivity: boolean;
 }
 
@@ -139,12 +139,12 @@ export function DailyCalendar() {
         });
       }
       
-      // Calculate removed weight (gallons to pounds conversion for finished compost)
+      // Calculate removed volume (finished compost in gallons only)
       if (submission["Finished Compost"] && submission["Finished Compost"].length > 0) {
         submission["Finished Compost"].forEach((compost: any) => {
           if (compost.gallons_compost_taken && compost.gallons_compost_taken > 0) {
-            // Convert gallons to pounds (8.34 lbs/gallon standard conversion)
-            dayData.removed += compost.gallons_compost_taken * COMPOST_GALLONS_TO_POUNDS;
+            // Store finished compost volume in gallons (no weight conversion)
+            dayData.removed += compost.gallons_compost_taken;
           }
         });
       }
@@ -319,7 +319,7 @@ export function DailyCalendar() {
                       <div className="text-xs text-center leading-tight">
                         <div className="font-medium">{day.data.submissions} form{day.data.submissions !== 1 ? 's' : ''}</div>
                         {day.data.added > 0 && <div className="text-green-600">+{day.data.added.toFixed(1)}lbs</div>}
-                        {day.data.removed > 0 && <div className="text-red-600">-{day.data.removed.toFixed(1)}lbs</div>}
+                        {day.data.removed > 0 && <div className="text-red-600">-{day.data.removed.toFixed(1)}gal</div>}
                       </div>
                     )}
                   </div>

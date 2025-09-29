@@ -23,6 +23,9 @@ export const DNREC_2024_FINAL_RESULTS = {
   // Quantity of ancillary wastes and/or litter sent for disposal, recycling, or reuse
   ancillary_wastes: 4,
   
+  // Number of litter instances reported
+  litter_instances: 0, // This would need to be updated with actual 2024 data
+  
   // Description of instances of deviations from or noncompliance with the permit
   permit_deviations: 'n/a'
 } as const;
@@ -52,8 +55,10 @@ export const DNREC_CALCULATIONS = {
   getCompostingEfficiency: () => {
     const totalInput = DNREC_CALCULATIONS.getTotalInputWeight();
     const outputGallons = DNREC_2024_FINAL_RESULTS.finished_compost.gallons;
-    const outputPounds = outputGallons * 8.34; // Convert gallons to pounds
-    return (outputPounds / totalInput) * 100;
+    // Note: Finished compost is only reported in gallons, not converted to weight
+    // For efficiency calculation, we use volume ratio instead of weight ratio
+    const inputGallons = (DNREC_2024_FINAL_RESULTS.greens.gallons + DNREC_2024_FINAL_RESULTS.browns.gallons);
+    return inputGallons > 0 ? (outputGallons / inputGallons) * 100 : 0;
   }
 } as const;
 
